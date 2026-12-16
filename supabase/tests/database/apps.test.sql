@@ -1,0 +1,13 @@
+-- Which app tiles are live on the Hub. Each app's tile is switched to live by its
+-- own migration once the app is released and deployed.
+begin;
+create extension if not exists pgtap with schema extensions;
+select * from no_plan();
+
+select is((select status from public.apps where key = 'hub'), 'live', 'the Hub is live');
+select is((select status from public.apps where key = 'people'), 'live', 'the People tile is live');
+select is((select path from public.apps where key = 'people'), 'people', 'the People tile opens /haps-hub/people/');
+select is((select status from public.apps where key = 'sites'), 'planned', 'apps not released yet still show Coming soon');
+
+select * from finish();
+rollback;
