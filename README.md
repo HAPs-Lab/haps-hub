@@ -16,7 +16,7 @@ sign-in screen (and, once built, the public Air Volume Calculator).
 | App | Folder | Status |
 | --- | --- | --- |
 | Hub | [`hub/`](hub/) | Foundation |
-| People | `apps/people/` | Planned |
+| People | [`apps/people/`](apps/people/) | First version |
 | Sampling Sites | `apps/sites/` | Planned |
 | GAPS Calendar | `apps/calendar/` | Planned |
 | Standards | `apps/standards/` | Planned |
@@ -35,7 +35,8 @@ Needs Node.js 22 or newer.
 1. Copy `.env.example` to `.env.local` and fill in the Project URL and the
    **publishable** key (`sb_publishable_...`) from Supabase. Never any other key.
 2. `npm install`
-3. `npm run dev`, then open http://localhost:5173
+3. `npm run dev`, then open http://localhost:5173 (the Hub). Each app runs on its own
+   port: `npm run dev -w people` opens the People app on http://localhost:5174.
 
 Other commands: `npm run check` (type check, lint, tests, build), `npm run changeset` (add a change note).
 

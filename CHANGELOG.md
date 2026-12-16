@@ -8,6 +8,7 @@ release notes live next to their code and on the
 | --- | --- | --- |
 | Hub | [hub/CHANGELOG.md](hub/CHANGELOG.md) | `hub@x.y.z` |
 | Core | [core/CHANGELOG.md](core/CHANGELOG.md) | `core@x.y.z` |
+| People | [apps/people/CHANGELOG.md](apps/people/CHANGELOG.md) | `people@x.y.z` |
 | Database | [supabase/CHANGELOG.md](supabase/CHANGELOG.md) | migration file names |
 
 App changelogs are written by Changesets when the "Version packages" pull request

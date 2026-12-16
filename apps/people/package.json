@@ -1,0 +1,22 @@
+{
+  "name": "people",
+  "version": "0.0.0",
+  "private": true,
+  "description": "HAPs Hub People app: lab members, students, visitors, site contacts and partners, their initials, logins and per-app roles; controlled lists and the admin hand-over.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "haps": {
+    "path": "people"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "core": "^0.1.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
