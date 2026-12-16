@@ -2,6 +2,15 @@
 
 One entry per migration, newest first. Each names the apps it affects.
 
+## 20261216200000_people_app
+
+- **Affects:** people (and hub, whose admin role it protects).
+- The Hub admin can no longer lock themself out: while a person is admin, their record
+  cannot be marked as left and their login cannot be unlinked or moved (hand over first).
+- New `admin_logins()` (admin only): every login, its last sign-in and linked person, for
+  the People app. Execute revoked from public and anon, granted to signed-in users.
+- No new tables or columns. Tests: `supabase/tests/database/people.test.sql`.
+
 ## 20261216120000_explicit_api_grants
 
 - **Affects:** hub, core (every app).
