@@ -155,3 +155,21 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# --- HAPs Hub additions ---
+# Supabase CLI local state
+supabase/.temp/
+supabase/.branches/
+# Assembled Pages site and deploy worktrees
+site/
+.deploy/
+# Safety net: lab data files never belong in this public repo
+*.xlsx
+*.xlsm
+*.xls
+*.csv
+*.docx
+*.doc
+*.pdf
+*.sql.gz
+*.dump
