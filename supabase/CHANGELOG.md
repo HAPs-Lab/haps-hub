@@ -2,6 +2,16 @@
 
 One entry per migration, newest first. Each names the apps it affects.
 
+## 20261216120000_explicit_api_grants
+
+- **Affects:** hub, core (every app).
+- Fixes "permission denied for table apps" on the live project: new Supabase projects
+  no longer grant the API roles access to new tables automatically.
+- Grants signed-in users exactly the commands each foundation table needs (row-level
+  security still decides which rows); `audit_log` read-only; `hub_admin` read and update.
+- New tables now get nothing by default, on the live and local databases alike, so a
+  missing grant fails the tests (`supabase/tests/database/grants.test.sql`).
+
 ## 20261215120000_foundation
 
 - **Affects:** hub, core (every app builds on it).

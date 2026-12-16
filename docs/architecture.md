@@ -48,7 +48,9 @@ batches, calculator parameters, publications) following the same rules.
 1. Internal `id` (uuid) that never changes; readable codes are separate and can be corrected.
 2. `created_at/by`, `updated_at/by` set by the database (`private.set_standard_columns`).
 3. History trigger (`private.audit_change`) writes the whole record before and after each change.
-4. Row-level security on; nothing granted to anonymous users unless deliberately public.
+4. Row-level security on, and explicit grants: new tables get no privileges by default,
+   so each migration grants `authenticated` exactly the commands the table needs.
+   Nothing is granted to anonymous users unless deliberately public.
 5. Coded values checked against `vocab` (`private.check_vocab`).
 6. Tables with settled records add `is_locked` and `needs_review` and the
    `private.guard_review` trigger.
