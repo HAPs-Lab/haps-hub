@@ -1,0 +1,35 @@
+# Applies new database migrations to the live Supabase project after a pull
+# request that adds them is merged into main. Merging is the approval.
+name: Migrations
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migrations
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    name: Apply to Supabase
+    runs-on: ubuntu-latest
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+      SUPABASE_PROJECT_ID: ${{ vars.SUPABASE_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@v3
+      - name: Link the project
+        run: supabase link --project-ref "$SUPABASE_PROJECT_ID"
+      - name: Show what will be applied
+        run: supabase db push --remote --password "$SUPABASE_DB_PASSWORD" --dry-run
+      - name: Apply
+        run: supabase db push --remote --password "$SUPABASE_DB_PASSWORD" --yes

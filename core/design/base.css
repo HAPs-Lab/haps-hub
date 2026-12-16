@@ -1,0 +1,560 @@
+/* Base element styles and shared component classes. Prefix: hh- (HAPs Hub). */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-sans);
+  font-size: 100%;
+  line-height: var(--leading-normal);
+  color: var(--color-text);
+  /* Warm paper with two soft highlight washes (teal and amber) for the glass to pick up. */
+  background:
+    radial-gradient(60rem 40rem at 0% 0%, color-mix(in oklab, var(--color-glow) 16%, transparent), transparent 70%),
+    radial-gradient(50rem 36rem at 100% 0%, color-mix(in oklab, var(--palette-amber) 14%, transparent), transparent 70%),
+    var(--color-bg);
+  background-attachment: fixed;
+  accent-color: var(--color-accent);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  position: relative;
+  isolation: isolate;
+}
+
+/* Subtle grain over the page; the glass panels blur it into a soft texture. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image: var(--grain);
+  opacity: var(--grain-opacity);
+  mix-blend-mode: multiply;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--color-glow) 45%, white);
+  color: var(--color-text);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: var(--weight-semibold);
+  line-height: var(--leading-tight);
+  margin: 0 0 var(--space-3);
+}
+
+h1 {
+  font-size: var(--text-3xl);
+}
+h2 {
+  font-size: var(--text-2xl);
+}
+h3 {
+  font-size: var(--text-xl);
+}
+
+p {
+  margin: 0 0 var(--space-3);
+}
+
+a {
+  color: var(--color-link);
+}
+
+code,
+kbd,
+.hh-mono {
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ---------- Layout ---------- */
+
+.hh-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Frosted glass: used by the header, cards, tiles and the sign-in panel. */
+.hh-glass,
+.hh-header,
+.hh-card,
+.hh-tile {
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+.hh-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: var(--glass-bg-strong);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.hh-header__inner,
+.hh-main,
+.hh-footer__inner {
+  width: 100%;
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding-inline: var(--space-4);
+}
+
+.hh-header__inner {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 3.5rem;
+  flex-wrap: wrap;
+}
+
+.hh-brand {
+  font-family: var(--font-display);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-lg);
+  color: var(--color-text);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.hh-brand__app {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-medium);
+}
+
+.hh-nav {
+  display: flex;
+  gap: var(--space-3);
+  margin-left: auto;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.hh-nav a {
+  text-decoration: none;
+  font-size: var(--text-sm);
+}
+
+.hh-nav a[aria-current='page'] {
+  font-weight: var(--weight-semibold);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.hh-main {
+  flex: 1;
+  padding-block: var(--space-6);
+}
+
+.hh-footer {
+  border-top: 1px solid var(--color-border);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.hh-footer__inner {
+  display: flex;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  padding-block: var(--space-4);
+}
+
+.hh-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.hh-row {
+  display: flex;
+  gap: var(--space-3);
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.hh-muted {
+  color: var(--color-text-muted);
+}
+
+.hh-small {
+  font-size: var(--text-sm);
+}
+
+/* ---------- Cards and tiles ---------- */
+
+.hh-card {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  /* Inner top highlight gives the glass edge. */
+  box-shadow: inset 0 1px 0 var(--glass-border), var(--shadow-md);
+}
+
+.hh-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  gap: var(--space-4);
+}
+
+.hh-tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  color: var(--color-text);
+  text-decoration: none;
+  box-shadow: inset 0 1px 0 var(--glass-border), var(--shadow-sm);
+  transition:
+    border-color var(--duration) var(--ease),
+    box-shadow var(--duration) var(--ease),
+    translate var(--duration) var(--ease);
+}
+
+a.hh-tile:hover,
+a.hh-tile:focus-visible {
+  border-color: var(--color-accent);
+  box-shadow: var(--shadow-glow);
+  translate: 0 -2px;
+}
+
+.hh-tile__title {
+  font-family: var(--font-display);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-lg);
+}
+
+.hh-tile[aria-disabled='true'] {
+  opacity: 0.65;
+}
+
+/* ---------- Buttons ---------- */
+
+.hh-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  font: inherit;
+  font-weight: var(--weight-medium);
+  font-size: var(--text-sm);
+  padding: var(--space-2) var(--space-4);
+  min-height: 2.5rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+.hh-button:hover {
+  background: var(--color-surface-muted);
+}
+
+.hh-button--primary {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-on-primary);
+}
+
+.hh-button--primary:hover {
+  background: var(--color-primary-hover);
+}
+
+.hh-button--danger {
+  color: var(--color-danger);
+  border-color: var(--color-danger);
+}
+
+.hh-button--link {
+  border: none;
+  background: none;
+  padding: 0;
+  min-height: 0;
+  color: var(--color-link);
+  text-decoration: underline;
+}
+
+.hh-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* ---------- Forms ---------- */
+
+.hh-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.hh-field label {
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.hh-field input,
+.hh-field select,
+.hh-field textarea {
+  font: inherit;
+  padding: var(--space-2) var(--space-3);
+  min-height: 2.5rem;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-border-control);
+  background: var(--color-surface);
+  color: var(--color-text);
+  transition:
+    border-color var(--duration) var(--ease),
+    box-shadow var(--duration) var(--ease);
+}
+
+.hh-field input:focus-visible,
+.hh-field select:focus-visible,
+.hh-field textarea:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 5px color-mix(in oklab, var(--color-glow) 30%, transparent);
+}
+
+/* Only after the person has interacted with the field, never on page load. */
+.hh-field input:user-invalid,
+.hh-field select:user-invalid,
+.hh-field textarea:user-invalid {
+  border-color: var(--color-danger);
+}
+
+.hh-field__hint {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+/* ---------- Messages, chips and badges ---------- */
+
+.hh-alert {
+  border-radius: var(--radius-md);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+}
+
+.hh-alert--error {
+  border-color: var(--color-danger-border);
+  background: var(--color-danger-bg);
+  color: var(--color-danger);
+}
+
+.hh-alert--success {
+  border-color: var(--color-success);
+  background: var(--color-success-bg);
+  color: var(--color-success);
+}
+
+.hh-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  padding: 0.125rem var(--space-2);
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+
+.hh-chip--review {
+  background: var(--color-review-bg);
+  border-color: var(--color-review-border);
+  color: var(--color-review-text);
+}
+
+/* ---------- Tables ---------- */
+
+.hh-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.hh-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+  background: var(--color-surface);
+}
+
+.hh-table th,
+.hh-table td {
+  text-align: left;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-border);
+  vertical-align: top;
+}
+
+.hh-table th {
+  background: var(--color-surface-muted);
+  font-weight: var(--weight-semibold);
+}
+
+.hh-table tr:last-child td {
+  border-bottom: none;
+}
+
+/* ---------- History ---------- */
+
+.hh-history {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.hh-history__item {
+  border-left: 3px solid var(--color-border-control);
+  padding-left: var(--space-3);
+}
+
+.hh-history__item--review {
+  border-left-color: var(--color-review-border);
+}
+
+.hh-diff {
+  font-size: var(--text-sm);
+  margin: var(--space-2) 0 0;
+}
+
+.hh-diff dt {
+  font-family: var(--font-mono);
+  color: var(--color-text-muted);
+}
+
+.hh-diff dd {
+  margin: 0 0 var(--space-2);
+}
+
+.hh-diff del {
+  color: var(--color-danger);
+}
+
+.hh-diff ins {
+  color: var(--color-success);
+  text-decoration: none;
+}
+
+/* ---------- Sign-in ---------- */
+
+.hh-center {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+}
+
+.hh-signin {
+  width: 100%;
+  max-width: 24rem;
+}
+
+.hh-spinner {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  border: 3px solid var(--color-border);
+  border-top-color: var(--color-accent);
+  animation: hh-spin 0.8s linear infinite;
+}
+
+@keyframes hh-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hh-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- Glass fallbacks and accessibility preferences ---------- */
+
+/* Browsers without backdrop-filter: use near-opaque surfaces so text stays crisp. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .hh-glass,
+  .hh-header,
+  .hh-card,
+  .hh-tile {
+    background: var(--color-surface);
+  }
+}
+
+/* People who ask for less transparency get solid panels and no grain. */
+@media (prefers-reduced-transparency: reduce) {
+  .hh-glass,
+  .hh-header,
+  .hh-card,
+  .hh-tile {
+    background: var(--color-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  body::before {
+    display: none;
+  }
+}
+
+/* Windows high-contrast mode: shadows and background images vanish, so keep
+   real borders on every component and drop the decorative grain. */
+@media (forced-colors: active) {
+  body::before {
+    display: none;
+  }
+  .hh-card,
+  .hh-tile,
+  .hh-header,
+  .hh-chip,
+  .hh-alert,
+  .hh-button {
+    border: 1px solid CanvasText;
+  }
+  a.hh-tile:hover,
+  a.hh-tile:focus-visible {
+    outline: 2px solid Highlight;
+  }
+}

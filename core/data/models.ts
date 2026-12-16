@@ -1,0 +1,83 @@
+/** Row shapes of the Foundation tables (see docs/data-dictionary.md). */
+
+export type AppRole = 'viewer' | 'editor';
+export type ReviewStatus = 'not_needed' | 'needs_review' | 'approved' | 'rolled_back';
+export type AuditAction = 'insert' | 'update' | 'delete';
+
+export interface StandardColumns {
+  id: string;
+  created_at: string;
+  created_by: string | null;
+  updated_at: string;
+  updated_by: string | null;
+}
+
+export interface Person extends StandardColumns {
+  user_id: string | null;
+  full_name: string;
+  initials: string | null;
+  email: string | null;
+  kind: string;
+  affiliation: string | null;
+  phone: string | null;
+  active: boolean;
+  notes: string | null;
+}
+
+export interface HubApp extends StandardColumns {
+  key: string;
+  name: string;
+  description: string | null;
+  path: string | null;
+  external_url: string | null;
+  status: 'planned' | 'live' | 'retired';
+  is_public: boolean;
+  sort_order: number;
+}
+
+export interface Project extends StandardColumns {
+  code: string;
+  name: string;
+  kind: 'network' | 'project';
+  start_year: number | null;
+  lead_person_id: string | null;
+  description: string | null;
+  active: boolean;
+  is_locked: boolean;
+  needs_review: boolean;
+}
+
+export interface VocabEntry extends StandardColumns {
+  list: string;
+  code: string;
+  label: string;
+  description: string | null;
+  sort_order: number;
+  project_id: string | null;
+  active: boolean;
+}
+
+export interface AuditEntry {
+  id: number;
+  app: string | null;
+  table_name: string;
+  record_id: string;
+  action: AuditAction;
+  old_values: Record<string, unknown> | null;
+  new_values: Record<string, unknown> | null;
+  changed_columns: string[] | null;
+  changed_by: string | null;
+  changed_at: string;
+  review_status: ReviewStatus;
+  reviewed_by: string | null;
+  reviewed_at: string | null;
+  review_note: string | null;
+  changed_by_person?: { full_name: string; initials: string | null } | null;
+}
+
+/** What the signed-in person may do, as returned by the my_access() function. */
+export interface Access {
+  person: Pick<Person, 'id' | 'full_name' | 'initials' | 'email'> | null;
+  is_admin: boolean;
+  roles: { app: string; role: AppRole }[];
+}
