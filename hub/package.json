@@ -1,0 +1,22 @@
+{
+  "name": "hub",
+  "version": "0.0.0",
+  "private": true,
+  "description": "HAPs Hub landing page: sign-in, app tiles by role, My account and the admin review queue.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "haps": {
+    "path": ""
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "core": "^0.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
