@@ -30,8 +30,11 @@ using "bypass rules".
 
 - One new file per change in `supabase/migrations/`, named `YYYYMMDDHHMMSS_what.sql`
   (`npx supabase migration new what`). Never edit a migration that has been applied.
-- Every table: row-level security, standard columns, history trigger, comments on
-  the table and each column (they feed the data dictionary).
+- Every table: row-level security, **explicit grants** to `authenticated` (new tables get
+  nothing by default), standard columns, history trigger, comments on the table and each
+  column (they feed the data dictionary).
+- Every function in `public`: `revoke all on function ... from public, anon`, then grant
+  execute to `authenticated` only if the apps call it.
 - Add tests to `supabase/tests/database/` and an entry to `supabase/CHANGELOG.md`
   naming the apps affected.
 - If the data dictionary check fails, download the `data-dictionary` artifact from
