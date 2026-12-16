@@ -1,0 +1,51 @@
+# On every merge to main: Changesets keeps a "Version packages" pull request up to
+# date. When that pull request is merged, it tags each released app
+# (e.g. hub@0.1.0), creates one GitHub Release per app, and the site is deployed.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Version or release
+    runs-on: ubuntu-latest
+    outputs:
+      published: ${{ steps.changesets.outputs.published }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - id: changesets
+        uses: changesets/action@v2
+        with:
+          version-script: npm run version-packages
+          publish-script: npx changeset publish
+          commit-message: 'chore(release): version packages'
+          pr-title: 'Version packages'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  deploy:
+    name: Deploy
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/deploy.yml

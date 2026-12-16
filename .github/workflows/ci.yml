@@ -1,0 +1,69 @@
+# Checks every pull request: apps (typecheck, lint, tests, build, change note)
+# and database (migrations on a fresh local database, security tests, data dictionary).
+name: Checks
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apps:
+    name: Apps
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Type check
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build
+      - name: Change note present
+        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'changeset-release/')
+        run: npx changeset status --since=origin/${{ github.base_ref }}
+
+  database:
+    name: Database
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - uses: supabase/setup-cli@v3
+      - name: Start a fresh local database and apply every migration
+        run: >
+          supabase start -x
+          realtime,storage-api,imgproxy,kong,mailpit,postgrest,postgres-meta,studio,edge-runtime,logflare,vector,supavisor
+      - name: Security and history tests (pgTAP)
+        run: supabase test db
+      - name: Data dictionary is up to date
+        run: |
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -At -f scripts/data-dictionary.sql \
+            | node scripts/gen-data-dictionary.mjs
+          if ! git diff --exit-code docs/data-dictionary.md; then
+            echo "::error::docs/data-dictionary.md is out of date. Download the 'data-dictionary' artifact of this run and commit it."
+            exit 1
+          fi
+      - name: Keep the generated dictionary
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: data-dictionary
+          path: docs/data-dictionary.md

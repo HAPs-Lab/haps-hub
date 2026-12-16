@@ -1,0 +1,35 @@
+name: Feature request
+description: An idea or a missing feature
+labels: [enhancement]
+body:
+  - type: dropdown
+    id: app
+    attributes:
+      label: App
+      options:
+        - Hub
+        - People
+        - Sampling Sites
+        - GAPS Calendar
+        - Standards
+        - Sample Bank
+        - Extraction Tracker
+        - Air Volume Calculator
+        - Publication Library
+        - Database / security
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What would you like?
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why is it useful?
+  - type: markdown
+    attributes:
+      value: "This repository is public. Do not paste sample data, names, phone numbers, keys or passwords."
