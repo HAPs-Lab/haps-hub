@@ -9,13 +9,15 @@ Supabase organization, 2 emails an hour. So logins are created by hand.
    **Auto Confirm User**. Click **Create user**.
 3. The database creates their `people` record automatically (or links the login to an
    existing person with the same email). They have no access yet.
-4. Give them roles (viewer or editor per app). Until the People app exists, ask Claude
-   Code for a reviewed migration, or use the SQL editor after checking with the admin.
+4. Give them roles in the **People** app: open the person (search for their email),
+   then under **Access to apps** pick Viewer or Editor for each app they need. If the
+   login was not linked to the right person (different email), link it under
+   **Logins and admin** first.
 5. Send them the Hub address and the temporary password by a private channel (not
    email in the same message as the address). Ask them to change it under **My account**.
 
 Never add lab members to the Supabase **organization**: that gives them full
 database access, bypassing every rule.
 
-To remove someone: in the People app set them inactive (they keep their history),
+To remove someone: in the People app untick **Active** on their record (they keep their history),
 then in the dashboard delete or ban their login.
