@@ -2,6 +2,12 @@
 
 One entry per migration, newest first. Each names the apps it affects.
 
+## 20261216210000_people_tile_live
+
+- **Affects:** hub (the People tile), people.
+- The People tile on the Hub is switched to live: people@0.1.0 is released and deployed.
+  Tests: `supabase/tests/database/apps.test.sql`.
+
 ## 20261216200000_people_app
 
 - **Affects:** people (and hub, whose admin role it protects).
