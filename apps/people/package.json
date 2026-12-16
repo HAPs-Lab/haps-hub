@@ -1,6 +1,6 @@
 {
   "name": "people",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "description": "HAPs Hub People app: lab members, students, visitors, site contacts and partners, their initials, logins and per-app roles; controlled lists and the admin hand-over.",
   "license": "UNLICENSED",
