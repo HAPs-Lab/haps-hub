@@ -51,6 +51,39 @@ export interface Project extends StandardColumns {
   needs_review: boolean;
 }
 
+export interface Site extends StandardColumns {
+  project_id: string;
+  region: string | null;
+  number: number | null;
+  /** Within the project (AF04). Built from region and number when both are given. */
+  short_code: string;
+  /** The main code (GAPS_AF04), built by the database. */
+  site_code: string;
+  code_gmp: string | null;
+  name: string;
+  name_gmp: string | null;
+  country: string;
+  iso2: string | null;
+  iso3: string | null;
+  latitude: number | null;
+  longitude: number | null;
+  altitude_m: number | null;
+  site_type: string | null;
+  status: string;
+  time_zone: string | null;
+  notes: string | null;
+  needs_review: boolean;
+}
+
+export interface SiteContact extends StandardColumns {
+  site_id: string;
+  person_id: string;
+  started_on: string | null;
+  ended_on: string | null;
+  notes: string | null;
+  needs_review: boolean;
+}
+
 export interface VocabEntry extends StandardColumns {
   list: string;
   code: string;

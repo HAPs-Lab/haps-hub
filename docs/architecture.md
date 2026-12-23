@@ -40,7 +40,14 @@ See [data-dictionary.md](data-dictionary.md) for every column.
 | `vocab` | Every controlled list, shared or per project. |
 | `audit_log` | History of every change, with review status. |
 
-Later apps add their own tables (sites, calendar entries, standards, samples,
+Added by the apps:
+
+| Table | App | Purpose |
+| --- | --- | --- |
+| `sites` | Sampling Sites | Every sampling site, kept apart by project; its code is built by the database. |
+| `site_contacts` | Sampling Sites | Who looks after a site, now and in the past. |
+
+Later apps add their own tables (calendar entries, standards, samples,
 batches, calculator parameters, publications) following the same rules.
 
 ## Rules every table follows

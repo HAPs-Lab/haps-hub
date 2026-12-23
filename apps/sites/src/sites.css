@@ -1,0 +1,190 @@
+/* Sampling Sites styles. Prefix: st-. Built on the shared hh- tokens and classes in core/design. */
+
+.st-search__bar {
+  display: flex;
+  gap: var(--space-2);
+}
+
+/* Filter buttons; on narrow screens each group is one line that scrolls sideways. */
+.st-picks {
+  display: flex;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+@media (max-width: 44rem) {
+  .st-picks {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    /* Reaches the screen edges, with room for focus rings. */
+    margin: -4px calc(-1 * var(--space-4));
+    padding: 4px var(--space-4);
+    scrollbar-width: none;
+  }
+}
+
+/* ---------- Map ---------- */
+
+.st-map {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: oklch(0.955 0.025 220);
+  box-shadow: var(--shadow-sm);
+}
+
+.st-map > svg {
+  display: block;
+  width: 100%;
+  aspect-ratio: 960 / 490;
+  max-height: 70vh;
+  cursor: grab;
+}
+
+.st-map > svg:active {
+  cursor: grabbing;
+}
+
+/* Taller on phones: the world fits the width, and there is room to look closer. */
+@media (max-width: 44rem) {
+  .st-map:not(.st-map--still) > svg {
+    aspect-ratio: 1;
+    max-height: 60vh;
+  }
+}
+
+.st-map--still > svg {
+  aspect-ratio: auto;
+  height: 13rem;
+  cursor: default;
+}
+
+.st-map__buttons {
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
+  display: grid;
+  gap: var(--space-1);
+}
+
+.st-map__card {
+  position: absolute;
+  left: var(--space-3);
+  bottom: var(--space-3);
+  width: min(24rem, calc(100% - 2 * var(--space-3)));
+}
+
+.st-map__card .hh-item {
+  background: var(--color-surface);
+  box-shadow: var(--shadow-md);
+}
+
+.st-map__note {
+  position: absolute;
+  left: var(--space-3);
+  bottom: var(--space-3);
+}
+
+.st-sea {
+  fill: oklch(0.955 0.025 220);
+}
+
+.st-land {
+  fill: oklch(0.985 0.012 95);
+  stroke: oklch(0.78 0.03 200);
+}
+
+.st-borders {
+  fill: none;
+  stroke: oklch(0.88 0.015 95);
+}
+
+.st-land,
+.st-borders {
+  stroke-width: 0.75px;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.st-dot {
+  outline: none;
+}
+
+.st-dot[role='button'] {
+  cursor: pointer;
+}
+
+.st-dot__mark {
+  fill: var(--tone);
+  stroke: var(--tone-ink);
+  stroke-width: 1.25px;
+  vector-effect: non-scaling-stroke;
+}
+
+.st-dot[data-hollow] .st-dot__mark {
+  fill: var(--color-surface);
+  stroke: var(--tone-mark);
+  stroke-width: 1.75px;
+}
+
+.st-dot[data-on] .st-dot__mark,
+.st-dot:focus-visible .st-dot__mark {
+  stroke: var(--color-text);
+  stroke-width: 3px;
+}
+
+/* ---------- Site page and form ---------- */
+
+.st-code {
+  display: flex;
+  align-items: center;
+  min-height: var(--control);
+  overflow-wrap: anywhere;
+}
+
+.st-group {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.st-group legend {
+  padding: 0;
+  margin-bottom: var(--space-1);
+}
+
+/* Contacts: rows inside a card, all starting with the picture column. */
+.st-rows {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.st-rows .hh-row {
+  flex-wrap: nowrap;
+}
+
+.st-past {
+  color: var(--color-text-muted);
+}
+
+.st-dates {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+/* People found while typing a name. */
+.st-found {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.st-found .hh-button {
+  justify-content: flex-start;
+  height: auto;
+  min-height: var(--control);
+  white-space: normal;
+  text-align: left;
+}

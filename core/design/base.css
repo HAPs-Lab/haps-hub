@@ -151,11 +151,11 @@ kbd,
   min-height: 4rem;
 }
 
+/* Never narrower than the names in it: the tabs give way instead. */
 .hh-brands {
   display: flex;
   align-items: center;
   gap: var(--gap);
-  min-width: 0;
 }
 
 .hh-brand {
@@ -189,6 +189,9 @@ kbd,
 .hh-tabs {
   display: flex;
   gap: var(--space-1);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
 .hh-tabs a {
@@ -279,10 +282,20 @@ kbd,
   text-decoration: underline;
 }
 
-/* Phones: the tabs become a bar at the bottom, within reach of the thumb. */
-@media (max-width: 44rem) {
+/* Little room: the house says "HAPs Hub" by itself. */
+@media (max-width: 64rem) {
   .hh-brand__name--short {
     display: none;
+  }
+  .hh-tabs a {
+    padding: 0 var(--space-3);
+  }
+}
+
+/* Phones: the tabs become a bar at the bottom, within reach of the thumb. */
+@media (max-width: 44rem) {
+  .hh-brands {
+    min-width: 0;
   }
   .hh-header__inner {
     grid-template-columns: 1fr auto;
@@ -439,6 +452,32 @@ kbd,
 .hh-facts span {
   min-width: 0;
   overflow-wrap: anywhere;
+}
+
+/* Form fields side by side, in as many columns as fit. */
+.hh-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--space-4);
+}
+
+.hh-fields__wide {
+  grid-column: 1 / -1;
+}
+
+/* A list without bullets, of rows that bring their own look. */
+.hh-plain {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Too wide for a phone: scrolls sideways inside its own box, with room for focus rings. */
+.hh-scroll-x {
+  overflow-x: auto;
+  margin: -4px;
+  padding: 4px;
+  scrollbar-width: none;
 }
 
 /* ---------- Glass panels ---------- */
@@ -767,7 +806,7 @@ kbd,
 }
 
 @media (max-width: 30rem) {
-  .hh-button--compact.hh-button {
+  .hh-button--compact.hh-button:has(> .lucide):not(.hh-button--icon) {
     width: var(--control);
     padding: 0;
   }
@@ -1062,6 +1101,38 @@ kbd,
 
 .hh-input:has(> .hh-button) > input {
   padding-right: calc(var(--control) + var(--space-1));
+}
+
+/* A file input under a button, and the area where a file can be dropped. */
+.hh-file {
+  position: relative;
+  overflow: hidden;
+}
+
+.hh-file > input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: inherit;
+  font-size: 0;
+}
+
+.hh-file:has(:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.hh-file:has(:disabled) {
+  opacity: 0.55;
+}
+
+.hh-drop {
+  border: 2px dashed var(--color-border-strong);
+}
+
+.hh-drop[data-over] {
+  border-color: var(--tone-mark);
+  background: var(--tone-soft);
 }
 
 /* ---------- Messages, chips ---------- */

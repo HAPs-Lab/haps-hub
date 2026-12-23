@@ -1,6 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useAuth } from 'core/auth';
-import { changedFieldNames, fetchReviewQueue, recordName, reviewableApps } from 'core/data';
+import {
+  changedFieldNames,
+  fetchLinkedNames,
+  fetchReviewQueue,
+  recordName,
+  reviewableApps,
+  type LinkedNames,
+} from 'core/data';
 import {
   AppBadge,
   Button,
@@ -24,8 +31,12 @@ const FIRST_SHOWN = 6;
 /** Everything contributors added or changed, one card per person, app and day. */
 export function ReviewPage({ onChange }: { onChange: () => void }) {
   const { access } = useAuth();
-  const load = useCallback(() => fetchReviewQueue(reviewableApps(access)), [access]);
-  const { data: entries, error, reload } = useLoad(load);
+  const load = useCallback(async () => {
+    const entries = await fetchReviewQueue(reviewableApps(access));
+    return { entries, names: await fetchLinkedNames(entries) };
+  }, [access]);
+  const { data, error, reload } = useLoad(load);
+  const entries = data?.entries;
   const { data: apps } = useLoad(fetchApps);
   const [done, setDone] = useState<string | null>(null);
   const batches = useMemo(() => toBatches(entries ?? []), [entries]);
@@ -43,6 +54,7 @@ export function ReviewPage({ onChange }: { onChange: () => void }) {
         <BatchCard
           key={b.key}
           batch={b}
+          names={data?.names ?? {}}
           appName={apps?.find((a) => a.key === b.app)?.name ?? ''}
           onDone={(message) => {
             setDone(message);
@@ -55,7 +67,17 @@ export function ReviewPage({ onChange }: { onChange: () => void }) {
   );
 }
 
-function BatchCard({ batch, appName, onDone }: { batch: Batch; appName: string; onDone: (message: string) => void }) {
+function BatchCard({
+  batch,
+  names,
+  appName,
+  onDone,
+}: {
+  batch: Batch;
+  names: LinkedNames;
+  appName: string;
+  onDone: (message: string) => void;
+}) {
   // Everything starts ticked: the reviewer only unticks what looks wrong.
   const [unticked, setUnticked] = useState<ReadonlySet<string>>(new Set());
   const [all, setAll] = useState(false);
@@ -79,7 +101,7 @@ function BatchCard({ batch, appName, onDone }: { batch: Batch; appName: string; 
     if ((await review.approve(ids)) !== null) onDone(`${count(picked.length)} approved.`);
   }
   async function deny() {
-    const what = picked.length === 1 ? nameOf(picked[0]!) : count(picked.length);
+    const what = picked.length === 1 ? nameOf(picked[0]!, names) : count(picked.length);
     if ((await review.deny(ids, what)) !== null) onDone(`${count(picked.length)} denied.`);
   }
 
@@ -124,9 +146,9 @@ function BatchCard({ batch, appName, onDone }: { batch: Batch; appName: string; 
         {shown.map((r) => (
           <li key={r.key}>
             {!one && (
-              <Checkbox label={nameOf(r)} hideLabel checked={!unticked.has(r.key)} onChange={(on) => tick(r, on)} />
+              <Checkbox label={nameOf(r, names)} hideLabel checked={!unticked.has(r.key)} onChange={(on) => tick(r, on)} />
             )}
-            <RecordChanges record={r} open={one} />
+            <RecordChanges record={r} names={names} open={one} />
           </li>
         ))}
       </ul>
@@ -142,21 +164,21 @@ function BatchCard({ batch, appName, onDone }: { batch: Batch; appName: string; 
   );
 }
 
-const nameOf = (r: PendingRecord) => recordName(r.entries.at(-1)!.new_values);
+const nameOf = (r: PendingRecord, names: LinkedNames) => recordName(r.entries.at(-1)!.new_values, names);
 
 /** One line per record; the old and new values open on click. */
-function RecordChanges({ record, open }: { record: PendingRecord; open: boolean }) {
+function RecordChanges({ record, names, open }: { record: PendingRecord; names: LinkedNames; open: boolean }) {
   const url = recordUrl(record.table, record.recordId);
   return (
     <details className="hh-fold" open={open}>
       <summary>
-        <strong>{nameOf(record)}</strong>
+        <strong>{nameOf(record, names)}</strong>
         <span className="hh-meta">{record.isNew ? 'New' : `Changed ${changedFieldNames(record.entries)}`}</span>
         <ChevronDown className="hh-mark-open" aria-hidden="true" />
       </summary>
       <div className="hh-fold__body hh-stack">
         {record.entries.map((e) => (
-          <ChangeList key={e.id} entry={e} />
+          <ChangeList key={e.id} entry={e} names={names} />
         ))}
         {url && (
           <div>

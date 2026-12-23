@@ -2,6 +2,19 @@
 
 One entry per migration, newest first. Each names the apps it affects.
 
+## 20261223200000_sites_app
+
+- **Affects:** sites (first version), people, hub (Review page shows the new records).
+- New `sites`: every sampling site, kept apart by project. The database builds the site code
+  from project, region and number, and checks lists, coordinates and time zone.
+- New `site_contacts`: the people who look after a site, with optional first and last days.
+  Removed together with their site.
+- Both have row-level security, explicit grants, history and review markers: members read,
+  Sites contributors add and edit (pending), the admin deletes.
+- People: Sites contributors may add people of the kind `site_contact`, pending as usual.
+- Projects: the code cannot change once the project has sites.
+- No sites are added by the migration. Tests: `supabase/tests/database/sites.test.sql`.
+
 ## 20261223170000_contributors_and_review
 
 - **Affects:** hub (Review page), people, and every later app with review markers.

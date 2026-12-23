@@ -133,6 +133,59 @@ Row-level security: **on**. Policies: `projects_delete` (delete), `projects_inse
 | `updated_at` | timestamp with time zone | yes |  | Set by the database. |
 | `updated_by` | uuid |  | people.id | Set by the database. |
 
+### site_contacts
+
+People who look after a site, now or in the past. Contributors' changes are marked as pending. Owner app: sites.
+
+Row-level security: **on**. Policies: `site_contacts_delete` (delete), `site_contacts_insert` (insert), `site_contacts_select` (select), `site_contacts_update` (update).
+
+| Column | Type | Required | Links to | Meaning |
+| --- | --- | --- | --- | --- |
+| `id` | uuid | yes |  | Internal key. |
+| `site_id` | uuid | yes | sites.id | The site. |
+| `person_id` | uuid | yes | people.id | The person; name, phone and email are on their record in people. |
+| `started_on` | date |  |  | First day as contact, when known. |
+| `ended_on` | date |  |  | Last day as contact; empty while they still are. |
+| `notes` | text |  |  | Free notes. |
+| `needs_review` | boolean | yes |  | True while a contributor's change waits for approval. Kept by the database. |
+| `created_at` | timestamp with time zone | yes |  | Set by the database. |
+| `created_by` | uuid |  | people.id | Set by the database. |
+| `updated_at` | timestamp with time zone | yes |  | Set by the database. |
+| `updated_by` | uuid |  | people.id | Set by the database. |
+
+### sites
+
+Sampling sites of every network and project, kept apart by project. Contributors' changes are marked as pending. Owner app: sites.
+
+Row-level security: **on**. Policies: `sites_delete` (delete), `sites_insert` (insert), `sites_select` (select), `sites_update` (update).
+
+| Column | Type | Required | Links to | Meaning |
+| --- | --- | --- | --- | --- |
+| `id` | uuid | yes |  | Internal key; other apps link to it, so codes can be corrected. |
+| `project_id` | uuid | yes | projects.id | Network or project the site belongs to. |
+| `region` | text |  |  | Vocabulary list region of the project (AF, AS, EE, GR, WE for GAPS); empty for projects without regions. |
+| `number` | integer |  |  | Number of the site within its region; empty for projects that use their own codes. |
+| `short_code` | text | yes |  | Code within the project (AF04). Built from region and number when both are given; typed otherwise. |
+| `site_code` | text | yes |  | Main code, ECCC style: project code, underscore, short code (GAPS_AF04). Always built by the database. |
+| `code_gmp` | text |  |  | Code in the Global Monitoring Plan data; second identifier. |
+| `name` | text | yes |  | Name of the site. |
+| `name_gmp` | text |  |  | Name in the Global Monitoring Plan data, when it has one. |
+| `country` | text | yes |  | Country or territory, in English. |
+| `iso2` | text |  |  | Two-letter ISO 3166 code of the country. |
+| `iso3` | text |  |  | Three-letter ISO 3166 code of the country. |
+| `latitude` | double precision |  |  | Decimal degrees, north positive (WGS 84). |
+| `longitude` | double precision |  |  | Decimal degrees, east positive (WGS 84). |
+| `altitude_m` | double precision |  |  | Metres above sea level. |
+| `site_type` | text |  |  | Vocabulary list site_type of the project (BG, RU, UR, AG, PO for GAPS). |
+| `status` | text | yes |  | Vocabulary list site_status (active, inactive, paused). |
+| `time_zone` | text |  |  | IANA time zone (Africa/Johannesburg); deployment times are local to it. |
+| `notes` | text |  |  | Free notes. |
+| `needs_review` | boolean | yes |  | True while a contributor's change waits for approval. Kept by the database. |
+| `created_at` | timestamp with time zone | yes |  | Set by the database. |
+| `created_by` | uuid |  | people.id | Set by the database. |
+| `updated_at` | timestamp with time zone | yes |  | Set by the database. |
+| `updated_by` | uuid |  | people.id | Set by the database. |
+
 ### vocab
 
 Every controlled list (regions, site types, sampler media...). A list can be shared (project empty) or belong to one project. Edited by the admin only. Owner app: people.
