@@ -5,32 +5,51 @@
 ## Signing in
 
 Use the email and password the admin gave you. There is no sign-up: if you need an
-account or forgot your password, ask the HAPs Hub admin.
+account or forgot your password, ask the Hub admin.
 
 ## Your apps
 
-After signing in you see a tile for each app you have a role in:
+Each tile is an app you can open. The smaller ones under **Coming soon** are not built
+yet. A tile with an arrow, like GAPS Globe, opens in a new tab.
 
-- **viewer**: you can see, search and export.
-- **editor**: you can also add and edit.
+The mark at the top left always brings you back here.
 
-Apps marked "Coming soon" are not built yet. GAPS Globe opens in a new tab.
+## Your account
 
-## My account
+Click the circle with your initials, at the top right:
 
-Shows your roles. Change your password here, especially if you were given a
-temporary one (at least 12 characters).
+- **My account** shows your apps and whether you can view or edit them. **Change
+  password** is there too (at least 12 characters); do it if you were given a temporary one.
+- **Sign out** signs you out on this device only.
 
-## "Needs review" and history
+## Pending changes and history
 
-Some records lock once they are settled (for example sites and standards). You can
-still edit them: your change is saved and shown at once, with a "Needs review" marker
-until the admin approves it. Every record has a history showing each change, who made
-it and when.
+If you are a **contributor**, everything you add or change is saved and shown to
+everyone at once, with a **Pending** mark until an editor has looked at it. You do not
+have to wait: keep working. **Editors** see their own changes saved without a mark.
 
-## For the admin: Review
+Open **History** on any record to see who changed what and when. Click a line for the
+old and new values.
 
-The **Review** page lists every change still waiting. For each record you can
-**Approve all changes** (clears the marker), **Roll back this change**, or show its
-full history. From a history you can also restore any earlier version. Every
-approval and rollback is itself recorded.
+If someone else saves the same record while you are editing it, the app tells you
+instead of overwriting their work. Reload the page and make your change again.
+
+## For editors: Review
+
+The number on the **Review** tab is how many changes are waiting in your apps. Each card
+is what one person entered in one app on one day.
+
+1. Look down the list. Click a record to see its values, or **Open** to go to its page.
+2. Everything starts ticked. Untick what looks wrong.
+3. Click **Approve**: it handles all the ticked records together. The rest stays pending.
+
+For what looked wrong:
+
+- **Correct it:** open the record, edit it, then click **Approve** on its page.
+- **Deny it:** a new record is removed; a changed one goes back to how it was. If someone
+  changed it again since, you are asked first.
+
+You can also approve or deny on the record's own page. To go back to any older version,
+open the record's **History**, click a line and choose **Restore this version**.
+
+Nothing is ever lost: approvals, denials and restored versions are all in the history.

@@ -4,13 +4,29 @@ Shared code for every HAPs Hub app. Apps import it directly from source.
 
 | Import | What it gives |
 | --- | --- |
-| `core/design` | Fonts, design tokens (`tokens.css`) and base styles (`base.css`): one warm light theme with frosted-glass cards and a subtle grain (decision 0011). Import once in each app's `main.tsx`. Add `hh-glass` to any other floating panel. |
-| `core/auth` | `AuthProvider`, `useAuth`, `SignIn`, `RequireAccess` (sign-in gate per app). |
-| `core/ui` | `AppShell` (header, footer with version and "What's new"), `HistoryPanel`, `ReviewBadge`, `LockedBadge`, `Loading`, `Notice`, `useHashRoute`. |
-| `core/data` | The Supabase client, row types, role checks (`canView`, `canEdit`), history and review helpers. |
+| `core/app` | `mountApp(<MyApp />)`: starts an app with the shared styles and sign-in. |
+| `core/vite/app` | `hapsApp(pkg, { port, envDir })`: the whole `vite.config.ts` of an app, with the content security policy. |
+| `core/auth` | `RequireAccess` (sign-in gate per app), `useAuth`. |
+| `core/ui` | `AppShell` (header, tabs, footer), `List` and `ListItem`, `Button`, `IconButton`, `Segmented`, `Switch`, `Dialog`, `useConfirm`, `Disclosure`, `Log`, `HistoryPanel`, `PendingBar` and `PendingChip` (approval), `useReview`, `Pick`, `Checkbox`, `Avatar`, `AppBadge`, `Chip`, `Notice`, `Empty`, `Skeleton`, `When`, `useLoad`. |
+| `core/ui/icons` | The icons in use. Add new ones here. |
+| `core/data` | The Supabase client, row types, role checks, history and review, `updateRecord` (saves only what changed, never over someone else's edit), `friendlyError`, `fetchAll` (every row, past the 1,000 the database returns at a time). |
+| `core/design` | Fonts, colours (`tokens.css`) and base styles (`base.css`). Loaded by `mountApp`. |
+
+## Making a new app look right
+
+1. Give it a colour and an icon in `ui/looks.ts`. `AppShell app="..."` then colours the whole app.
+2. Build screens from the components above; add app styles only for what is missing.
+3. Any element can switch colour with `data-tone="green"` (or the `tone` prop). Red only deletes.
+4. Show records as cards with one short line; put details behind a click. See
+   [decision 0012](../docs/decisions/0012-bright-icon-led-design.md).
+5. Use the shared measures, never your own numbers: `--control` (height of buttons and inputs),
+   `--lead` and `--gap` (icon column), `--card-pad`, `--radius-*`, `--text-*`, `--space-*`.
+   `hh-title` starts every page, `hh-head` starts a card with an icon, `hh-facts` lists icon and text.
+6. Put `PendingBar` at the top of a record's page and `PendingChip` on its card, and add the
+   record's page to `RECORD_PAGES` in `ui/links.ts` so the Review page can open it.
 
 Rules:
 
-- Use the semantic CSS variables (`--color-text`, `--color-primary`...) and the `hh-` classes; do not hard-code colours.
+- Use the CSS variables (`--color-text`, `--tone`...) and the `hh-` classes; do not hard-code colours.
 - Role checks in screens only hide buttons. The database enforces the real rules (row-level security).
 - The data dictionary is in `docs/data-dictionary.md`, generated from the database.

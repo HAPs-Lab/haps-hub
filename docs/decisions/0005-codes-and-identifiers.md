@@ -18,5 +18,12 @@ corrected without breaking links.
 | Person | unique initials (same as in standard codes) | |
 | Publication | DOI where it exists | `10.1021/es062352x` |
 
+Samplers used for different analyses are different sampler types, so their codes differ:
+a PUF for metals is `PUFmetal` (`GAPS_AF04_Q1_2021_PUFmetal`).
+
+If a new sample would get a code that exists (for example an annual and a quarterly
+sample of the same sampler, site and quarter), the app warns, shows the existing sample
+and offers the next replicate letter. The database never accepts two equal codes.
+
 Sample and blank codes are built by the apps, never typed. Kinds of standards:
 mix or dilution. The specific vial used is recorded per sample in each batch.

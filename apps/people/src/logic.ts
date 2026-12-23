@@ -1,7 +1,7 @@
 /**
  * Pure helpers of the People app (no Supabase calls), covered by logic.test.ts.
  */
-import type { HubApp, Person } from 'core/data';
+import { friendlyError, type ErrorRules, type HubApp, type Person } from 'core/data';
 
 /** Initials: 1 to 4 capital letters, unique across people (same rule as the database). */
 export const INITIALS_PATTERN = /^[A-Z]{1,4}$/;
@@ -84,38 +84,24 @@ export function validatePerson(
   return problems;
 }
 
-interface DbError {
-  code?: string;
-  message?: string;
-  details?: string | null;
-}
+/** Wording for database errors that mean something specific in this app. */
+export const PEOPLE_RULES: ErrorRules = {
+  '23505': (where) => {
+    if (where.includes('initials')) return 'These initials are already used by someone else.';
+    if (where.includes('email')) return 'Another person already has this email.';
+    if (where.includes('user_id')) return 'That login is already linked to another person. Unlink it there first.';
+    if (where.includes('vocab')) return 'That code already exists in this list.';
+    return undefined;
+  },
+  '23503': () =>
+    'This person cannot be deleted because other records point to them (for example, records they created). Mark them as left instead.',
+  '23514': (where) => {
+    if (where.includes('people_initials_check')) return 'Initials must be 1 to 4 capital letters, like RP.';
+    if (where.includes('people_email_check')) return 'That email does not look right.';
+    return undefined;
+  },
+};
 
-/** Turns a database error into a sentence for lab members. */
-export function friendlyError(error: unknown): string {
-  const e = (error ?? {}) as DbError;
-  const msg = e.message ?? String(error);
-  const where = `${msg} ${e.details ?? ''}`;
-  switch (e.code) {
-    case 'PGRST202':
-      return 'The database has not been updated for this version of the app yet. The update is applied when its pull request is merged.';
-    case '23505':
-      if (where.includes('initials')) return 'These initials are already used by someone else.';
-      if (where.includes('email')) return 'Another person already has this email.';
-      if (where.includes('user_id')) return 'That login is already linked to another person. Unlink it there first.';
-      if (where.includes('vocab')) return 'That code already exists in this list.';
-      return 'This would create a duplicate.';
-    case '23503':
-      return 'This person cannot be deleted because other records point to them (for example, records they created). Mark them as left instead.';
-    case '23514':
-      if (where.includes('people_initials_check')) return 'Initials must be 1 to 4 capital letters, like RP.';
-      if (where.includes('people_email_check')) return 'That email does not look right.';
-      return msg;
-    case '42501':
-      // Messages raised by the database's own rules are already plain sentences.
-      return /permission denied|row-level security/i.test(msg)
-        ? 'You do not have permission to do that.'
-        : msg;
-    default:
-      return msg;
-  }
+export function peopleError(error: unknown): string {
+  return friendlyError(error, PEOPLE_RULES);
 }

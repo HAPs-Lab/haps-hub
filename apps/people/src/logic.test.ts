@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { HubApp } from 'core/data';
 import {
-  friendlyError,
   matchesSearch,
   normalizeInitials,
+  peopleError,
   roleApps,
   suggestInitials,
   validatePerson,
@@ -98,40 +98,40 @@ describe('roleApps', () => {
   });
 });
 
-describe('friendlyError', () => {
+describe('peopleError', () => {
   it('explains duplicate initials, emails and logins', () => {
-    expect(friendlyError({ code: '23505', message: 'duplicate key value violates unique constraint "people_initials_key"' })).toBe(
+    expect(peopleError({ code: '23505', message: 'duplicate key value violates unique constraint "people_initials_key"' })).toBe(
       'These initials are already used by someone else.',
     );
-    expect(friendlyError({ code: '23505', message: 'duplicate key value violates unique constraint "people_email_key"' })).toBe(
+    expect(peopleError({ code: '23505', message: 'duplicate key value violates unique constraint "people_email_key"' })).toBe(
       'Another person already has this email.',
     );
-    expect(friendlyError({ code: '23505', message: 'duplicate key value violates unique constraint "people_user_id_key"' })).toMatch(
+    expect(peopleError({ code: '23505', message: 'duplicate key value violates unique constraint "people_user_id_key"' })).toMatch(
       /already linked/,
     );
   });
 
   it('explains why a person cannot be deleted', () => {
-    expect(friendlyError({ code: '23503', message: 'update or delete on table "people" violates foreign key' })).toMatch(
+    expect(peopleError({ code: '23503', message: 'update or delete on table "people" violates foreign key' })).toMatch(
       /Mark them as left instead/,
     );
   });
 
   it('keeps the database rule messages and softens raw permission errors', () => {
     const rule = 'The Hub admin cannot be marked as left or lose their login. Hand over the admin role first.';
-    expect(friendlyError({ code: '42501', message: rule })).toBe(rule);
-    expect(friendlyError({ code: '42501', message: 'new row violates row-level security policy for table "vocab"' })).toBe(
+    expect(peopleError({ code: '42501', message: rule })).toBe(rule);
+    expect(peopleError({ code: '42501', message: 'new row violates row-level security policy for table "vocab"' })).toBe(
       'You do not have permission to do that.',
     );
   });
 
   it('explains a database that is not updated yet', () => {
-    expect(friendlyError({ code: 'PGRST202', message: 'Could not find the function public.admin_logins' })).toMatch(
+    expect(peopleError({ code: 'PGRST202', message: 'Could not find the function public.admin_logins' })).toMatch(
       /not been updated/,
     );
   });
 
   it('falls back to the message', () => {
-    expect(friendlyError(new Error('Network down'))).toBe('Network down');
+    expect(peopleError(new Error('Network down'))).toBe('Network down');
   });
 });

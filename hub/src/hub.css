@@ -1,0 +1,37 @@
+/* Hub page styles. Prefix: hb-. Built on the shared hh- classes in core/design. */
+
+.hb-soon {
+  margin-top: var(--space-4);
+}
+
+.hb-soon h2 {
+  color: var(--color-text-muted);
+}
+
+/* Review: ticks sit under the app icon, names under the person's name. */
+.hb-pending {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.hb-pending > li {
+  display: flex;
+  align-items: flex-start;
+  border-top: 1px solid var(--color-border);
+}
+
+/* A hidden label takes no room, so the row's text starts right after the column. */
+.hb-pending .hh-check:has(.hh-visually-hidden) {
+  gap: 0;
+  margin-right: var(--gap);
+}
+
+/* A single record has no tick box: keep its text in the same place. */
+.hb-pending > li > .hh-fold:first-child {
+  margin-left: calc(var(--lead) + var(--gap));
+}
+
+.hb-line {
+  display: block;
+}

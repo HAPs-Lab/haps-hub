@@ -1,15 +1,30 @@
 import type { ReactNode } from 'react';
+import { Check, Clock, Search, Sparkles, TriangleAlert, type LucideIcon } from './icons';
+import { Chip, IconBadge } from './Badges';
+import type { Tone } from './looks';
 
 export function Loading({ label = 'Loading…' }: { label?: string }) {
   return (
     <div className="hh-center" role="status">
-      <div className="hh-row">
-        <div className="hh-spinner" aria-hidden="true" />
-        <span className="hh-muted">{label}</span>
-      </div>
+      <div className="hh-spinner" aria-hidden="true" />
+      <span className="hh-visually-hidden">{label}</span>
     </div>
   );
 }
+
+/** Grey shapes in the place of a list while it loads. */
+export function Skeleton({ rows = 4, label = 'Loading…' }: { rows?: number; label?: string }) {
+  return (
+    <div className="hh-list" role="status">
+      <span className="hh-visually-hidden">{label}</span>
+      {Array.from({ length: rows }, (_, i) => (
+        <div key={i} className="hh-skeleton" aria-hidden="true" />
+      ))}
+    </div>
+  );
+}
+
+const NOTICE_ICON = { info: Sparkles, error: TriangleAlert, success: Check } as const;
 
 export function Notice({
   kind = 'info',
@@ -18,29 +33,43 @@ export function Notice({
   kind?: 'info' | 'error' | 'success';
   children: ReactNode;
 }) {
-  const cls = kind === 'info' ? 'hh-alert' : `hh-alert hh-alert--${kind}`;
+  const Icon = NOTICE_ICON[kind];
+  const tone = { info: undefined, error: 'red', success: 'green' }[kind];
   return (
-    <div className={cls} role={kind === 'error' ? 'alert' : 'status'}>
+    <div className="hh-alert" data-tone={tone} role={kind === 'error' ? 'alert' : 'status'}>
+      <Icon aria-hidden="true" />
+      <div>{children}</div>
+    </div>
+  );
+}
+
+/** Friendly placeholder when there is nothing to show. */
+export function Empty({
+  icon = Search,
+  tone = 'stone',
+  title,
+  children,
+}: {
+  icon?: LucideIcon;
+  tone?: Tone;
+  title: string;
+  children?: ReactNode;
+}) {
+  return (
+    <div className="hh-empty">
+      <IconBadge icon={icon} tone={tone} size="lg" look="soft" />
+      <strong>{title}</strong>
       {children}
     </div>
   );
 }
 
-/** The "Needs review" marker shown on any record an editor changed after it was locked. */
-export function ReviewBadge({ needsReview }: { needsReview: boolean | null | undefined }) {
-  if (!needsReview) return null;
+/** Shown on any record with changes that wait for approval. */
+export function PendingChip({ pending }: { pending: boolean | null | undefined }) {
+  if (!pending) return null;
   return (
-    <span className="hh-chip hh-chip--review" title="Changed after it was locked; waiting for the admin.">
-      Needs review
-    </span>
-  );
-}
-
-export function LockedBadge({ locked }: { locked: boolean | null | undefined }) {
-  if (!locked) return null;
-  return (
-    <span className="hh-chip" title="Edits to this record are reviewed by the admin.">
-      Locked
-    </span>
+    <Chip icon={Clock} tone="amber" title="Waiting for an editor to approve it.">
+      Pending
+    </Chip>
   );
 }

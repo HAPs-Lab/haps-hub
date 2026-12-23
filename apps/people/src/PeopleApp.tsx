@@ -1,14 +1,12 @@
 import { RequireAccess, useAuth } from 'core/auth';
 import { AppShell, Notice, useHashRoute, type NavItem } from 'core/ui';
+import { KeyRound, ShieldCheck, Tags, Users } from 'core/ui/icons';
 import { PeopleListPage } from './pages/PeopleListPage';
 import { PersonPage } from './pages/PersonPage';
 import { PersonFormPage } from './pages/PersonFormPage';
 import { AccessPage } from './pages/AccessPage';
 import { ListsPage } from './pages/ListsPage';
 import { AdminPage } from './pages/AdminPage';
-
-/** The Hub landing page: next to this app on the site, its own server while developing. */
-const HUB_HREF = import.meta.env.DEV ? 'http://localhost:5173/' : '/haps-hub/';
 
 export function PeopleApp() {
   return (
@@ -25,16 +23,16 @@ function SignedInPeople() {
 
   const section = route.split('/')[1] ?? '';
   const nav: NavItem[] = [
-    { href: '#/', label: 'People', current: section === '' || section === 'person' || section === 'new' },
-    { href: '#/access', label: 'Access', current: section === 'access' },
+    { href: '#/', label: 'People', icon: Users, current: ['', 'person', 'new'].includes(section) },
+    { href: '#/access', label: 'Access', icon: ShieldCheck, current: section === 'access' },
   ];
   if (isAdmin) {
-    nav.push({ href: '#/lists', label: 'Lists', current: section === 'lists' });
-    nav.push({ href: '#/admin', label: 'Logins and admin', current: section === 'admin' });
+    nav.push({ href: '#/lists', label: 'Lists', icon: Tags, current: section === 'lists' });
+    nav.push({ href: '#/admin', label: 'Logins', icon: KeyRound, current: section === 'admin' });
   }
 
   return (
-    <AppShell appName="People" hubHref={HUB_HREF} nav={nav}>
+    <AppShell app="people" appName="People" nav={nav}>
       <Page route={route} isAdmin={isAdmin} />
     </AppShell>
   );
@@ -59,7 +57,7 @@ function Page({ route, isAdmin }: { route: string; isAdmin: boolean }) {
     default:
       return (
         <Notice>
-          This page does not exist. <a href="#/">Back to the people list</a>.
+          This page does not exist. <a href="#/">See everyone</a>.
         </Notice>
       );
   }

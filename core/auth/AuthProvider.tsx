@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import type { Session } from '@supabase/supabase-js';
 import { supabase } from '../data/supabase';
+import { friendlyError } from '../data/errors';
 import type { Access } from '../data/models';
 import { AuthContext, type AuthState } from './context';
 
@@ -26,7 +27,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setError(
         rpcError.code === 'PGRST202'
           ? 'The database is not set up yet (the first migration has not been applied).'
-          : rpcError.message,
+          : friendlyError(rpcError),
       );
     } else {
       setAccess(data as Access);
@@ -36,12 +37,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    supabase.auth.getSession().then(async ({ data }) => {
-      if (!active) return;
-      setSession(data.session);
-      await loadAccess(data.session);
-      if (active) setLoading(false);
-    });
+    supabase.auth
+      .getSession()
+      .then(async ({ data }) => {
+        if (!active) return;
+        setSession(data.session);
+        await loadAccess(data.session);
+      })
+      .catch(() => undefined) // no readable session: show the sign-in form
+      .finally(() => active && setLoading(false));
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
       // Supabase advises against awaiting other Supabase calls inside this callback.
@@ -60,11 +64,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     if (!e) return null;
     return e.message === 'Invalid login credentials'
       ? 'Email or password is not right.'
-      : e.message;
+      : friendlyError(e);
   }, []);
 
   const signOut = useCallback(async () => {
-    await supabase.auth.signOut();
+    // Only this browser: the person stays signed in on their other devices.
+    await supabase.auth.signOut({ scope: 'local' });
   }, []);
 
   const refreshAccess = useCallback(() => loadAccess(session), [loadAccess, session]);

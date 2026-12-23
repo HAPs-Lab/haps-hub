@@ -1,8 +1,9 @@
+import { fetchAll } from './paging';
 import { supabase } from './supabase';
 import type { AuditEntry } from './models';
 
 /** Columns maintained by the database itself; hidden from change lists. */
-const BOOKKEEPING = new Set(['updated_at', 'updated_by', 'created_at', 'created_by']);
+const BOOKKEEPING = new Set(['updated_at', 'updated_by', 'created_at', 'created_by', 'needs_review']);
 
 export interface FieldChange {
   column: string;
@@ -26,14 +27,46 @@ export function diffValues(
   return changes;
 }
 
-export function formatValue(value: unknown): string {
-  if (value === null || value === undefined || value === '') return '(empty)';
-  if (typeof value === 'boolean') return value ? 'yes' : 'no';
-  if (typeof value === 'object') return JSON.stringify(value);
-  return String(value);
+/** Column names that read better in other words; the rest are tidied ("start_year" → "start year"). */
+const FIELD_LABELS: Record<string, string> = {
+  full_name: 'name',
+  affiliation: 'organisation',
+  user_id: 'login',
+  sort_order: 'order',
+};
+
+export function fieldLabel(column: string): string {
+  return FIELD_LABELS[column] ?? column.replace(/_id$/, '').replace(/_/g, ' ');
 }
 
-const AUDIT_SELECT =
+/** "name, phone and 2 more": what these changes touched, in words. */
+export function changedFieldNames(entries: Pick<AuditEntry, 'old_values' | 'new_values'>[]): string {
+  const names = [
+    ...new Set(entries.flatMap((e) => diffValues(e.old_values, e.new_values).map((c) => fieldLabel(c.column)))),
+  ];
+  return names.length > 3 ? `${names.slice(0, 2).join(', ')} and ${names.length - 2} more` : names.join(', ');
+}
+
+/** What to call a record, from its values. */
+export function recordName(values: Record<string, unknown> | null): string {
+  const v = values ?? {};
+  const name = v.code ?? v.full_name ?? v.name ?? v.label ?? v.key;
+  return name ? String(name) : 'Record';
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i;
+
+/** A stored value as people would say it. Internal keys are never shown. */
+export function formatValue(value: unknown): string {
+  if (value === null || value === undefined || value === '') return 'empty';
+  if (typeof value === 'boolean') return value ? 'yes' : 'no';
+  if (typeof value === 'object') return JSON.stringify(value);
+  const text = String(value);
+  if (UUID.test(text)) return 'linked';
+  return /^[a-z]+(_[a-z]+)+$/.test(text) ? text.replace(/_/g, ' ') : text;
+}
+
+export const AUDIT_SELECT =
   '*, changed_by_person:people!audit_log_changed_by_fkey(full_name, initials)';
 
 /** Full history of one record, newest first. */
@@ -49,31 +82,64 @@ export async function fetchHistory(table: string, recordId: string): Promise<Aud
   return (data ?? []) as AuditEntry[];
 }
 
-/** Every change still waiting for the admin, oldest first. */
-export async function fetchReviewQueue(): Promise<AuditEntry[]> {
+/** Changes waiting for approval in the given apps, oldest first. */
+export async function fetchReviewQueue(apps: 'all' | string[]): Promise<AuditEntry[]> {
+  return fetchAll<AuditEntry>((from, to) => {
+    let q = supabase.from('audit_log').select(AUDIT_SELECT).eq('review_status', 'needs_review');
+    if (apps !== 'all') q = q.in('app', apps);
+    return q.order('id').range(from, to);
+  });
+}
+
+/** How many changes wait for approval in the given apps. */
+export async function countReviewQueue(apps: 'all' | string[]): Promise<number> {
+  let q = supabase
+    .from('audit_log')
+    .select('id', { count: 'exact', head: true })
+    .eq('review_status', 'needs_review');
+  if (apps !== 'all') q = q.in('app', apps);
+  const { count, error } = await q;
+  if (error) throw error;
+  return count ?? 0;
+}
+
+/** The changes to one record that wait for approval, oldest first. */
+export async function fetchPending(table: string, recordId: string): Promise<AuditEntry[]> {
   const { data, error } = await supabase
     .from('audit_log')
     .select(AUDIT_SELECT)
+    .eq('table_name', table)
+    .eq('record_id', recordId)
     .eq('review_status', 'needs_review')
-    .order('changed_at', { ascending: true })
-    .order('id', { ascending: true });
+    .order('id');
   if (error) throw error;
   return (data ?? []) as AuditEntry[];
 }
 
-/** Admin only: accept every pending change on one record and clear its marker. */
-export async function approveReview(table: string, recordId: string, note?: string) {
-  const { error } = await supabase.rpc('approve_review', {
-    p_table: table,
-    p_record_id: recordId,
-    p_note: note ?? null,
-  });
+/** Error code when denying would also undo changes the reviewer did not pick. */
+export const CHANGED_AGAIN = 'HH409';
+
+/** Editors: accept these changes. Anything newer stays pending. Returns how many. */
+export async function approveChanges(ids: number[]): Promise<number> {
+  const { data, error } = await supabase.rpc('approve_changes', { p_audit_ids: ids });
   if (error) throw error;
+  return data as number;
 }
 
 /**
- * Admin only: put a record back to how it was before ('before') or right after
- * ('after') the given change. The rollback is itself saved in the history.
+ * Editors: refuse these changes. Records go back to how they were; new ones are
+ * removed. Fails with CHANGED_AGAIN if that would undo newer changes, unless `force`.
+ */
+export async function denyChanges(ids: number[], force = false): Promise<number> {
+  const { data, error } = await supabase.rpc('deny_changes', { p_audit_ids: ids, p_force: force });
+  if (error) throw error;
+  return data as number;
+}
+
+/**
+ * Editors: put a record back to how it was before ('before') or right after
+ * ('after') the given change. Later changes to the record are undone with it. The
+ * rollback is itself saved in the history.
  */
 export async function rollbackRecord(auditId: number, to: 'before' | 'after', note?: string) {
   const { error } = await supabase.rpc('rollback_record', {

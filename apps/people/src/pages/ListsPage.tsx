@@ -1,8 +1,10 @@
 import { useCallback, useMemo, useState, type FormEvent } from 'react';
 import type { VocabEntry } from 'core/data';
-import { HistoryPanel, Notice } from 'core/ui';
-import { createVocab, fetchProjects, fetchVocab, updateVocab, useLoad } from '../data';
-import { friendlyError } from '../logic';
+import { Button, Chip, Dialog, Disclosure, HistoryPanel, Notice, Skeleton, Switch } from 'core/ui';
+import { EyeOff, History, ListPlus, Pencil, Plus } from 'core/ui/icons';
+import { createVocab, fetchProjects, fetchVocab, updateVocab } from '../data';
+import { useLoad } from '../hooks';
+import { peopleError } from '../logic';
 
 /** Readable list names: "site_type" → "Site type". */
 function listTitle(list: string): string {
@@ -25,6 +27,8 @@ export function ListsPage() {
     return { vocab, projects };
   }, []);
   const { data, error, reload } = useLoad(load);
+  const [editing, setEditing] = useState<VocabEntry | null>(null);
+  const [adding, setAdding] = useState<Group | null>(null);
 
   const groups = useMemo(() => {
     if (!data) return [];
@@ -47,154 +51,126 @@ export function ListsPage() {
     );
   }, [data]);
 
+  function done() {
+    setEditing(null);
+    setAdding(null);
+    reload();
+  }
+
   return (
     <div className="hh-stack">
-      <div>
+      <div className="hh-title">
         <h1>Lists</h1>
-        <p className="hh-muted">
-          The controlled lists the apps pick values from. Change a label, description or order, add an entry, or
-          retire one (untick Active) so it can no longer be picked; records that already use it keep it. A stored
-          code cannot be changed, because records use it. New lists arrive with the app that needs them.
-        </p>
       </div>
-      {groups.length > 0 && (
-        <nav className="hh-row hh-small" aria-label="Lists on this page">
-          {groups.map((g) => (
-            <a key={g.key} href={`#/lists`} onClick={(e) => {
-              e.preventDefault();
-              document.getElementById(`list-${g.key}`)?.scrollIntoView({ behavior: 'smooth' });
-            }}>
-              {listTitle(g.list)}
-              {g.projectCode ? ` (${g.projectCode})` : ''}
-            </a>
-          ))}
-        </nav>
-      )}
       {error && <Notice kind="error">{error}</Notice>}
-      {!data && !error && <p className="hh-muted">Loading lists…</p>}
-      {groups.map((g) => (
-        <section key={g.key} id={`list-${g.key}`} className="hh-card hh-stack">
-          <div className="hh-row">
-            <h2 style={{ margin: 0 }}>{listTitle(g.list)}</h2>
-            <span className="hh-chip hh-mono">{g.list}</span>
-            {g.projectCode && <span className="hh-chip">Only for {g.projectCode}</span>}
-          </div>
-          <div className="hh-table-wrap">
-            <table className="hh-table pp-vocab">
-              <thead>
-                <tr>
-                  <th scope="col">Code</th>
-                  <th scope="col">Label</th>
-                  <th scope="col">Description</th>
-                  <th scope="col">Order</th>
-                  <th scope="col">Active</th>
-                  <th scope="col">
-                    <span className="hh-visually-hidden">Actions</span>
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {g.entries.map((v) => (
-                  <VocabRow key={`${v.id}:${v.updated_at}`} entry={v} onSaved={reload} />
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <AddEntry group={g} onSaved={reload} />
-        </section>
-      ))}
+      {!data && !error && <Skeleton />}
+      <div className="pp-lists">
+        {groups.map((g) => (
+          <section key={g.key} className="hh-card hh-stack">
+            <div className="hh-row">
+              <h2>{listTitle(g.list)}</h2>
+              {g.projectCode && <Chip tone="green">{g.projectCode}</Chip>}
+            </div>
+            <div className="hh-row">
+              {g.entries.map((v) => (
+                <button
+                  key={v.id}
+                  type="button"
+                  className={`hh-pick${v.active ? '' : ' pp-retired'}`}
+                  title={v.active ? 'Edit' : 'Retired. Edit'}
+                  onClick={() => setEditing(v)}
+                >
+                  {!v.active && <EyeOff aria-hidden="true" />}
+                  <span className="hh-text">{v.label}</span>
+                  {!v.active && <span className="hh-visually-hidden"> (retired)</span>}
+                </button>
+              ))}
+              <Button kind="soft" icon={Plus} onClick={() => setAdding(g)}>
+                Add
+              </Button>
+            </div>
+          </section>
+        ))}
+      </div>
+      <Dialog open={!!editing} onClose={() => setEditing(null)} title={editing?.label ?? ''} icon={Pencil}>
+        {editing && <EditEntry key={editing.id} entry={editing} onSaved={done} />}
+      </Dialog>
+      <Dialog
+        open={!!adding}
+        onClose={() => setAdding(null)}
+        title={adding ? `Add to ${listTitle(adding.list)}` : ''}
+        icon={ListPlus}
+      >
+        {adding && <AddEntry key={adding.key} group={adding} onSaved={done} />}
+      </Dialog>
     </div>
   );
 }
 
-function VocabRow({ entry, onSaved }: { entry: VocabEntry; onSaved: () => void }) {
+function EditEntry({ entry, onSaved }: { entry: VocabEntry; onSaved: () => void }) {
   const [label, setLabel] = useState(entry.label);
   const [description, setDescription] = useState(entry.description ?? '');
   const [order, setOrder] = useState(String(entry.sort_order));
   const [active, setActive] = useState(entry.active);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [showHistory, setShowHistory] = useState(false);
 
-  const dirty =
-    label !== entry.label ||
-    description !== (entry.description ?? '') ||
-    order !== String(entry.sort_order) ||
-    active !== entry.active;
-
-  async function save() {
-    if (!label.trim()) {
-      setError('Enter a label.');
-      return;
-    }
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
+    if (!label.trim()) return setError('Enter a name.');
     setBusy(true);
     setError(null);
     try {
-      await updateVocab(entry.id, {
+      await updateVocab(entry, {
         label: label.trim(),
         description: description.trim() || null,
         sort_order: Number.parseInt(order, 10) || 0,
         active,
       });
       onSaved();
-    } catch (e) {
-      setError(friendlyError(e));
+    } catch (err) {
+      setError(peopleError(err));
       setBusy(false);
     }
   }
 
-  const name = `${entry.list} ${entry.code}`;
   return (
     <>
-      <tr className={entry.active ? undefined : 'pp-vocab__retired'}>
-        <td className="hh-mono">{entry.code}</td>
-        <td>
-          <input aria-label={`Label of ${name}`} value={label} onChange={(e) => setLabel(e.target.value)} />
-        </td>
-        <td>
-          <input
-            aria-label={`Description of ${name}`}
-            value={description}
-            onChange={(e) => setDescription(e.target.value)}
-          />
-        </td>
-        <td>
-          <input
-            aria-label={`Order of ${name}`}
-            className="pp-vocab__order"
-            type="number"
-            step={10}
-            value={order}
-            onChange={(e) => setOrder(e.target.value)}
-          />
-        </td>
-        <td>
-          <input
-            type="checkbox"
-            aria-label={`${name} is active`}
-            checked={active}
-            onChange={(e) => setActive(e.target.checked)}
-          />
-        </td>
-        <td>
-          <div className="hh-row">
-            <button className="hh-button hh-button--primary" disabled={!dirty || busy} onClick={() => void save()}>
-              {busy ? 'Saving…' : 'Save'}
-            </button>
-            <button className="hh-button hh-button--link" onClick={() => setShowHistory(!showHistory)}>
-              {showHistory ? 'Hide history' : 'History'}
-            </button>
+      <form className="hh-stack" onSubmit={onSubmit}>
+        <div className="hh-field">
+          <label htmlFor="ve-label">Name</label>
+          <input id="ve-label" value={label} onChange={(e) => setLabel(e.target.value)} />
+        </div>
+        <div className="hh-field">
+          <label htmlFor="ve-description">Description</label>
+          <input id="ve-description" value={description} onChange={(e) => setDescription(e.target.value)} />
+        </div>
+        <div className="pp-pair">
+          <div className="hh-field">
+            <label htmlFor="ve-order">Position</label>
+            <input id="ve-order" type="number" step={10} value={order} onChange={(e) => setOrder(e.target.value)} />
           </div>
-        </td>
-      </tr>
-      {(error || showHistory) && (
-        <tr>
-          <td colSpan={6}>
-            {error && <Notice kind="error">{error}</Notice>}
-            {showHistory && <HistoryPanel table="vocab" recordId={entry.id} />}
-          </td>
-        </tr>
-      )}
+          <div className="hh-field">
+            <span className="hh-label">Code</span>
+            <span className="hh-mono pp-code">{entry.code}</span>
+          </div>
+        </div>
+        <Switch
+          label="Can be picked"
+          hint="Off: records that use it keep it, but nobody can choose it again."
+          checked={active}
+          onChange={setActive}
+        />
+        {error && <Notice kind="error">{error}</Notice>}
+        <div className="hh-row hh-row--end">
+          <Button kind="primary" type="submit" disabled={busy}>
+            {busy ? 'Saving…' : 'Save'}
+          </Button>
+        </div>
+      </form>
+      <Disclosure title="History" icon={History} tone="stone">
+        <HistoryPanel app="people" table="vocab" recordId={entry.id} onRestored={onSaved} />
+      </Disclosure>
     </>
   );
 }
@@ -206,17 +182,12 @@ function AddEntry({ group, onSaved }: { group: Group; onSaved: () => void }) {
   const [description, setDescription] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const id = `add-${group.key}`;
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (!code.trim() || !label.trim()) {
-      setError('Enter both a code and a label.');
-      return;
-    }
+    if (!code.trim() || !label.trim()) return setError('Enter both a name and a code.');
     if (group.entries.some((v) => v.code === code.trim())) {
-      setError(`The code ${code.trim()} is already in this list.`);
-      return;
+      return setError(`The code ${code.trim()} is already in this list.`);
     }
     setBusy(true);
     setError(null);
@@ -230,45 +201,43 @@ function AddEntry({ group, onSaved }: { group: Group; onSaved: () => void }) {
         sort_order: nextOrder,
         active: true,
       });
-      setCode('');
-      setLabel('');
-      setDescription('');
       onSaved();
     } catch (err) {
-      setError(friendlyError(err));
-    } finally {
+      setError(peopleError(err));
       setBusy(false);
     }
   }
 
+  const example = group.entries[0]?.code;
   return (
-    <form className="pp-add" onSubmit={onSubmit}>
-      <h3 className="hh-small" style={{ margin: 0 }}>
-        Add an entry to {listTitle(group.list)}
-        {group.projectCode ? ` (${group.projectCode})` : ''}
-      </h3>
-      <div className="hh-row pp-add__fields">
-        <div className="hh-field">
-          <label htmlFor={`${id}-code`}>Code</label>
-          <input id={`${id}-code`} className="hh-mono" value={code} onChange={(e) => setCode(e.target.value)} />
-        </div>
-        <div className="hh-field">
-          <label htmlFor={`${id}-label`}>Label</label>
-          <input id={`${id}-label`} value={label} onChange={(e) => setLabel(e.target.value)} />
-        </div>
-        <div className="hh-field pp-add__grow">
-          <label htmlFor={`${id}-description`}>Description (optional)</label>
-          <input id={`${id}-description`} value={description} onChange={(e) => setDescription(e.target.value)} />
-        </div>
-        <button className="hh-button pp-align-end" type="submit" disabled={busy}>
-          {busy ? 'Adding…' : 'Add'}
-        </button>
+    <form className="hh-stack" onSubmit={onSubmit}>
+      <div className="hh-field">
+        <label htmlFor="va-label">Name</label>
+        <input id="va-label" value={label} onChange={(e) => setLabel(e.target.value)} />
       </div>
-      <p className="hh-field__hint">
-        Codes are what records store (for example lab_member or AF) and cannot be changed later. Use the same
-        style as the other codes in this list.
-      </p>
+      <div className="hh-field">
+        <label htmlFor="va-code">Code</label>
+        <input
+          id="va-code"
+          className="hh-mono"
+          aria-describedby="va-code-hint"
+          value={code}
+          onChange={(e) => setCode(e.target.value)}
+        />
+        <span id="va-code-hint" className="hh-field__hint">
+          Stored in records and cannot change later.{example && ` Same style as ${example}.`}
+        </span>
+      </div>
+      <div className="hh-field">
+        <label htmlFor="va-description">Description (optional)</label>
+        <input id="va-description" value={description} onChange={(e) => setDescription(e.target.value)} />
+      </div>
       {error && <Notice kind="error">{error}</Notice>}
+      <div className="hh-row hh-row--end">
+        <Button kind="primary" icon={Plus} type="submit" disabled={busy}>
+          {busy ? 'Adding…' : 'Add'}
+        </Button>
+      </div>
     </form>
   );
 }

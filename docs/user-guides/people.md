@@ -2,40 +2,37 @@
 
 **Address:** https://haps-lab.github.io/haps-hub/people/ (or the **People** tile on the Hub)
 
-The People app lists everyone the lab works with: lab members, students, visitors,
-site contacts and partners. A person does not need a login to be listed, so site
-operators who never sign in can still be named on samples and batches.
+Everyone the lab works with: lab members, students, visitors, site contacts and
+partners. A person does not need a login to be listed, so site operators who never sign
+in can still be named on samples and batches.
 
-To open it you need a People role. **Viewers** can see and search; **editors** can also
-add and edit people.
+You need a People role to open it. **Viewers** see and search. **Contributors** also add
+and edit people; their changes are marked as pending until an editor approves them.
+**Editors** add and edit without approval, and approve or deny (see
+[Review](hub.md#for-editors-review)).
 
 ## Finding someone
 
-Type in **Search**: any part of a name, initials, email, organisation or phone. Several
-words narrow the search ("prats canada"). Accents do not matter. Use **Kind**, **Status**
-(active, left or everyone) and **Login** to filter. Click a name to open the person.
+Type any part of a name, initials, email, organisation or phone in **Search**. Several
+words narrow it down; accents do not matter. Click a kind (**Student**, **Partner**...)
+to see only those, and again to see everyone. The button next to the search box has
+more filters: people who left, and who has a login.
 
 ## A person's page
 
-Shows their details, their role in each app, and the **History**: every change to the
-record, who made it and when, with the old and new values. **Role changes** lists when
-roles were given, changed or removed.
+Contact details, their apps, and **History**. Click the email or phone to write or call.
 
-## Adding or editing a person (editors)
+## Adding or editing a person
 
-Click **Add a person**, or **Edit** on a person's page.
+Click **Add**, or **Edit** on a person's page.
 
-- **Full name** is required.
 - **Initials**: 1 to 4 capital letters, unique across the lab. They start the person's
-  standard codes (RP284c), so choose them with care. The app suggests initials from the
-  name; click **Use RP** (for example) to take the suggestion. If initials are already
-  used, the app says by whom.
-- **Email**: if the admin later creates a login with the same email, the login is linked
-  to this person automatically. For someone who already has a login, changing this email
-  does not change the email they sign in with.
+  standard codes (RP284c), so choose them with care. The app suggests some from the name.
+- **Email**: a login created later with the same email is linked to this person by
+  itself. Changing it does not change the email someone signs in with.
 - **Phone** and **Organisation** are visible to everyone with access to the Hub.
-- **Active**: untick when someone leaves. They keep their history and can no longer see
-  any data. Do this rather than deleting them.
+- **Active**: switch it off when someone leaves. They keep their history and can no
+  longer see any data. Do this rather than deleting them.
 
 Only the admin can change the admin's own record.
 
@@ -43,42 +40,43 @@ Only the admin can change the admin's own record.
 
 ### Roles
 
-On a person's page, under **Access to apps**, pick **No access**, **Viewer** or
-**Editor** for each app. It saves at once. Apps marked "Coming soon" can get roles ahead
-of time. Roles only work for people who have a login and are active. The **Access** page
-shows everyone with a login against every app (E editor, V viewer).
+On a person's page, under **Apps**, choose for each app: **None**, **Viewer** (sees),
+**Contributor** (adds and edits, with approval: the usual choice for students and
+operators) or **Editor** (adds, edits and approves). It saves at once. Apps that are not built yet can get roles ahead
+of time. Roles only work for active people with a login.
+
+**Access** shows everyone's apps together: a full icon means editor, a pale one
+contributor, and an outline viewer.
+Click an app at the top to see only the people who can open it.
 
 ### Logins
 
-Logins are still created by hand in the Supabase dashboard (see the
-[Add a user](../runbooks/add-user.md) guide). A new login is linked to the person with
-the same email, or a new person is created for it.
+Logins are still created by hand in the Supabase dashboard (see
+[Add a user](../runbooks/add-user.md)). A new login is linked to the person with the
+same email, or a new person is created for it.
 
-**Logins and admin** lists every login, when it was created and when it last signed in.
-A login that is not linked to anyone can be linked to a person there, or from the
-person's page (**Login → Link login**). **Unlink login** removes the link: the person
-then sees no data when signing in.
+**Logins** lists them all and when each was last used. **Link** connects one that
+belongs to nobody. **Unlink**, on a person's page, disconnects it: that person then
+sees no data when signing in.
 
 ### Lists
 
-**Lists** shows the controlled lists the apps pick from (person kinds now; regions,
-site types and more as the apps arrive). You can change a label, description or order,
-add an entry, or untick **Active** to retire an entry so it can no longer be picked
-(records that use it keep it). Codes cannot be changed once created, because records
-store them. Each entry has its own **History**.
+**Lists** holds the choices the apps offer (kinds of person now; regions, site types and
+more as the apps arrive). Click an entry to change its name, description or position, or
+switch off **Can be picked** to retire it: records that use it keep it. **Add** makes a
+new one. Codes cannot change once created, because records store them.
 
 ### Deleting a person
 
-**Delete (entry made by mistake)** on a person's page removes someone added in error.
-The app refuses if other records point to them (for example records they created);
-mark them as left instead.
+The red bin on a person's page is for entries added by mistake. The app refuses if other
+records point to them; edit them and switch **Active** off instead.
 
 ### Handing over the admin role
 
-**Logins and admin → Hand over the admin role**: choose an active person with a login,
-type their name to confirm. You stop being admin straight away, and only the new admin
-can give it back, so first give yourself the roles you will need afterwards on your own
-person page. Follow the [hand-over guide](../runbooks/hand-over.md) for the lab accounts.
+**Logins → Hand over**: choose an active person with a login and type their name to
+confirm. You stop being admin straight away, and only the new admin can give it back, so
+first give yourself the roles you will still need. Follow the
+[hand-over guide](../runbooks/hand-over.md) for the lab accounts.
 
-To keep the Hub from losing its admin, the database refuses to mark the admin as left
-or to unlink the admin's login. Hand over the role first.
+The database refuses to mark the admin as left or to unlink the admin's login. Hand over
+the role first.

@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
 import { useAuth } from 'core/auth';
 import { canEdit } from 'core/data';
-import { Notice } from 'core/ui';
-import { usePeople, usePersonKinds } from '../hooks';
+import { Avatar, ButtonLink, Chip, Empty, IconButton, List, ListItem, Notice, PendingChip, Pick, Segmented, Skeleton } from 'core/ui';
+import { Crown, Search, SlidersHorizontal, UserPlus } from 'core/ui/icons';
+import { kindLook, usePeople, usePersonKinds } from '../hooks';
 import { byName, matchesSearch } from '../logic';
 
 type StatusFilter = 'active' | 'left' | 'all';
@@ -16,6 +17,7 @@ export function PeopleListPage() {
   const [kind, setKind] = useState('');
   const [status, setStatus] = useState<StatusFilter>('active');
   const [login, setLogin] = useState<LoginFilter>('any');
+  const [more, setMore] = useState(false);
 
   const people = data?.people;
   const shown = useMemo(
@@ -28,107 +30,111 @@ export function PeopleListPage() {
         .sort(byName),
     [people, query, kind, status, login],
   );
+  // Only kinds somebody has: an empty filter helps nobody.
+  const usedKinds = kinds.entries.filter((k) => people?.some((p) => p.kind === k.code));
+  const filtered = status !== 'active' || login !== 'any';
 
   return (
     <div className="hh-stack">
-      <div className="hh-row pp-heading">
-        <div>
-          <h1>People</h1>
-          <p className="hh-muted">
-            Lab members, students, visitors, site contacts and partners, with or without a login.
-          </p>
-        </div>
+      <div className="hh-title">
+        <h1>People</h1>
         {canEdit(access, 'people') && (
-          <a className="hh-button hh-button--primary" href="#/new">
-            Add a person
-          </a>
+          <ButtonLink kind="primary" icon={UserPlus} href="#/new">
+            Add
+          </ButtonLink>
         )}
       </div>
 
-      <div className="hh-card pp-filters" role="search">
-        <div className="hh-field pp-filters__search">
-          <label htmlFor="pp-search">Search</label>
-          <input
-            id="pp-search"
-            type="search"
-            placeholder="Name, initials, email, organisation or phone"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
+      <div className="hh-stack pp-search" role="search">
+        <div className="pp-search__bar">
+          <div className="hh-input hh-search hh-grow">
+            <Search aria-hidden="true" />
+            <input
+              type="search"
+              className="hh-control"
+              aria-label="Search people"
+              placeholder="Search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+          </div>
+          <IconButton
+            icon={SlidersHorizontal}
+            label="Filters"
+            kind={filtered ? 'primary' : 'plain'}
+            aria-expanded={more}
+            onClick={() => setMore(!more)}
           />
         </div>
-        <div className="hh-field">
-          <label htmlFor="pp-kind">Kind</label>
-          <select id="pp-kind" value={kind} onChange={(e) => setKind(e.target.value)}>
-            <option value="">All kinds</option>
-            {kinds.entries.map((k) => (
-              <option key={k.code} value={k.code}>
-                {k.label}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="hh-field">
-          <label htmlFor="pp-status">Status</label>
-          <select id="pp-status" value={status} onChange={(e) => setStatus(e.target.value as StatusFilter)}>
-            <option value="active">Active</option>
-            <option value="left">Left</option>
-            <option value="all">Everyone</option>
-          </select>
-        </div>
-        <div className="hh-field">
-          <label htmlFor="pp-login">Login</label>
-          <select id="pp-login" value={login} onChange={(e) => setLogin(e.target.value as LoginFilter)}>
-            <option value="any">With or without</option>
-            <option value="with">Has a login</option>
-            <option value="without">No login</option>
-          </select>
-        </div>
+        {more && (
+          <div className="hh-row pp-arrive">
+            <Segmented
+              label="Status"
+              value={status}
+              onChange={setStatus}
+              options={[
+                { value: 'active', label: 'Active' },
+                { value: 'left', label: 'Left' },
+                { value: 'all', label: 'All' },
+              ]}
+            />
+            <Segmented
+              label="Login"
+              value={login}
+              onChange={setLogin}
+              options={[
+                { value: 'any', label: 'Any' },
+                { value: 'with', label: 'Has login' },
+                { value: 'without', label: 'No login' },
+              ]}
+            />
+          </div>
+        )}
+        {usedKinds.length > 1 && (
+          <div className="pp-picks" role="group" aria-label="Kind of person">
+            {usedKinds.map((k) => {
+              const on = kind === k.code;
+              return (
+                <Pick key={k.code} {...kindLook(k.code)} on={on} onClick={() => setKind(on ? '' : k.code)}>
+                  {k.label}
+                </Pick>
+              );
+            })}
+          </div>
+        )}
       </div>
 
       {error && <Notice kind="error">{error}</Notice>}
-      {!data && !error && <p className="hh-muted">Loading people…</p>}
+      {!data && !error && <Skeleton label="Loading people…" />}
       {people && (
         <>
-          <p className="hh-small hh-muted" aria-live="polite">
-            Showing {shown.length} of {people.length} {people.length === 1 ? 'person' : 'people'}.
+          <p className="hh-visually-hidden" aria-live="polite">
+            {shown.length} of {people.length} shown
           </p>
-          <div className="hh-table-wrap">
-            <table className="hh-table">
-              <thead>
-                <tr>
-                  <th scope="col">Name</th>
-                  <th scope="col">Initials</th>
-                  <th scope="col">Kind</th>
-                  <th scope="col">Organisation</th>
-                  <th scope="col">Email</th>
-                  <th scope="col">Login</th>
-                </tr>
-              </thead>
-              <tbody>
-                {shown.map((p) => (
-                  <tr key={p.id}>
-                    <td>
-                      <a href={`#/person/${p.id}`}>{p.full_name}</a>{' '}
-                      {p.id === data.adminId && <span className="hh-chip">Admin</span>}{' '}
-                      {!p.active && <span className="hh-chip">Left</span>}
-                    </td>
-                    <td className="hh-mono">{p.initials ?? ''}</td>
-                    <td>{kinds.label(p.kind)}</td>
-                    <td>{p.affiliation ?? ''}</td>
-                    <td>{p.email ?? ''}</td>
-                    <td>{p.user_id ? 'Has a login' : <span className="hh-muted">No login</span>}</td>
-                  </tr>
-                ))}
-                {shown.length === 0 && (
-                  <tr>
-                    <td colSpan={6} className="hh-muted">
-                      Nobody matches. Try fewer words or change the filters.
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
+          {shown.length === 0 && <Empty title="Nobody matches" />}
+          <List grid label="People">
+            {shown.map((p) => (
+              <ListItem
+                key={p.id}
+                href={`#/person/${p.id}`}
+                faded={!p.active}
+                lead={<Avatar name={p.full_name} initials={p.initials} tone={kindLook(p.kind).tone} quiet={!p.active} />}
+                title={p.full_name}
+                meta={p.affiliation || kinds.label(p.kind)}
+                trail={
+                  <>
+                    {p.id === data.adminId && (
+                      <Chip icon={Crown} tone="amber">
+                        Admin
+                      </Chip>
+                    )}
+                    <PendingChip pending={p.needs_review} />
+                    {!p.active && <Chip>Left</Chip>}
+                  </>
+                }
+              />
+            ))}
+          </List>
         </>
       )}
     </div>

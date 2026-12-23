@@ -23,7 +23,7 @@ describe('diffValues', () => {
 
 describe('formatValue', () => {
   it('formats empty values and booleans plainly', () => {
-    expect(formatValue(null)).toBe('(empty)');
+    expect(formatValue(null)).toBe('empty');
     expect(formatValue(true)).toBe('yes');
     expect(formatValue(42)).toBe('42');
   });
