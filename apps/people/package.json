@@ -1,6 +1,6 @@
 {
   "name": "people",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "HAPs Hub People app: lab members, students, visitors, site contacts and partners, their initials, logins and per-app roles; controlled lists and the admin hand-over.",
   "license": "UNLICENSED",
@@ -15,7 +15,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "core": "^0.2.0",
+    "core": "^0.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }

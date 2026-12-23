@@ -1,5 +1,11 @@
 # core
 
+## 0.3.0
+
+### Minor Changes
+
+- [#10](https://github.com/HAPs-Lab/haps-hub/pull/10) [`c19b179`](https://github.com/HAPs-Lab/haps-hub/commit/c19b179760e62c2036ff7709476a7a1c00ddbfbc) Thanks [@GAPS-Network](https://github.com/GAPS-Network)! - New for every app: a shared page to import an Excel file after a preview, export to CSV, and names instead of "linked" in histories. Long app names are no longer cut off by the tabs, and icons in small buttons are centred on phones.
+
 ## 0.2.0
 
 ### Minor Changes
