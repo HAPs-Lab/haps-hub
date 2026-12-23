@@ -10,7 +10,7 @@ from `supabase/migrations` and fails if it is out of date.
 
 ### app_roles
 
-Role of a person in one app: viewer (see, search, export) or editor (also add and edit). Only the admin gives roles. Owner app: people.
+Role of a person in one app: viewer (see, search, export), contributor (also add and edit; changes wait for approval) or editor (add and edit without review, and approve or deny). Only the admin gives roles. Owner app: people.
 
 Row-level security: **on**. Policies: `app_roles_select` (select), `app_roles_write` (all).
 
@@ -19,7 +19,7 @@ Row-level security: **on**. Policies: `app_roles_select` (select), `app_roles_wr
 | `id` | uuid | yes |  | Internal key. |
 | `person_id` | uuid | yes | people.id | The person. |
 | `app` | text | yes | apps.key | The app key. |
-| `role` | text | yes |  | viewer or editor. |
+| `role` | text | yes |  | viewer, contributor or editor. |
 | `created_at` | timestamp with time zone | yes |  | Set by the database. |
 | `created_by` | uuid |  | people.id | Set by the database. |
 | `updated_at` | timestamp with time zone | yes |  | Set by the database. |
@@ -49,7 +49,7 @@ Row-level security: **on**. Policies: `apps_select` (select), `apps_write` (all)
 
 ### audit_log
 
-History of every insert, edit and delete in the Hub, written by the database itself. Nobody can edit it; only the admin's approve and rollback actions update the review columns.
+History of every insert, edit and delete in the Hub, written by the database itself. Nobody can edit it; only approving, denying and restoring update the review columns.
 
 Row-level security: **on**. Policies: `audit_log_select` (select).
 
@@ -65,10 +65,10 @@ Row-level security: **on**. Policies: `audit_log_select` (select).
 | `changed_columns` | text[] |  |  | Columns that changed (updates only). |
 | `changed_by` | uuid |  | people.id | Person who made the change (empty for system changes such as migrations). |
 | `changed_at` | timestamp with time zone | yes |  | When the change was made. |
-| `review_status` | text | yes |  | not_needed, needs_review (non-admin edit of a locked record), approved, or rolled_back. |
-| `reviewed_by` | uuid |  | people.id | Admin who approved or rolled back. |
+| `review_status` | text | yes |  | not_needed, needs_review (a contributor's change waiting for approval), approved, or rolled_back (denied). |
+| `reviewed_by` | uuid |  | people.id | Editor or admin who approved or denied. |
 | `reviewed_at` | timestamp with time zone |  |  | When it was reviewed. |
-| `review_note` | text |  |  | Optional note from the admin. |
+| `review_note` | text |  |  | Optional note from the reviewer. |
 
 ### hub_admin
 
@@ -108,10 +108,11 @@ Row-level security: **on**. Policies: `people_delete` (delete), `people_insert` 
 | `created_by` | uuid |  | people.id | Who created the record (set by the database). |
 | `updated_at` | timestamp with time zone | yes |  | When the record was last changed (set by the database). |
 | `updated_by` | uuid |  | people.id | Who last changed the record (set by the database). |
+| `needs_review` | boolean | yes |  | True while a contributor's change waits for approval. Kept by the database. |
 
 ### projects
 
-Sampling networks and projects (GAPS, GAPS-MC; later others). Locked once saved: editors' changes are marked "Needs review". Owner app: sites.
+Sampling networks and projects (GAPS, GAPS-MC; later others). Contributors' changes are marked as pending. Owner app: sites.
 
 Row-level security: **on**. Policies: `projects_delete` (delete), `projects_insert` (insert), `projects_select` (select), `projects_update` (update).
 
@@ -125,8 +126,8 @@ Row-level security: **on**. Policies: `projects_delete` (delete), `projects_inse
 | `lead_person_id` | uuid |  | people.id | Lead person. |
 | `description` | text |  |  | Short description. |
 | `active` | boolean | yes |  | False when the project has ended. |
-| `is_locked` | boolean | yes |  | Locked records keep saving edits, but each non-admin edit is marked for review. |
-| `needs_review` | boolean | yes |  | True after a non-admin edit to a locked record, until the admin approves or rolls back. |
+| `is_locked` | boolean | yes |  | Not used since December 2026: reviews depend on the person's role. |
+| `needs_review` | boolean | yes |  | True while a contributor's change waits for approval. Kept by the database. |
 | `created_at` | timestamp with time zone | yes |  | Set by the database. |
 | `created_by` | uuid |  | people.id | Set by the database. |
 | `updated_at` | timestamp with time zone | yes |  | Set by the database. |

@@ -2,6 +2,24 @@
 
 One entry per migration, newest first. Each names the apps it affects.
 
+## 20261223170000_contributors_and_review
+
+- **Affects:** hub (Review page), people, and every later app with review markers.
+- New role `contributor` between viewer and editor. Every record a contributor adds or
+  edits shows at once and is pending. Editors' own changes need no review any more, and
+  editors (not only the admin) approve and deny in their own apps.
+- New `approve_changes()` and `deny_changes()`: many changes at once, only the ones the
+  reviewer saw. Denying stops with code `HH409` rather than undo newer changes unasked.
+- `people` gets `needs_review`; `projects.is_locked` is no longer used (kept, not dropped).
+- The marker is worked out by the database from the history; nobody can set it by hand.
+- `rollback_record()`: earlier pending changes stay pending (before, they were closed
+  without a decision), and restoring a person never changes their login. Editors can only
+  use it on tables with review markers, so never on roles, lists or the admin role.
+- The admin row cannot be deleted; codes of list entries cannot change or be deleted.
+- The history policy looks up the reader's apps once per query (faster, same rules).
+- `approve_review()` stays for Hub 0.1.0.
+- Tests: `supabase/tests/database/review.test.sql`.
+
 ## 20261216210000_people_tile_live
 
 - **Affects:** hub (the People tile), people.
