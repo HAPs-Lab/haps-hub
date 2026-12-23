@@ -1,5 +1,19 @@
 # people
 
+## 0.2.0
+
+### Minor Changes
+
+- [#8](https://github.com/HAPs-Lab/haps-hub/pull/8) [`e061fe5`](https://github.com/HAPs-Lab/haps-hub/commit/e061fe5802fb118ad222b2e08295dada1677584e) Thanks [@GAPS-Network](https://github.com/GAPS-Network)! - New look: a bright colour and an icon for each app, square app tiles, cards and activity logs instead of tables, pop-up windows for quick edits, smooth opening and closing, a tab bar within thumb's reach on phones, and a house as the Hub's logo.
+
+- [#8](https://github.com/HAPs-Lab/haps-hub/pull/8) [`e061fe5`](https://github.com/HAPs-Lab/haps-hub/commit/e061fe5802fb118ad222b2e08295dada1677584e) Thanks [@GAPS-Network](https://github.com/GAPS-Network)! - New role: contributors add and edit freely, and their work shows at once marked as pending. Editors approve or deny it, many records at a time, on the Review page or on the record itself.
+
+### Patch Changes
+
+- [#8](https://github.com/HAPs-Lab/haps-hub/pull/8) [`e061fe5`](https://github.com/HAPs-Lab/haps-hub/commit/e061fe5802fb118ad222b2e08295dada1677584e) Thanks [@GAPS-Network](https://github.com/GAPS-Network)! - Fixes: two people editing the same record no longer overwrite each other; undoing one change no longer approves earlier ones by accident; no more "not set up yet" flash after signing in; signing out only signs out this device. Pages now refuse scripts and connections from other sites.
+- Updated dependencies [[`e061fe5`](https://github.com/HAPs-Lab/haps-hub/commit/e061fe5802fb118ad222b2e08295dada1677584e), [`e061fe5`](https://github.com/HAPs-Lab/haps-hub/commit/e061fe5802fb118ad222b2e08295dada1677584e), [`e061fe5`](https://github.com/HAPs-Lab/haps-hub/commit/e061fe5802fb118ad222b2e08295dada1677584e)]:
+  - core@0.2.0
+
 ## 0.1.0
 
 ### Minor Changes
