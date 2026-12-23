@@ -2,6 +2,23 @@
 
 One entry per migration, newest first. Each names the apps it affects.
 
+## 20261223220000_calendar_app
+
+- **Affects:** calendar (first version), hub (Review page shows the new records).
+- New `calendar_entries`: which sampler a network deploys from which quarter to which, whether it
+  is archived, and whether it is planned, executed or cancelled. Taking one off sets `removed`,
+  so it can be reviewed and undone; its network, year, quarter and sampler never change.
+- New `calendar_notes`: one comment per network and year.
+- Both have row-level security, explicit grants, history and review markers: members read,
+  Calendar contributors add and edit, the admin deletes.
+- **Approval depends on the year here:** contributors' changes wait for approval only in years
+  that are over (Toronto time). `guard_review()` and `audit_change()` now ask the new
+  `private.needs_approval()`; every other table works as before.
+- Lists: new `calendar_status`; `PUFmetal` in `sampler_media`, unless it is there already.
+- New `import_calendar()`: adds entries and comments in one go or not at all, with the rights of
+  the person calling it.
+- No entries are added by the migration. Tests: `supabase/tests/database/calendar.test.sql`.
+
 ## 20261223210000_sites_tile_live
 
 - **Affects:** hub (the Sampling Sites tile), sites.

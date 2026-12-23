@@ -70,6 +70,47 @@ Row-level security: **on**. Policies: `audit_log_select` (select).
 | `reviewed_at` | timestamp with time zone |  |  | When it was reviewed. |
 | `review_note` | text |  |  | Optional note from the reviewer. |
 
+### calendar_entries
+
+Deployments of each network by year and quarter, planned and past. Typed by hand; not linked to the Sample Bank. Contributors' changes to past years are marked as pending. Owner app: calendar.
+
+Row-level security: **on**. Policies: `calendar_entries_delete` (delete), `calendar_entries_insert` (insert), `calendar_entries_select` (select), `calendar_entries_update` (update).
+
+| Column | Type | Required | Links to | Meaning |
+| --- | --- | --- | --- | --- |
+| `id` | uuid | yes |  | Internal key. |
+| `project_id` | uuid | yes | projects.id | Network the deployment belongs to. |
+| `year` | integer | yes |  | Calendar year. The network year is year - projects.start_year + 1. |
+| `quarter` | integer | yes |  | Quarter of deployment, 1 to 4 (1 = January to March). |
+| `last_quarter` | integer | yes |  | Last quarter the sample covers; the same as quarter unless it is an integrated sample (1 to 4 = the whole year). |
+| `sampler` | text | yes |  | Vocabulary list sampler_media (PUF, SIP, PUFmetal). |
+| `archive` | boolean | yes |  | True when the samples are kept in the freezers for later analysis. |
+| `status` | text | yes |  | Vocabulary list calendar_status (planned, executed, cancelled). |
+| `removed` | boolean | yes |  | True when it was taken off the calendar. Adding the same sampler again uses the same record. |
+| `needs_review` | boolean | yes |  | True while a contributor's change waits for approval. Kept by the database. |
+| `created_at` | timestamp with time zone | yes |  | Set by the database. |
+| `created_by` | uuid |  | people.id | Set by the database. |
+| `updated_at` | timestamp with time zone | yes |  | Set by the database. |
+| `updated_by` | uuid |  | people.id | Set by the database. |
+
+### calendar_notes
+
+One comment per network and year of the calendar. Contributors' changes to past years are marked as pending. Owner app: calendar.
+
+Row-level security: **on**. Policies: `calendar_notes_delete` (delete), `calendar_notes_insert` (insert), `calendar_notes_select` (select), `calendar_notes_update` (update).
+
+| Column | Type | Required | Links to | Meaning |
+| --- | --- | --- | --- | --- |
+| `id` | uuid | yes |  | Internal key. |
+| `project_id` | uuid | yes | projects.id | The network. |
+| `year` | integer | yes |  | Calendar year. |
+| `note` | text |  |  | The comment; empty after it is cleared. |
+| `needs_review` | boolean | yes |  | True while a contributor's change waits for approval. Kept by the database. |
+| `created_at` | timestamp with time zone | yes |  | Set by the database. |
+| `created_by` | uuid |  | people.id | Set by the database. |
+| `updated_at` | timestamp with time zone | yes |  | Set by the database. |
+| `updated_by` | uuid |  | people.id | Set by the database. |
+
 ### hub_admin
 
 The single Hub-wide admin (one row). Handing over = the admin changes person_id. Owner app: people.
@@ -211,6 +252,14 @@ Row-level security: **on**. Policies: `vocab_select` (select), `vocab_write` (al
 
 Edited by the admin. Lists with a project apply to that project only.
 
+### calendar_status
+
+| Code | Label | Description |
+| --- | --- | --- |
+| `planned` | Planned | Meant to be deployed. |
+| `executed` | Executed | Was deployed. |
+| `cancelled` | Cancelled | Was planned but did not happen. |
+
 ### person_kind
 
 | Code | Label | Description |
@@ -246,6 +295,7 @@ Edited by the admin. Lists with a project apply to that project only.
 | Code | Label | Description |
 | --- | --- | --- |
 | `PUF` | PUF disk | Polyurethane foam disk. |
+| `PUFmetal` | PUF disk for metals | Polyurethane foam disk meant for metals instead of organics. |
 | `SIP` | SIP disk | Sorbent-impregnated PUF disk. |
 | `PDMS` | PDMS | Polydimethylsiloxane sampler. |
 
