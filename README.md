@@ -18,7 +18,7 @@ sign-in screen (and, once built, the public Air Volume Calculator).
 | Hub | [`hub/`](hub/) | Live |
 | People | [`apps/people/`](apps/people/) | Live |
 | Sampling Sites | [`apps/sites/`](apps/sites/) | Live |
-| GAPS Calendar | [`apps/calendar/`](apps/calendar/) | Built, not live yet |
+| GAPS Calendar | [`apps/calendar/`](apps/calendar/) | Live |
 | Standards | `apps/standards/` | Planned |
 | Sample Bank | `apps/sample-bank/` | Planned |
 | Extraction Tracker | `apps/extraction/` | Planned |

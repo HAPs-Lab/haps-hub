@@ -2,6 +2,12 @@
 
 One entry per migration, newest first. Each names the apps it affects.
 
+## 20261223230000_calendar_tile_live
+
+- **Affects:** hub (the GAPS Calendar tile), calendar.
+- The GAPS Calendar tile on the Hub is switched to live: calendar@0.1.0 is released and deployed.
+  Tests: `supabase/tests/database/apps.test.sql`.
+
 ## 20261223220000_calendar_app
 
 - **Affects:** calendar (first version), hub (Review page shows the new records).
