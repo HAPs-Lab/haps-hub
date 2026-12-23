@@ -1,5 +1,12 @@
 # people
 
+## 0.2.2
+
+### Patch Changes
+
+- Updated dependencies [[`f1cc837`](https://github.com/HAPs-Lab/haps-hub/commit/f1cc837acf57545e00a2671a38c6facda19409e5)]:
+  - core@0.4.0
+
 ## 0.2.1
 
 ### Patch Changes

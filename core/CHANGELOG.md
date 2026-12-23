@@ -1,5 +1,11 @@
 # core
 
+## 0.4.0
+
+### Minor Changes
+
+- [#13](https://github.com/HAPs-Lab/haps-hub/pull/13) [`f1cc837`](https://github.com/HAPs-Lab/haps-hub/commit/f1cc837acf57545e00a2671a38c6facda19409e5) Thanks [@GAPS-Network](https://github.com/GAPS-Network)! - The Review page and histories name calendar entries and comments ("GAPS 2010 Q2 SIP") and open them in the GAPS Calendar.
+
 ## 0.3.0
 
 ### Minor Changes
