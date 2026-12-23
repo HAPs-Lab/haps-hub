@@ -1,0 +1,22 @@
+{
+  "name": "calendar",
+  "version": "0.0.0",
+  "private": true,
+  "description": "HAPs Hub GAPS Calendar app: what each network deploys in every quarter, past and planned, on one page.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "haps": {
+    "path": "calendar"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "core": "^0.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
