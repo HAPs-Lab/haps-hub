@@ -2,6 +2,12 @@
 
 One entry per migration, newest first. Each names the apps it affects.
 
+## 20261223210000_sites_tile_live
+
+- **Affects:** hub (the Sampling Sites tile), sites.
+- The Sampling Sites tile on the Hub is switched to live: sites@0.1.0 is released and deployed.
+  Tests: `supabase/tests/database/apps.test.sql`.
+
 ## 20261223200000_sites_app
 
 - **Affects:** sites (first version), people, hub (Review page shows the new records).
