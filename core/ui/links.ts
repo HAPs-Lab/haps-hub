@@ -1,5 +1,5 @@
 /** While developing, every app has its own local server (see README.md). */
-const DEV_PORTS: Record<string, number> = { hub: 5173, people: 5174 };
+const DEV_PORTS: Record<string, number> = { hub: 5173, people: 5174, sites: 5175 };
 
 /** Where an app lives: its own server while developing, /haps-hub/<path>/ on the site. */
 export function appUrl(key: string, path = key): string {
@@ -12,6 +12,9 @@ export const HUB_HREF = appUrl('hub');
 /** The page of a record in its app, for tables that have one. */
 const RECORD_PAGES: Record<string, (id: string) => string> = {
   people: (id) => `${appUrl('people')}#/person/${id}`,
+  sites: (id) => `${appUrl('sites')}#/site/${id}`,
+  site_contacts: (id) => `${appUrl('sites')}#/contact/${id}`,
+  projects: (id) => `${appUrl('sites')}#/project/${id}`,
 };
 
 export function recordUrl(table: string, id: string): string | undefined {

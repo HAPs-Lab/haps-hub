@@ -11,7 +11,8 @@
     "./ui": "./ui/index.ts",
     "./auth": "./auth/index.ts",
     "./data": "./data/index.ts",
-    "./ui/icons": "./ui/icons.ts"
+    "./ui/icons": "./ui/icons.ts",
+    "./import": "./import/index.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json"
@@ -23,6 +24,7 @@
     "@supabase/supabase-js": "^2.120.1",
     "lucide-react": "^1.96.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "read-excel-file": "^9.3.32"
   }
 }

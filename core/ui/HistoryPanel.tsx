@@ -3,6 +3,7 @@ import { useAuth } from '../auth/context';
 import { changedFieldNames, diffValues, fetchHistory, fieldLabel, formatValue, rollbackRecord } from '../data/history';
 import { friendlyError } from '../data/errors';
 import { canReview } from '../data/access';
+import { fetchLinkedNames, type LinkedNames } from '../data/linked';
 import type { AuditEntry } from '../data/models';
 import { Chip } from './Badges';
 import { Button } from './Controls';
@@ -82,7 +83,18 @@ export function ReviewStatusChip({ status }: { status: AuditEntry['review_status
 }
 
 /** One history entry in words: "Maya changed name, initials". */
-export function AuditLogItem({ entry, actions, open }: { entry: AuditEntry; actions?: ReactNode; open?: boolean }) {
+export function AuditLogItem({
+  entry,
+  names,
+  actions,
+  open,
+}: {
+  entry: AuditEntry;
+  /** Names of linked records (fetchLinkedNames). */
+  names?: LinkedNames;
+  actions?: ReactNode;
+  open?: boolean;
+}) {
   const { icon, tone, verb } = ACTION[entry.action];
   const what = entry.action === 'update' ? `${verb} ${changedFieldNames([entry])}` : verb;
   return (
@@ -94,7 +106,7 @@ export function AuditLogItem({ entry, actions, open }: { entry: AuditEntry; acti
       chips={<ReviewStatusChip status={entry.review_status} />}
       details={
         <>
-          <ChangeList entry={entry} />
+          <ChangeList entry={entry} names={names} />
           {actions}
         </>
       }
@@ -119,8 +131,12 @@ export function HistoryPanel({
   onRestored?: () => void;
 }) {
   const { access } = useAuth();
-  const load = useCallback(() => fetchHistory(table, recordId), [table, recordId]);
-  const { data: entries, error, reload } = useLoad(load);
+  const load = useCallback(async () => {
+    const entries = await fetchHistory(table, recordId);
+    return { entries, names: await fetchLinkedNames(entries) };
+  }, [table, recordId]);
+  const { data, error, reload } = useLoad(load);
+  const entries = data?.entries;
   const [actionError, setActionError] = useState<string | null>(null);
   const [all, setAll] = useState(false);
   const [confirmDialog, confirm] = useConfirm();
@@ -157,6 +173,7 @@ export function HistoryPanel({
           <AuditLogItem
             key={e.id}
             entry={e}
+            names={data?.names}
             actions={
               // The newest entry is already the current version.
               canReview(access, app) && e.action !== 'delete' && i > 0 ? (
@@ -181,7 +198,7 @@ export function HistoryPanel({
 }
 
 /** Old and new value of each field one change touched. */
-export function ChangeList({ entry }: { entry: AuditEntry }) {
+export function ChangeList({ entry, names }: { entry: AuditEntry; names?: LinkedNames }) {
   const changes = diffValues(entry.old_values, entry.new_values);
   if (changes.length === 0) return null;
   return (
@@ -190,9 +207,9 @@ export function ChangeList({ entry }: { entry: AuditEntry }) {
         <div key={c.column}>
           <dt>{fieldLabel(c.column)}</dt>
           <dd>
-            {entry.action !== 'insert' && <del>{formatValue(c.before)}</del>}
+            {entry.action !== 'insert' && <del>{formatValue(c.before, names)}</del>}
             {entry.action === 'update' && <span aria-hidden="true">→</span>}
-            {entry.action !== 'delete' && <ins>{formatValue(c.after)}</ins>}
+            {entry.action !== 'delete' && <ins>{formatValue(c.after, names)}</ins>}
           </dd>
         </div>
       ))}

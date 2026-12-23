@@ -1,4 +1,5 @@
 import { fetchAll } from './paging';
+import type { LinkedNames } from './linked';
 import { supabase } from './supabase';
 import type { AuditEntry } from './models';
 
@@ -33,6 +34,11 @@ const FIELD_LABELS: Record<string, string> = {
   affiliation: 'organisation',
   user_id: 'login',
   sort_order: 'order',
+  altitude_m: 'altitude',
+  code_gmp: 'GMP code',
+  name_gmp: 'GMP name',
+  started_on: 'from',
+  ended_on: 'until',
 };
 
 export function fieldLabel(column: string): string {
@@ -47,22 +53,28 @@ export function changedFieldNames(entries: Pick<AuditEntry, 'old_values' | 'new_
   return names.length > 3 ? `${names.slice(0, 2).join(', ')} and ${names.length - 2} more` : names.join(', ');
 }
 
-/** What to call a record, from its values. */
-export function recordName(values: Record<string, unknown> | null): string {
+/**
+ * What to call a record, from its values. A record that only links others (a site's
+ * contact) is called after them, if their names are given.
+ */
+export function recordName(values: Record<string, unknown> | null, names: LinkedNames = {}): string {
   const v = values ?? {};
+  if (v.site_code) return `${String(v.site_code)} ${String(v.name ?? '')}`.trim();
   const name = v.code ?? v.full_name ?? v.name ?? v.label ?? v.key;
-  return name ? String(name) : 'Record';
+  if (name) return String(name);
+  const linked = [v.person_id, v.site_id].map((key) => names[String(key)]).filter(Boolean);
+  return linked.join(', ') || 'Record';
 }
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f-]{27}$/i;
 
 /** A stored value as people would say it. Internal keys are never shown. */
-export function formatValue(value: unknown): string {
+export function formatValue(value: unknown, names: LinkedNames = {}): string {
   if (value === null || value === undefined || value === '') return 'empty';
   if (typeof value === 'boolean') return value ? 'yes' : 'no';
   if (typeof value === 'object') return JSON.stringify(value);
   const text = String(value);
-  if (UUID.test(text)) return 'linked';
+  if (UUID.test(text)) return names[text] ?? 'linked';
   return /^[a-z]+(_[a-z]+)+$/.test(text) ? text.replace(/_/g, ' ') : text;
 }
 

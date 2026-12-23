@@ -8,8 +8,9 @@ Shared code for every HAPs Hub app. Apps import it directly from source.
 | `core/vite/app` | `hapsApp(pkg, { port, envDir })`: the whole `vite.config.ts` of an app, with the content security policy. |
 | `core/auth` | `RequireAccess` (sign-in gate per app), `useAuth`. |
 | `core/ui` | `AppShell` (header, tabs, footer), `List` and `ListItem`, `Button`, `IconButton`, `Segmented`, `Switch`, `Dialog`, `useConfirm`, `Disclosure`, `Log`, `HistoryPanel`, `PendingBar` and `PendingChip` (approval), `useReview`, `Pick`, `Checkbox`, `Avatar`, `AppBadge`, `Chip`, `Notice`, `Empty`, `Skeleton`, `When`, `useLoad`. |
+| `core/import` | `ImportPage`: choose an Excel file, preview, confirm. The app gives the columns it knows, a function that checks the rows, and one that saves them. For the admin only. |
 | `core/ui/icons` | The icons in use. Add new ones here. |
-| `core/data` | The Supabase client, row types, role checks, history and review, `updateRecord` (saves only what changed, never over someone else's edit), `friendlyError`, `fetchAll` (every row, past the 1,000 the database returns at a time). |
+| `core/data` | The Supabase client, row types, role checks, history and review, `updateRecord` (saves only what changed, never over someone else's edit), `friendlyError`, `fetchAll` (every row, past the 1,000 the database returns at a time), `fetchLinkedNames` (names instead of internal keys in histories; add new linking columns in `data/linked.ts`), `downloadCsv`. |
 | `core/design` | Fonts, colours (`tokens.css`) and base styles (`base.css`). Loaded by `mountApp`. |
 
 ## Making a new app look right
