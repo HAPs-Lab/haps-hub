@@ -46,8 +46,10 @@ Added by the apps:
 | --- | --- | --- |
 | `sites` | Sampling Sites | Every sampling site, kept apart by project; its code is built by the database. |
 | `site_contacts` | Sampling Sites | Who looks after a site, now and in the past. |
+| `calendar_entries` | GAPS Calendar | What each network deploys in every quarter, planned and past. Not linked to samples. |
+| `calendar_notes` | GAPS Calendar | One comment per network and year. |
 
-Later apps add their own tables (calendar entries, standards, samples,
+Later apps add their own tables (standards, samples,
 batches, calculator parameters, publications) following the same rules.
 
 ## Rules every table follows
@@ -67,6 +69,8 @@ batches, calculator parameters, publications) following the same rules.
 
 - **Viewer:** sees and searches an app's records and exports them.
 - **Contributor:** also adds and edits. Every change saves and shows at once, marked as pending.
+  In the GAPS Calendar this holds only for years that are over; planning is free
+  ([decision 0015](decisions/0015-calendar-on-one-page.md)).
 - **Editor:** adds and edits without review; approves (`approve_changes`), denies
   (`deny_changes`) and restores old versions (`rollback_record`) in that app.
 - **Admin (one, Hub-wide):** everything in every app, plus lists, roles, logins and deleting.

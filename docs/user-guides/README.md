@@ -4,4 +4,5 @@ Plain-language help for lab members, one page per app.
 
 - [hub.md](hub.md): signing in, your apps, changing your password, review (admin)
 - [sites.md](sites.md): finding sites, the map, adding and editing, contacts, projects, importing from Excel (admin)
+- [calendar.md](calendar.md): the deployment calendar, planning ahead, past years, importing from Excel (admin)
 - [people.md](people.md): finding and adding people, initials, roles, lists, logins and the admin hand-over (admin)
