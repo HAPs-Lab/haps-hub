@@ -39,6 +39,7 @@ const FIELD_LABELS: Record<string, string> = {
   name_gmp: 'GMP name',
   started_on: 'from',
   ended_on: 'until',
+  removed: 'taken off',
 };
 
 export function fieldLabel(column: string): string {
@@ -60,6 +61,10 @@ export function changedFieldNames(entries: Pick<AuditEntry, 'old_values' | 'new_
 export function recordName(values: Record<string, unknown> | null, names: LinkedNames = {}): string {
   const v = values ?? {};
   if (v.site_code) return `${String(v.site_code)} ${String(v.name ?? '')}`.trim();
+  if (v.project_id && v.year) {
+    const quarter = v.quarter ? `Q${String(v.quarter)}` : 'comment';
+    return [names[String(v.project_id)], v.year, quarter, v.sampler].filter(Boolean).join(' ');
+  }
   const name = v.code ?? v.full_name ?? v.name ?? v.label ?? v.key;
   if (name) return String(name);
   const linked = [v.person_id, v.site_id].map((key) => names[String(key)]).filter(Boolean);

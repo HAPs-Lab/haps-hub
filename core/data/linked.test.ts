@@ -23,6 +23,8 @@ describe('names of linked records', () => {
     expect(recordName({ person_id: person, site_id: site }, names)).toBe('Maya Example, GAPS_AF91');
     expect(recordName({ site_code: 'GAPS_AF91', name: 'Example Hill' })).toBe('GAPS_AF91 Example Hill');
     expect(recordName({ person_id: person })).toBe('Record');
+    expect(recordName({ project_id: site, year: 2010, quarter: 2, sampler: 'SIP' }, { [site]: 'GAPS' })).toBe('GAPS 2010 Q2 SIP');
+    expect(recordName({ project_id: site, year: 2010, note: 'x' }, { [site]: 'GAPS' })).toBe('GAPS 2010 comment');
   });
 });
 

@@ -84,6 +84,28 @@ export interface SiteContact extends StandardColumns {
   needs_review: boolean;
 }
 
+export interface CalendarEntry extends StandardColumns {
+  project_id: string;
+  year: number;
+  /** Quarter of deployment, 1 to 4. */
+  quarter: number;
+  /** Last quarter the sample covers; 4 with quarter 1 is a whole-year sample. */
+  last_quarter: number;
+  sampler: string;
+  archive: boolean;
+  status: string;
+  /** Taken off the calendar. Records are kept, so that this can be reviewed and undone. */
+  removed: boolean;
+  needs_review: boolean;
+}
+
+export interface CalendarNote extends StandardColumns {
+  project_id: string;
+  year: number;
+  note: string | null;
+  needs_review: boolean;
+}
+
 export interface VocabEntry extends StandardColumns {
   list: string;
   code: string;
