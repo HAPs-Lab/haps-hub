@@ -35,7 +35,12 @@ jobs:
       - name: Build
         run: npm run build
       - name: Change note present
-        if: github.event_name == 'pull_request' && !startsWith(github.head_ref, 'changeset-release/')
+        # Not needed on "Version packages" and Dependabot pull requests: library updates
+        # reach the site with each app's next release.
+        if: >-
+          github.event_name == 'pull_request'
+          && !startsWith(github.head_ref, 'changeset-release/')
+          && github.event.pull_request.user.login != 'dependabot[bot]'
         run: npx changeset status --since=origin/${{ github.base_ref }}
 
   database:
@@ -46,7 +51,12 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
+      - name: Supabase CLI version (from package-lock.json)
+        id: cli
+        run: echo "version=$(node -p "require('./package-lock.json').packages['node_modules/supabase'].version")" >> "$GITHUB_OUTPUT"
       - uses: supabase/setup-cli@v3
+        with:
+          version: ${{ steps.cli.outputs.version }}
       - name: Start a fresh local database and apply every migration
         run: >
           supabase start -x

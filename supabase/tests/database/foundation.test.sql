@@ -13,7 +13,7 @@ insert into auth.users (id, email, raw_user_meta_data, aud, role) values
   ('00000000-0000-4000-a000-000000000002', 'peoed@example.org',  '{"full_name":"People Editor"}', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-a000-000000000003', 'sitevw@example.org', '{"full_name":"Sites Viewer"}', 'authenticated', 'authenticated'),
   ('00000000-0000-4000-a000-000000000004', 'norole@example.org', '{}',                           'authenticated', 'authenticated'),
-  ('00000000-0000-4000-a000-000000000005', 'siteed@example.org', '{"full_name":"Sites Editor"}', 'authenticated', 'authenticated');
+  ('00000000-0000-4000-a000-000000000005', 'siteed@example.org', '{"full_name":"Sites Contributor"}', 'authenticated', 'authenticated');
 
 select is(
   (select count(*)::int from public.people where user_id is not null), 5,
@@ -39,7 +39,7 @@ insert into public.app_roles (person_id, app, role)
 insert into public.app_roles (person_id, app, role)
   select id, 'sites', 'viewer' from public.people where email = 'sitevw@example.org';
 insert into public.app_roles (person_id, app, role)
-  select id, 'sites', 'editor' from public.people where email = 'siteed@example.org';
+  select id, 'sites', 'contributor' from public.people where email = 'siteed@example.org';
 
 select throws_ok(
   $$insert into public.hub_admin (person_id) select id from public.people where email = 'peoed@example.org'$$,
@@ -48,7 +48,6 @@ select throws_ok(
   $$update public.hub_admin set person_id = (select id from public.people where full_name = 'Site Operator' and false)$$,
   '23514', null, 'the admin cannot be emptied');
 
-select ok((select is_locked from public.projects where code = 'GAPS'), 'networks are locked once saved');
 select is((select count(*)::int from public.vocab where list = 'region'), 10, 'regions exist for GAPS and GAPS-MC');
 
 -- ---------------------------------------------------------------------------
@@ -141,31 +140,30 @@ select throws_ok(
 select throws_ok($$delete from public.audit_log$$, '42501', null, 'nobody can delete the history');
 
 -- ---------------------------------------------------------------------------
--- Sites editor: edits a locked record; the edit saves and is marked for review.
+-- Sites contributor: adds and edits; everything saves at once and is pending.
 -- ---------------------------------------------------------------------------
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-000000000005","role":"authenticated"}', true);
 
-select lives_ok($$update public.projects set description = 'Edited by sites editor' where code = 'GAPS'$$,
-  'sites editor edits a locked project');
-select is((select description from public.projects where code = 'GAPS'), 'Edited by sites editor', 'the edit is saved at once');
+select lives_ok($$update public.projects set description = 'Edited by contributor' where code = 'GAPS'$$,
+  'sites contributor edits a project');
+select is((select description from public.projects where code = 'GAPS'), 'Edited by contributor', 'the edit is saved at once');
 select ok((select needs_review from public.projects where code = 'GAPS'), 'the record is marked Needs review');
 select is(
   (select review_status from public.audit_log
     where table_name = 'projects' and action = 'update' order by id desc limit 1),
   'needs_review', 'the history entry needs review');
-select lives_ok($$update public.projects set needs_review = false, is_locked = false where code = 'GAPS'$$,
-  'editor tries to clear the marker and unlock');
-select ok((select needs_review and is_locked from public.projects where code = 'GAPS'), '... but cannot');
-select lives_ok($$insert into public.projects (code, name, is_locked) values ('TEST', 'Test project', false)$$,
-  'sites editor adds a project');
-select ok((select is_locked from public.projects where code = 'TEST'), 'a new project is locked on save');
-select ok(not (select needs_review from public.projects where code = 'TEST'), 'a new project needs no review');
-select lives_ok($$delete from public.projects where code = 'TEST'$$, 'editor delete of a locked project runs');
+select lives_ok($$update public.projects set needs_review = false where code = 'GAPS'$$,
+  'contributor tries to clear the marker');
+select ok((select needs_review from public.projects where code = 'GAPS'), '... but cannot');
+select lives_ok($$insert into public.projects (code, name) values ('TEST', 'Test project')$$,
+  'sites contributor adds a project');
+select ok((select needs_review from public.projects where code = 'TEST'), 'a new project is pending too');
+select lives_ok($$delete from public.projects where code = 'TEST'$$, 'contributor delete runs');
 select is((select count(*)::int from public.projects where code = 'TEST'), 1, '... but changes nothing');
 select throws_ok($$select public.approve_review('projects', (select id from public.projects where code = 'GAPS'))$$,
-  '42501', null, 'editor cannot approve');
+  '42501', null, 'contributor cannot approve');
 select throws_ok($$select public.rollback_record((select max(id) from public.audit_log))$$,
-  '42501', null, 'editor cannot roll back');
+  '42501', null, 'contributor cannot roll back');
 
 -- ---------------------------------------------------------------------------
 -- Admin: sees the queue, rolls back, approves, edits without a marker.
@@ -177,20 +175,20 @@ select ok((select count(*) from public.audit_log where review_status = 'needs_re
 
 select lives_ok(
   $$select public.rollback_record(
-      (select id from public.audit_log where table_name = 'projects' and review_status = 'needs_review' order by id desc limit 1),
+      (select id from public.audit_log where table_name = 'projects' and review_status = 'needs_review' and new_values ->> 'code' = 'GAPS'),
       'before', 'Test rollback')$$,
   'admin rolls the change back');
 select is((select description from public.projects where code = 'GAPS'), 'GAPS Year = year - 2004 (Y1 = 2005).',
   'the description is restored');
 select ok(not (select needs_review from public.projects where code = 'GAPS'), 'the marker is cleared');
 select is(
-  (select count(*)::int from public.audit_log where table_name = 'projects' and review_status = 'needs_review'), 0,
-  'no pending review is left');
+  (select count(*)::int from public.audit_log where table_name = 'projects' and review_status = 'needs_review' and new_values ->> 'code' = 'GAPS'), 0,
+  'nothing is pending on it any more');
 select ok(
   exists (select 1 from public.audit_log where table_name = 'projects' and review_status = 'rolled_back'),
   'the change is marked rolled back');
 
--- An editor change, then approval.
+-- A contributor change, then approval.
 reset role;
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-000000000005","role":"authenticated"}', true);
@@ -206,7 +204,7 @@ select is(
   'approved', 'the history entry is approved');
 
 select lives_ok($$update public.projects set start_year = 2005 where code = 'GAPS'$$, 'admin runs a no-op update');
-select lives_ok($$update public.projects set description = 'Admin edit' where code = 'GAPS'$$, 'admin edits a locked record');
+select lives_ok($$update public.projects set description = 'Admin edit' where code = 'GAPS'$$, 'admin edits a record');
 select ok(not (select needs_review from public.projects where code = 'GAPS'), 'admin edits need no review');
 
 -- Restoring a deleted record.

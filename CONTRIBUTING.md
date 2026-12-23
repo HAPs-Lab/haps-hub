@@ -20,11 +20,12 @@
 - The site is built from release tags only, so unreleased work never reaches it.
 - Versions follow [semantic versioning](https://semver.org/): 1.4.0 → 1.4.1 fix,
   1.5.0 feature, 2.0.0 a change that breaks how people work with the app or its data.
-- A change to `core` also bumps (patch) every package that depends on it.
-
-The "Version packages" pull request is opened by GitHub Actions, which GitHub does not
-let trigger the checks. It only changes versions and changelogs; the admin merges it
-using "bypass rules".
+- A change to `core` also bumps (patch) every package that depends on it, so a fix there
+  reaches the site with the next release.
+- The "Version packages" pull request only changes versions and changelogs. Wait for its
+  checks to turn green, then merge it like any other.
+- Dependabot pull requests need no change note: library updates reach the site with each
+  app's next release.
 
 ## Database changes
 
@@ -32,7 +33,9 @@ using "bypass rules".
   (`npx supabase migration new what`). Never edit a migration that has been applied.
 - Every table: row-level security, **explicit grants** to `authenticated` (new tables get
   nothing by default), standard columns, history trigger, comments on the table and each
-  column (they feed the data dictionary).
+  column (they feed the data dictionary). If contributors write to it: a `needs_review`
+  column, the `private.guard_review('<app>')` trigger, and insert and update policies for
+  `has_app_role('<app>', 'contributor')`.
 - Every function in `public`: `revoke all on function ... from public, anon`, then grant
   execute to `authenticated` only if the apps call it.
 - Add tests to `supabase/tests/database/` and an entry to `supabase/CHANGELOG.md`

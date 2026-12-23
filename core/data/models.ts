@@ -1,6 +1,10 @@
 /** Row shapes of the Foundation tables (see docs/data-dictionary.md). */
 
-export type AppRole = 'viewer' | 'editor';
+/**
+ * viewer: see and export. contributor: also add and edit, waiting for approval.
+ * editor: add and edit without review, and approve or deny.
+ */
+export type AppRole = 'viewer' | 'contributor' | 'editor';
 export type ReviewStatus = 'not_needed' | 'needs_review' | 'approved' | 'rolled_back';
 export type AuditAction = 'insert' | 'update' | 'delete';
 
@@ -22,6 +26,7 @@ export interface Person extends StandardColumns {
   phone: string | null;
   active: boolean;
   notes: string | null;
+  needs_review: boolean;
 }
 
 export interface HubApp extends StandardColumns {
@@ -43,7 +48,6 @@ export interface Project extends StandardColumns {
   lead_person_id: string | null;
   description: string | null;
   active: boolean;
-  is_locked: boolean;
   needs_review: boolean;
 }
 

@@ -1,10 +1,11 @@
 import { useState, type FormEvent } from 'react';
 import { useAuth } from 'core/auth';
-import { canEdit, type Person } from 'core/data';
-import { Notice } from 'core/ui';
+import { canEdit, canReview, type Person } from 'core/data';
+import { Avatar, Button, ButtonLink, Notice, Skeleton, Switch } from 'core/ui';
+import { Check, X } from 'core/ui/icons';
 import { createPerson, updatePerson, type PersonDraft } from '../data';
-import { usePeople, usePersonKinds } from '../hooks';
-import { friendlyError, normalizeInitials, suggestInitials, validatePerson } from '../logic';
+import { kindLook, usePeople, usePersonKinds } from '../hooks';
+import { normalizeInitials, peopleError, suggestInitials, validatePerson } from '../logic';
 import { goTo } from '../nav';
 
 /** Add a person (no personId) or edit one. */
@@ -13,10 +14,10 @@ export function PersonFormPage({ personId }: { personId?: string }) {
   const { data, error } = usePeople();
 
   if (!canEdit(access, 'people')) {
-    return <Notice>You can see people but not change them. Ask the HAPs Hub admin for the People editor role.</Notice>;
+    return <Notice>You can see people but not change them. Ask the Hub admin for the contributor role.</Notice>;
   }
-  if (error) return <Notice kind="error">{error}</Notice>;
-  if (!data) return <p className="hh-muted">Loading…</p>;
+  if (error && !data) return <Notice kind="error">{error}</Notice>;
+  if (!data) return <Skeleton rows={3} />;
 
   const person = personId ? data.people.find((p) => p.id === personId) : undefined;
   if (personId && !person) return <Notice kind="error">This person was not found.</Notice>;
@@ -82,86 +83,128 @@ function PersonForm({
 
     setBusy(true);
     try {
-      const saved = person ? await updatePerson(person.id, draft) : await createPerson(draft);
+      const saved = person ? await updatePerson(person, draft) : await createPerson(draft);
       if (saved.id === access?.person?.id) await refreshAccess();
       goTo(`#/person/${saved.id}`);
     } catch (err) {
-      setProblems([friendlyError(err)]);
+      setProblems([peopleError(err)]);
       setBusy(false);
     }
   }
 
-  const title = person ? `Edit ${person.full_name}` : 'Add a person';
-
   return (
-    <form className="hh-stack pp-form" onSubmit={onSubmit} noValidate>
-      <div>
-        <p className="hh-small">
-          <a href={person ? `#/person/${person.id}` : '#/'}>← {person ? 'Back to the person' : 'Back to the list'}</a>
-        </p>
-        <h1>{title}</h1>
-        {!person && (
-          <p className="hh-muted">
-            Anyone the lab works with can be added, with or without a login. Logins are created by the admin.
-          </p>
-        )}
+    <form className="hh-stack" onSubmit={onSubmit} noValidate>
+      <div className="hh-title">
+        <Avatar
+          name={fullName || '+'}
+          initials={normalizeInitials(initials)}
+          tone={kindLook(kind).tone}
+          quiet={!active}
+        />
+        <h1>{person ? person.full_name : 'New person'}</h1>
+        <div className="hh-row">
+          <ButtonLink compact icon={X} href={person ? `#/person/${person.id}` : '#/'}>
+            Cancel
+          </ButtonLink>
+          <Button kind="primary" icon={Check} type="submit" disabled={busy}>
+            {busy ? 'Saving…' : 'Save'}
+          </Button>
+        </div>
       </div>
+      {!canReview(access, 'people') && (
+        <Notice>Your changes show at once, marked as pending until an editor approves them.</Notice>
+      )}
 
+      {kinds.error && <Notice kind="error">{kinds.error}</Notice>}
+      {problems.length > 0 && (
+        <Notice kind="error">
+          {problems.map((p) => (
+            <p key={p}>{p}</p>
+          ))}
+        </Notice>
+      )}
       <section className="hh-card pp-grid">
-        <div className="hh-field pp-grid__wide">
-          <label htmlFor="pf-name">Full name (required)</label>
+        <fieldset className="pp-kinds pp-grid__wide">
+          <legend className="hh-label">Kind</legend>
+          <div className="hh-row">
+            {kindOptions.map((k) => {
+              const { icon: Icon, tone } = kindLook(k.code);
+              return (
+                <label key={k.code} className="hh-pick" data-tone={tone}>
+                  <input
+                    type="radio"
+                    name="kind"
+                    value={k.code}
+                    checked={kind === k.code}
+                    onChange={() => setKind(k.code)}
+                  />
+                  <Icon aria-hidden="true" />
+                  <span className="hh-text">{k.label}</span>
+                </label>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <div className="hh-field">
+          <label htmlFor="pf-name">Full name</label>
           <input id="pf-name" required autoComplete="off" value={fullName} onChange={(e) => setFullName(e.target.value)} />
-          <span className="hh-field__hint">As it should appear in lists, for example Raimon Prats.</span>
         </div>
 
         <div className="hh-field">
           <label htmlFor="pf-initials">Initials</label>
-          <input
-            id="pf-initials"
-            className="hh-mono"
-            maxLength={4}
-            autoComplete="off"
-            placeholder={suggestion || undefined}
-            value={initials}
-            onChange={(e) => setInitials(normalizeInitials(e.target.value))}
-          />
-          <span className="hh-field__hint">
-            1 to 4 capital letters, unique. They start this person&rsquo;s standard codes (RP284c).{' '}
+          <div className="hh-row pp-nowrap">
+            <input
+              id="pf-initials"
+              className="hh-mono"
+              maxLength={4}
+              autoComplete="off"
+              placeholder={suggestion || undefined}
+              aria-describedby="pf-initials-hint"
+              value={initials}
+              onChange={(e) => setInitials(normalizeInitials(e.target.value))}
+            />
             {suggestion && suggestion !== initials && !suggestionTaken && (
-              <button type="button" className="hh-button hh-button--link" onClick={() => setInitials(suggestion)}>
+              <Button kind="soft" onClick={() => setInitials(suggestion)}>
                 Use {suggestion}
-              </button>
+              </Button>
             )}
-            {suggestion && suggestion !== initials && suggestionTaken && `${suggestion} is already taken.`}
+          </div>
+          <span id="pf-initials-hint" className="hh-field__hint">
+            {suggestion && suggestion !== initials && suggestionTaken
+              ? `${suggestion} is already taken.`
+              : 'Unique. They start standard codes, like RP284c.'}
           </span>
         </div>
 
         <div className="hh-field">
-          <label htmlFor="pf-kind">Kind</label>
-          <select id="pf-kind" value={kind} onChange={(e) => setKind(e.target.value)}>
-            {kindOptions.length === 0 && <option value={kind}>{kind}</option>}
-            {kindOptions.map((k) => (
-              <option key={k.code} value={k.code}>
-                {k.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="hh-field">
           <label htmlFor="pf-email">Email</label>
-          <input id="pf-email" type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />
-          <span className="hh-field__hint">
-            {person?.user_id
-              ? 'Contact email. Changing it here does not change the email they sign in with.'
-              : 'If the admin later creates a login with this email, it is linked to this person automatically.'}
+          <input
+            id="pf-email"
+            type="email"
+            autoComplete="off"
+            aria-describedby="pf-email-hint"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
+          <span id="pf-email-hint" className="hh-field__hint">
+            {person?.user_id ? 'Does not change the email they sign in with.' : 'A login with this email links by itself.'}
           </span>
         </div>
 
         <div className="hh-field">
           <label htmlFor="pf-phone">Phone</label>
-          <input id="pf-phone" type="tel" autoComplete="off" value={phone} onChange={(e) => setPhone(e.target.value)} />
-          <span className="hh-field__hint">Visible to everyone with access to the Hub.</span>
+          <input
+            id="pf-phone"
+            type="tel"
+            autoComplete="off"
+            aria-describedby="pf-phone-hint"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+          />
+          <span id="pf-phone-hint" className="hh-field__hint">
+            Everyone with access to the Hub can see it.
+          </span>
         </div>
 
         <div className="hh-field pp-grid__wide">
@@ -171,52 +214,25 @@ function PersonForm({
 
         <div className="hh-field pp-grid__wide">
           <label htmlFor="pf-notes">Notes</label>
-          <textarea id="pf-notes" rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} />
+          <textarea id="pf-notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
         </div>
 
         {person && (
           <div className="pp-grid__wide">
-            <label className="pp-check">
-              <input
-                type="checkbox"
-                checked={active}
-                disabled={isAdminRecord}
-                onChange={(e) => setActive(e.target.checked)}
-              />
-              Active (untick when the person has left; they keep their history and lose access to the data)
-            </label>
-            {isAdminRecord && (
-              <p className="hh-field__hint">
-                The Hub admin cannot be marked as left. Hand over the admin role first.
-              </p>
-            )}
+            <Switch
+              label="Active"
+              hint={
+                isAdminRecord
+                  ? 'Hand over the admin role first to mark the admin as left.'
+                  : 'Off when they have left: they keep their history and lose access.'
+              }
+              checked={active}
+              disabled={isAdminRecord}
+              onChange={setActive}
+            />
           </div>
         )}
       </section>
-
-      {kinds.error && <Notice kind="error">{kinds.error}</Notice>}
-      {problems.length > 0 && (
-        <Notice kind="error">
-          {problems.length === 1 ? (
-            problems[0]
-          ) : (
-            <ul className="pp-plain-list">
-              {problems.map((p) => (
-                <li key={p}>{p}</li>
-              ))}
-            </ul>
-          )}
-        </Notice>
-      )}
-
-      <div className="hh-row">
-        <button className="hh-button hh-button--primary" type="submit" disabled={busy}>
-          {busy ? 'Saving…' : person ? 'Save changes' : 'Add person'}
-        </button>
-        <a className="hh-button" href={person ? `#/person/${person.id}` : '#/'}>
-          Cancel
-        </a>
-      </div>
     </form>
   );
 }

@@ -17,3 +17,5 @@ rather than deleting them.
 | [0009](0009-licence.md) | All rights reserved for the Hub; calculator licence decided later |
 | [0010](0010-scope-and-data-entry.md) | Launch scope, direct data entry, and no bulk import without review |
 | [0011](0011-warm-light-design.md) | One warm light theme, sharing GAPS Globe's design language |
+| [0012](0012-bright-icon-led-design.md) | Bright colours, icons, shared measures and less text |
+| [0013](0013-contributors-and-approval.md) | Contributors add and edit; editors approve, many at once |

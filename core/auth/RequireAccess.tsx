@@ -2,7 +2,10 @@ import type { ReactNode } from 'react';
 import { useAuth } from './context';
 import { SignIn } from './SignIn';
 import { canView } from '../data/access';
+import { HubMark } from '../ui/Badges';
+import { Button } from '../ui/Controls';
 import { Loading, Notice } from '../ui/Feedback';
+import { LogOut } from '../ui/icons';
 
 /**
  * Gate for an app's screens: shows the sign-in form to visitors and a plain
@@ -20,7 +23,8 @@ export function RequireAccess({
   children: ReactNode;
 }) {
   const { loading, session, access, error, signOut } = useAuth();
-  if (loading) return <Loading />;
+  // Right after signing in, the person's roles take a moment to arrive.
+  if (loading || (session && !access && !error)) return <Loading />;
   if (!session) return <SignIn appName={app ? appName : undefined} />;
 
   const blocked = error
@@ -35,12 +39,15 @@ export function RequireAccess({
     return (
       <main className="hh-center">
         <div className="hh-card hh-signin hh-stack">
-          <h1>HAPs Hub</h1>
+          <div className="hh-signin__head">
+            <HubMark />
+            <h1>HAPs Hub</h1>
+          </div>
           <Notice>{blocked}</Notice>
           <p className="hh-small hh-muted">Signed in as {session.user.email}</p>
-          <button className="hh-button" onClick={() => void signOut()}>
+          <Button icon={LogOut} onClick={() => void signOut()}>
             Sign out
-          </button>
+          </Button>
         </div>
       </main>
     );

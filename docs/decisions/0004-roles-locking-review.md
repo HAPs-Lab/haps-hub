@@ -1,6 +1,6 @@
 # 0004. One admin, per-app roles, locked records with review markers
 
-Status: accepted (December 2026)
+Status: accepted (December 2026); roles, locking and review superseded by [0013](0013-contributors-and-approval.md)
 
 **Decision.** There is one Hub-wide admin. Other people get viewer or editor per app.
 Some records lock when they reach a settled state (sites, networks, standards and

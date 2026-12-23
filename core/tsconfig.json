@@ -1,4 +1,4 @@
 {
   "extends": "../tsconfig.base.json",
-  "include": ["design", "ui", "auth", "data", "*.d.ts"]
+  "include": ["app", "auth", "data", "design", "ui", "vite", "*.d.ts"]
 }

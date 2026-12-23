@@ -34,7 +34,7 @@ See [data-dictionary.md](data-dictionary.md) for every column.
 | --- | --- |
 | `people` | Everyone, with or without a login (operators who never sign in still exist). |
 | `apps` | The Hub's apps: tiles and role targets. |
-| `app_roles` | Viewer or editor per person per app. |
+| `app_roles` | Viewer, contributor or editor per person per app. |
 | `hub_admin` | The single Hub-wide admin (one row). |
 | `projects` | Networks and projects (GAPS, GAPS-MC; later others). |
 | `vocab` | Every controlled list, shared or per project. |
@@ -52,20 +52,19 @@ batches, calculator parameters, publications) following the same rules.
    so each migration grants `authenticated` exactly the commands the table needs.
    Nothing is granted to anonymous users unless deliberately public.
 5. Coded values checked against `vocab` (`private.check_vocab`).
-6. Tables with settled records add `is_locked` and `needs_review` and the
-   `private.guard_review` trigger.
+6. Tables that contributors write to have a `needs_review` column and the
+   `private.guard_review('<app>')` trigger, which keeps the marker equal to "something in this
+   record's history is pending".
 
-## Roles, locking and review
+## Roles and review
 
 - **Viewer:** sees and searches an app's records and exports them.
-- **Editor:** adds and edits records in that app.
-- **Admin (one, Hub-wide):** everything, plus approving flagged edits, rolling back,
-  editing lists and giving roles.
-- An editor's change to a **locked** record saves and shows at once and the record
-  gets a "Needs review" marker. The admin approves (`approve_review`) or rolls back
-  (`rollback_record`); both are recorded. Only the admin can unlock or clear a marker.
-- Lock points: sites, networks, standards and procedures once saved; samples once
-  received; batches once finished. Adding sample events never needs review.
+- **Contributor:** also adds and edits. Every change saves and shows at once, marked as pending.
+- **Editor:** adds and edits without review; approves (`approve_changes`), denies
+  (`deny_changes`) and restores old versions (`rollback_record`) in that app.
+- **Admin (one, Hub-wide):** everything in every app, plus lists, roles, logins and deleting.
+- Approving and denying take the exact changes the reviewer saw; newer ones stay pending.
+  See [decision 0013](decisions/0013-contributors-and-approval.md).
 
 ## Releases and deploys
 

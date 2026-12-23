@@ -1,22 +1,41 @@
 import { useCallback, useState, type FormEvent } from 'react';
 import { useAuth } from 'core/auth';
 import type { Person } from 'core/data';
-import { Notice } from 'core/ui';
-import { fetchAdminHistory, fetchLogins, handOverAdmin, setPersonLogin, useLoad, type LoginRow } from '../data';
-import { usePeople } from '../hooks';
-import { byName, friendlyError } from '../logic';
+import {
+  Avatar,
+  Button,
+  ButtonLink,
+  Dialog,
+  Disclosure,
+  IconBadge,
+  List,
+  ListItem,
+  Log,
+  LogItem,
+  Notice,
+  Skeleton,
+  When,
+} from 'core/ui';
+import { ArrowUpRight, Crown, History, KeyRound, Link2 } from 'core/ui/icons';
+import { fetchAdminHistory, fetchLogins, handOverAdmin, setPersonLogin, type LoginRow } from '../data';
+import { kindLook, useLoad, usePeople } from '../hooks';
+import { byName, peopleError } from '../logic';
 import { goTo } from '../nav';
 
-const RUNBOOK = 'https://github.com/HAPs-Lab/haps-hub/blob/main/docs/runbooks/add-user.md';
+const RUNBOOKS = 'https://github.com/HAPs-Lab/haps-hub/blob/main/docs/runbooks';
 
 /** Admin only: every login, and handing the admin role to someone else. */
 export function AdminPage() {
   const people = usePeople();
   const logins = useLoad(fetchLogins);
+  const [linking, setLinking] = useState<LoginRow | null>(null);
+  const [handingOver, setHandingOver] = useState(false);
 
-  if (people.error) return <Notice kind="error">{people.error}</Notice>;
-  if (!people.data) return <p className="hh-muted">Loading…</p>;
+  if (people.error && !people.data) return <Notice kind="error">{people.error}</Notice>;
+  if (!people.data) return <Skeleton />;
 
+  const { people: everyone, adminId, adminRowId } = people.data;
+  const admin = everyone.find((p) => p.id === adminId);
   const reloadAll = () => {
     people.reload();
     logins.reload();
@@ -24,110 +43,111 @@ export function AdminPage() {
 
   return (
     <div className="hh-stack">
-      <div>
-        <h1>Logins and admin</h1>
-        <p className="hh-muted">Only you, as the HAPs Hub admin, can see this page.</p>
+      <div className="hh-title">
+        <h1>Logins</h1>
+        <ButtonLink icon={ArrowUpRight} href={`${RUNBOOKS}/add-user.md`} newTab>
+          How to add one
+        </ButtonLink>
       </div>
-      <LoginsSection
-        logins={logins.data}
-        error={logins.error}
-        people={people.data.people}
-        onChange={reloadAll}
-      />
-      {people.data.adminRowId && (
-        <HandOverSection
-          adminRowId={people.data.adminRowId}
-          adminId={people.data.adminId}
-          people={people.data.people}
-          onChange={reloadAll}
-        />
+      {logins.error && <Notice kind="error">{logins.error}</Notice>}
+      {!logins.data && !logins.error && <Skeleton rows={2} />}
+      <List label="Logins">
+        {logins.data?.map((l) => {
+          const person = everyone.find((p) => p.id === l.person_id);
+          return (
+            <ListItem
+              key={l.user_id}
+              href={person ? `#/person/${person.id}` : undefined}
+              lead={
+                person ? (
+                  <Avatar name={person.full_name} initials={person.initials} tone={kindLook(person.kind).tone} />
+                ) : (
+                  <IconBadge icon={KeyRound} tone="stone" look="soft" />
+                )
+              }
+              title={person?.full_name ?? l.email}
+              meta={person ? l.email : 'Not linked to anyone'}
+              trail={
+                person ? (
+                  <span className="hh-meta">{l.last_sign_in_at ? <When date={l.last_sign_in_at} /> : 'Never here'}</span>
+                ) : (
+                  <Button small kind="primary" icon={Link2} onClick={() => setLinking(l)}>
+                    Link
+                  </Button>
+                )
+              }
+            />
+          );
+        })}
+      </List>
+
+      {adminRowId && (
+        <>
+          <section className="hh-card hh-head">
+            <IconBadge icon={Crown} tone="amber" />
+            <div className="hh-head__text">
+              <h2>Hub admin</h2>
+              <p className="hh-meta">{admin?.full_name}</p>
+            </div>
+            <Button icon={Crown} onClick={() => setHandingOver(true)}>
+              Hand over
+            </Button>
+          </section>
+          <Disclosure title="Past hand-overs" icon={History} tone="stone">
+            <AdminHistory key={adminId} adminRowId={adminRowId} people={everyone} />
+          </Disclosure>
+          <Dialog
+            open={handingOver}
+            onClose={() => setHandingOver(false)}
+            title="Hand over the admin role"
+            icon={Crown}
+            tone="red"
+          >
+            <HandOver adminRowId={adminRowId} adminId={adminId} people={everyone} />
+          </Dialog>
+        </>
       )}
+      <Dialog open={!!linking} onClose={() => setLinking(null)} title={`Link ${linking?.email ?? 'login'}`} icon={Link2}>
+        {linking && (
+          <LinkLogin
+            login={linking}
+            candidates={everyone.filter((p) => !p.user_id && p.active).sort(byName)}
+            onDone={() => {
+              setLinking(null);
+              reloadAll();
+            }}
+          />
+        )}
+      </Dialog>
     </div>
   );
 }
 
-function LoginsSection({
-  logins,
-  error,
-  people,
-  onChange,
-}: {
-  logins: LoginRow[] | null;
-  error: string | null;
-  people: Person[];
-  onChange: () => void;
-}) {
-  const unlinkedPeople = people.filter((p) => !p.user_id && p.active).sort(byName);
-  return (
-    <section className="hh-card hh-stack">
-      <h2>Logins</h2>
-      <p className="hh-small hh-muted">
-        Logins are created by hand in the Supabase dashboard (
-        <a href={RUNBOOK} target="_blank" rel="noreferrer">
-          Add a user guide
-        </a>
-        ). A new login is linked automatically to the person with the same email, or a new person is created for
-        it. Link the rest here, then give roles on the person&rsquo;s page.
-      </p>
-      {error && <Notice kind="error">{error}</Notice>}
-      {!logins && !error && <p className="hh-muted">Loading logins…</p>}
-      {logins && (
-        <div className="hh-table-wrap">
-          <table className="hh-table">
-            <thead>
-              <tr>
-                <th scope="col">Sign-in email</th>
-                <th scope="col">Created</th>
-                <th scope="col">Last signed in</th>
-                <th scope="col">Person</th>
-              </tr>
-            </thead>
-            <tbody>
-              {logins.map((l) => (
-                <tr key={l.user_id}>
-                  <td>{l.email}</td>
-                  <td>{new Date(l.created_at).toLocaleDateString()}</td>
-                  <td>{l.last_sign_in_at ? new Date(l.last_sign_in_at).toLocaleString() : <span className="hh-muted">Never</span>}</td>
-                  <td>
-                    {l.person_id ? (
-                      <a href={`#/person/${l.person_id}`}>{l.person_name}</a>
-                    ) : (
-                      <LinkLogin login={l} candidates={unlinkedPeople} onChange={onChange} />
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-    </section>
-  );
-}
-
-function LinkLogin({ login, candidates, onChange }: { login: LoginRow; candidates: Person[]; onChange: () => void }) {
+function LinkLogin({ login, candidates, onDone }: { login: LoginRow; candidates: Person[]; onDone: () => void }) {
   const [pick, setPick] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function link() {
+  async function onSubmit(e: FormEvent) {
+    e.preventDefault();
     setBusy(true);
     setError(null);
     try {
       await setPersonLogin(pick, login.user_id);
-      onChange();
-    } catch (e) {
-      setError(friendlyError(e));
+      onDone();
+    } catch (err) {
+      setError(peopleError(err));
       setBusy(false);
     }
   }
 
-  if (candidates.length === 0) return <span className="hh-muted">Not linked (everyone active already has a login)</span>;
+  if (candidates.length === 0) return <Notice>Everyone active already has a login. Add the person first.</Notice>;
   return (
-    <div className="hh-stack" style={{ gap: 'var(--space-2)' }}>
-      <div className="hh-row">
-        <select aria-label={`Person for ${login.email}`} value={pick} onChange={(e) => setPick(e.target.value)}>
-          <option value="">Not linked: choose a person…</option>
+    <form className="hh-stack" onSubmit={onSubmit}>
+      <div className="hh-field">
+        <label htmlFor="pl-person">Person</label>
+        <select id="pl-person" value={pick} onChange={(e) => setPick(e.target.value)}>
+          <option value="">Choose…</option>
           {candidates.map((p) => (
             <option key={p.id} value={p.id}>
               {p.full_name}
@@ -135,26 +155,18 @@ function LinkLogin({ login, candidates, onChange }: { login: LoginRow; candidate
             </option>
           ))}
         </select>
-        <button className="hh-button" disabled={!pick || busy} onClick={() => void link()}>
-          Link
-        </button>
       </div>
       {error && <Notice kind="error">{error}</Notice>}
-    </div>
+      <div className="hh-row hh-row--end">
+        <Button kind="primary" icon={Link2} type="submit" disabled={!pick || busy}>
+          Link
+        </Button>
+      </div>
+    </form>
   );
 }
 
-function HandOverSection({
-  adminRowId,
-  adminId,
-  people,
-  onChange,
-}: {
-  adminRowId: string;
-  adminId: string | null;
-  people: Person[];
-  onChange: () => void;
-}) {
+function HandOver({ adminRowId, adminId, people }: { adminRowId: string; adminId: string | null; people: Person[] }) {
   const { refreshAccess } = useAuth();
   const candidates = people.filter((p) => p.active && p.user_id && p.id !== adminId).sort(byName);
   const [pick, setPick] = useState('');
@@ -162,7 +174,6 @@ function HandOverSection({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const chosen = candidates.find((p) => p.id === pick);
-  const admin = people.find((p) => p.id === adminId);
   const confirmed = !!chosen && confirmName.trim() === chosen.full_name;
 
   async function onSubmit(e: FormEvent) {
@@ -172,92 +183,84 @@ function HandOverSection({
     setError(null);
     try {
       await handOverAdmin(adminRowId, chosen.id);
-      onChange();
-      await refreshAccess();
       goTo('#/');
+      await refreshAccess();
     } catch (err) {
-      setError(friendlyError(err));
+      setError(peopleError(err));
       setBusy(false);
     }
   }
 
+  if (candidates.length === 0) {
+    return <Notice>Nobody can take over yet: the new admin must be active and have a login.</Notice>;
+  }
   return (
-    <section className="hh-card hh-stack">
-      <h2>Hand over the admin role</h2>
+    <form className="hh-stack" onSubmit={onSubmit}>
       <p>
-        The HAPs Hub has one admin{admin ? `: currently ${admin.full_name}` : ''}. Handing over gives the new admin
-        full control of every app, lists, roles and logins, and <strong>you stop being admin straight away</strong>.
-        Only the new admin can give it back. Before handing over, give yourself the roles you will need afterwards on your own person page. Plan the hand-over of the lab&rsquo;s Supabase and GitHub accounts
-        at the same time (see the hand-over guide).
+        <strong>You stop being admin straight away</strong>, and only the new admin can give it back. First give
+        yourself the app roles you will still need.
       </p>
-      {candidates.length === 0 ? (
-        <Notice>Nobody else can take over yet: the new admin must be an active person with a login.</Notice>
-      ) : (
-        <form className="hh-stack" onSubmit={onSubmit}>
-          <div className="hh-field">
-            <label htmlFor="pp-new-admin">New admin</label>
-            <select
-              id="pp-new-admin"
-              value={pick}
-              onChange={(e) => {
-                setPick(e.target.value);
-                setConfirmName('');
-              }}
-            >
-              <option value="">Choose a person…</option>
-              {candidates.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.full_name}
-                </option>
-              ))}
-            </select>
-            <span className="hh-field__hint">Only active people with a login can be chosen.</span>
-          </div>
-          {chosen && (
-            <div className="hh-field">
-              <label htmlFor="pp-confirm-admin">Type {chosen.full_name} to confirm</label>
-              <input
-                id="pp-confirm-admin"
-                autoComplete="off"
-                value={confirmName}
-                onChange={(e) => setConfirmName(e.target.value)}
-              />
-            </div>
-          )}
-          {error && <Notice kind="error">{error}</Notice>}
-          <div>
-            <button className="hh-button hh-button--danger" type="submit" disabled={!confirmed || busy}>
-              {busy ? 'Handing over…' : 'Hand over the admin role'}
-            </button>
-          </div>
-        </form>
+      <div>
+        <ButtonLink small icon={ArrowUpRight} href={`${RUNBOOKS}/hand-over.md`} newTab>
+          Hand-over guide
+        </ButtonLink>
+      </div>
+      <div className="hh-field">
+        <label htmlFor="pp-new-admin">New admin</label>
+        <select
+          id="pp-new-admin"
+          value={pick}
+          onChange={(e) => {
+            setPick(e.target.value);
+            setConfirmName('');
+          }}
+        >
+          <option value="">Choose…</option>
+          {candidates.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.full_name}
+            </option>
+          ))}
+        </select>
+      </div>
+      {chosen && (
+        <div className="hh-field">
+          <label htmlFor="pp-confirm-admin">Type {chosen.full_name} to confirm</label>
+          <input
+            id="pp-confirm-admin"
+            autoComplete="off"
+            value={confirmName}
+            onChange={(e) => setConfirmName(e.target.value)}
+          />
+        </div>
       )}
-      <h3>Past hand-overs</h3>
-      <AdminHistory adminRowId={adminRowId} people={people} />
-    </section>
+      {error && <Notice kind="error">{error}</Notice>}
+      <div className="hh-row hh-row--end">
+        <Button kind="primary" icon={Crown} type="submit" disabled={!confirmed || busy}>
+          {busy ? 'Handing over…' : 'Hand over'}
+        </Button>
+      </div>
+    </form>
   );
 }
 
 function AdminHistory({ adminRowId, people }: { adminRowId: string; people: Person[] }) {
   const load = useCallback(() => fetchAdminHistory(adminRowId), [adminRowId]);
   const { data, error } = useLoad(load);
-  const name = (id: unknown) => people.find((p) => p.id === id)?.full_name ?? 'someone no longer listed';
+  const name = (id: unknown) => people.find((p) => p.id === id)?.full_name ?? 'Someone no longer listed';
   if (error) return <Notice kind="error">{error}</Notice>;
-  if (!data) return <p className="hh-muted">Loading…</p>;
-  const changes = data.filter((e) => e.action === 'update' || e.action === 'insert');
-  if (changes.length === 0) return <p className="hh-muted">No hand-overs recorded yet.</p>;
+  if (!data) return <Skeleton rows={1} />;
   return (
-    <ol className="hh-history">
-      {changes.map((e) => (
-        <li key={e.id} className="hh-history__item">
-          <strong>
+    <Log>
+      {data
+        .filter((e) => e.action !== 'delete')
+        .map((e) => (
+          <LogItem key={e.id} icon={Crown} tone="amber" date={e.changed_at}>
             {e.action === 'insert'
               ? `${name(e.new_values?.person_id)} became the first admin`
-              : `${name(e.old_values?.person_id)} handed the admin role to ${name(e.new_values?.person_id)}`}
-          </strong>{' '}
-          <span className="hh-muted hh-small">{new Date(e.changed_at).toLocaleString()}</span>
-        </li>
-      ))}
-    </ol>
+              : `${name(e.old_values?.person_id)} handed over to ${name(e.new_values?.person_id)}`}
+          </LogItem>
+        ))}
+    </Log>
   );
 }

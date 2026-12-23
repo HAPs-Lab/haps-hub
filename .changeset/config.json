@@ -1,6 +1,11 @@
 {
   "$schema": "https://unpkg.com/@changesets/config@3.1.1/schema.json",
-  "changelog": ["@changesets/changelog-github", { "repo": "HAPs-Lab/haps-hub" }],
+  "changelog": [
+    "@changesets/changelog-github",
+    {
+      "repo": "HAPs-Lab/haps-hub"
+    }
+  ],
   "commit": false,
   "fixed": [],
   "linked": [],
@@ -8,5 +13,11 @@
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
   "ignore": [],
-  "privatePackages": { "version": true, "tag": true }
+  "privatePackages": {
+    "version": true,
+    "tag": true
+  },
+  "___experimentalUnsafeOptions_WILL_CHANGE_IN_PATCH": {
+    "updateInternalDependents": "always"
+  }
 }
