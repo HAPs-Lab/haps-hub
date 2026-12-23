@@ -10,6 +10,7 @@ release notes live next to their code and on the
 | Core | [core/CHANGELOG.md](core/CHANGELOG.md) | `core@x.y.z` |
 | People | [apps/people/CHANGELOG.md](apps/people/CHANGELOG.md) | `people@x.y.z` |
 | Sampling Sites | [apps/sites/CHANGELOG.md](apps/sites/CHANGELOG.md) | `sites@x.y.z` |
+| GAPS Calendar | [apps/calendar/CHANGELOG.md](apps/calendar/CHANGELOG.md) | `calendar@x.y.z` |
 | Database | [supabase/CHANGELOG.md](supabase/CHANGELOG.md) | migration file names |
 
 App changelogs are written by Changesets when the "Version packages" pull request

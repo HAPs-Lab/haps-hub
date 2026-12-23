@@ -13,6 +13,8 @@ select ok(has_table_privilege('authenticated', 'public.projects',  'select, inse
 select ok(has_table_privilege('authenticated', 'public.vocab',     'select, insert, update, delete'), 'vocab: full access (RLS limits it)');
 select ok(has_table_privilege('authenticated', 'public.sites',     'select, insert, update, delete'), 'sites: full access (RLS limits it)');
 select ok(has_table_privilege('authenticated', 'public.site_contacts', 'select, insert, update, delete'), 'site_contacts: full access (RLS limits it)');
+select ok(has_table_privilege('authenticated', 'public.calendar_entries', 'select, insert, update, delete'), 'calendar_entries: full access (RLS limits it)');
+select ok(has_table_privilege('authenticated', 'public.calendar_notes', 'select, insert, update, delete'), 'calendar_notes: full access (RLS limits it)');
 select ok(has_table_privilege('authenticated', 'public.hub_admin', 'select, update'), 'hub_admin: read and hand over');
 select ok(not has_table_privilege('authenticated', 'public.hub_admin', 'insert'), 'hub_admin: no second admin row');
 select ok(not has_table_privilege('authenticated', 'public.hub_admin', 'delete'), 'hub_admin: cannot be removed');

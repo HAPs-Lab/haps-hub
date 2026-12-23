@@ -1,0 +1,574 @@
+/* GAPS Calendar styles. Prefix: cl-. Built on the shared hh- tokens and classes in core/design. */
+
+/* A card per year. Quarters are soft tiles with space between them instead of lines; what is
+   deployed fills its tile, and a sample over several quarters is one bar across them. */
+.cl-wrap {
+  --cl-year: 4.5rem;
+  --cl-net: 7rem;
+  --cl-note: 13rem;
+  --cl-gap: 0.375rem;
+  --cl-tile: 2.25rem;
+  --cl-pad: var(--space-3);
+  position: relative;
+}
+
+.cl-years {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* The names of the quarters float over the cards and stay in view under the page header. */
+.cl-head {
+  position: sticky;
+  top: calc(4rem + var(--space-1));
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--cl-gap);
+  margin-left: calc(var(--cl-pad) + var(--cl-year) + var(--cl-net) + var(--space-2) - var(--space-1));
+  margin-right: calc(var(--cl-pad) + var(--cl-note) + var(--space-2) - var(--space-1));
+  padding: var(--space-1);
+  border-radius: var(--radius-pill);
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+  box-shadow: var(--shadow-md);
+  text-align: center;
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  color: var(--color-text-muted);
+}
+
+/* ---------- Years ---------- */
+
+.cl-year {
+  display: grid;
+  grid-template-columns: var(--cl-year) minmax(0, 1fr);
+  padding: var(--space-2) var(--cl-pad);
+  border: 1px solid transparent;
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm), 0 0 0 1px color-mix(in oklab, var(--color-border) 55%, transparent);
+}
+
+.cl-year[data-now] {
+  background: linear-gradient(var(--tone-soft), var(--color-surface));
+  box-shadow: var(--shadow-md), 0 0 0 2px var(--tone);
+}
+
+/* The button that brings the next blank year, where that year will appear. */
+.cl-add {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: calc(var(--cl-tile) + var(--space-2));
+  border: 1.5px dashed var(--tone);
+  border-radius: var(--radius-lg);
+  background: color-mix(in oklab, var(--color-surface) 55%, transparent);
+  color: var(--tone-ink);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  scroll-margin-block: 8rem 2rem;
+  transition: background-color var(--duration) var(--ease);
+}
+
+.cl-add:hover {
+  border-color: var(--tone-mark);
+  background: var(--tone-soft);
+}
+
+/* The bin of a blank year sits under its number, lined up with the start of it. */
+.cl-year__side > .hh-button {
+  margin-left: calc(-1 * var(--space-2));
+}
+
+.cl-year__name {
+  display: grid;
+  align-content: center;
+  height: var(--cl-tile);
+  font-size: var(--text-lg);
+  font-variant-numeric: tabular-nums;
+}
+
+.cl-year__rows {
+  display: grid;
+  gap: var(--cl-gap);
+}
+
+.cl-row {
+  display: grid;
+  grid-template-columns: var(--cl-net) minmax(0, 1fr) var(--cl-note);
+  column-gap: var(--space-2);
+}
+
+/* Each network has its own quiet colour. */
+.cl-net {
+  align-self: start;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 1.5rem;
+  margin-block: calc((var(--cl-tile) - 1.5rem) / 2);
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--tone-soft);
+  color: var(--tone-ink);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.cl-net strong {
+  font-weight: var(--weight-semibold);
+}
+
+/* ---------- Quarters ---------- */
+
+.cl-quarters {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-1) var(--cl-gap);
+}
+
+.cl-cell {
+  grid-row: 1 / -1;
+  display: grid;
+  place-items: center;
+  min-height: var(--cl-tile);
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: color-mix(in oklab, var(--color-text) 3.5%, transparent);
+  color: var(--tone-mark);
+  cursor: pointer;
+  scroll-margin-block: 8rem 2rem;
+  transition: background-color var(--duration) var(--ease);
+}
+
+.cl-cell > .lucide {
+  opacity: 0;
+  transition: opacity var(--duration) var(--ease);
+}
+
+/* Something is here: the bars are enough. */
+.cl-cell:not([data-empty]) {
+  background: none;
+}
+
+.cl-cell:is(:hover, [data-empty]:hover) {
+  background: var(--tone-soft);
+}
+
+.cl-cell:is(:hover, :focus-visible, [aria-expanded='true']) > .lucide {
+  opacity: 1;
+}
+
+.cl-cell[aria-expanded='true'] {
+  z-index: 1;
+  outline: 2px solid var(--color-accent);
+  outline-offset: 1px;
+}
+
+/* One deployment: solid when executed, dashed when planned, crossed out when cancelled. */
+.cl-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-width: 0;
+  min-height: 1.5rem;
+  padding: 0 var(--space-2);
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--tone);
+  color: var(--tone-ink);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-medium);
+  white-space: nowrap;
+}
+
+.cl-quarters > .cl-item {
+  z-index: 1;
+  min-height: var(--cl-tile);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm);
+  pointer-events: none;
+}
+
+.cl-item > .lucide {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.cl-item[data-status='planned'] {
+  border: 1.5px dashed var(--tone-mark);
+  background: var(--tone-soft);
+}
+
+.cl-item[data-status='cancelled'],
+.cl-item[data-status='removed'] {
+  border-color: var(--color-border-strong);
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}
+
+.cl-item[data-status='cancelled'] > .hh-text {
+  text-decoration: line-through;
+}
+
+.cl-item[data-status='removed'] {
+  border-style: dotted;
+}
+
+/* Waiting for approval. */
+.cl-wait {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 1.125rem;
+  height: 1.125rem;
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--tone-ink);
+}
+
+.cl-wait .lucide {
+  width: 0.75rem;
+  height: 0.75rem;
+  stroke-width: 2.5;
+}
+
+/* ---------- Comments: always one line; all of it in a bubble ---------- */
+
+.cl-note {
+  position: relative;
+  min-width: 0;
+}
+
+.cl-note__button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  height: var(--cl-tile);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+  scroll-margin-block: 8rem 2rem;
+  transition: background-color var(--duration) var(--ease);
+}
+
+.cl-note__button > .lucide {
+  width: 1rem;
+  height: 1rem;
+  color: var(--color-text-muted);
+}
+
+.cl-note__button[data-tone] {
+  background: var(--tone-soft);
+}
+
+.cl-note__button[data-tone] > .lucide {
+  color: var(--tone-ink);
+}
+
+.cl-note__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Rows without a comment stay quiet until the pointer or the cursor is there. */
+.cl-note__button[data-empty]:not([data-tone]) {
+  color: var(--color-text-muted);
+}
+
+@media (hover: hover) {
+  .cl-note__button[data-empty]:not([data-tone], :hover, :focus-visible, [aria-expanded='true']) {
+    opacity: 0;
+  }
+}
+
+.cl-note__button:is(:hover, [aria-expanded='true']) {
+  background: var(--tone-soft);
+}
+
+.cl-bubble {
+  position: absolute;
+  top: calc(100% + var(--space-1));
+  right: 0;
+  z-index: 4;
+  width: max-content;
+  max-width: 20rem;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  font-size: var(--text-sm);
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+
+.cl-bubble[data-side='above'] {
+  top: auto;
+  bottom: calc(100% + var(--space-1));
+}
+
+/* ---------- What the colours mean ---------- */
+
+.cl-legend {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.cl-legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+/* ---------- The box that opens at a quarter ---------- */
+
+.cl-box {
+  position: absolute;
+  left: var(--left, 0);
+  top: var(--top, 0);
+  z-index: 5;
+  width: min(25rem, 100%);
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+  scroll-margin-block: 5rem 1rem;
+}
+
+.cl-box > * {
+  min-width: 0;
+}
+
+.cl-box:focus {
+  outline: none;
+}
+
+.cl-box p {
+  overflow-wrap: anywhere;
+}
+
+.cl-box__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.cl-entry {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.cl-entry + .cl-entry {
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.cl-entry__line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.cl-entry__line > .hh-control {
+  flex: 1;
+  font-size: var(--text-sm);
+}
+
+.cl-entry__off {
+  margin-left: auto;
+}
+
+.cl-box__history {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.cl-box__history > .hh-button {
+  justify-self: start;
+  margin-left: calc(-1 * var(--space-2));
+}
+
+/* The box is narrow: the buttons go under the words. */
+.cl-box .hh-pending {
+  flex-wrap: wrap;
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-md);
+}
+
+.cl-box .hh-pending > p {
+  flex-basis: 70%;
+}
+
+.cl-box .hh-pending > .hh-row {
+  margin-left: calc(var(--lead) + var(--gap));
+}
+
+.cl-box h4 {
+  margin: 0;
+  font-size: var(--text-sm);
+}
+
+/* The field is as tall as its text; older browsers use an invisible copy of it. */
+.cl-grow {
+  display: grid;
+}
+
+.cl-grow > textarea {
+  grid-area: 1 / 1;
+  field-sizing: content;
+  min-height: 4rem;
+  max-height: 14rem;
+  resize: none;
+  line-height: 1.4;
+}
+
+@supports not (field-sizing: content) {
+  .cl-grow::after {
+    grid-area: 1 / 1;
+    content: attr(data-text) ' ';
+    visibility: hidden;
+    max-height: 14rem;
+    padding: var(--space-2) var(--space-3);
+    line-height: 1.4;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cl-bubble,
+  .cl-box {
+    animation: cl-open var(--duration) var(--ease-out);
+  }
+  @keyframes cl-open {
+    from {
+      opacity: 0;
+      translate: 0 -4px;
+    }
+  }
+}
+
+/* Tablets: the tiles matter most. */
+@media (max-width: 64rem) {
+  .cl-wrap {
+    --cl-year: 3.75rem;
+    --cl-net: 6.5rem;
+    --cl-note: 9rem;
+  }
+  .cl-quarters > .cl-item {
+    padding-inline: 2px;
+    font-size: var(--text-xs);
+  }
+}
+
+/* ---------- Phones: network and comment share a line, the tiles go under it ---------- */
+
+@media (max-width: 44rem) {
+  .cl-wrap {
+    --cl-tile: 2.5rem;
+  }
+  .cl-head {
+    margin-inline: calc(var(--cl-pad) - var(--space-1));
+  }
+  .cl-year {
+    display: block;
+    padding-block: var(--space-2) var(--space-3);
+  }
+  .cl-year__side {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 2.25rem;
+  }
+  .cl-year__side > .hh-button {
+    margin: 0 calc(-1 * var(--space-1)) 0 0;
+  }
+  .cl-add {
+    scroll-margin-bottom: 7rem;
+  }
+  .cl-year__name {
+    height: auto;
+    padding-block: var(--space-1);
+  }
+  .cl-year__rows {
+    gap: var(--space-3);
+  }
+  .cl-row {
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: var(--space-1);
+  }
+  .cl-net {
+    align-self: center;
+    margin-block: 0;
+  }
+  .cl-note {
+    grid-area: 1 / 2;
+  }
+  .cl-note__button {
+    height: 2rem;
+  }
+  /* Nothing written: only a small icon at the end of the line. */
+  .cl-note__button[data-empty]:not([data-tone]) {
+    width: 2.5rem;
+    margin-left: auto;
+    justify-content: center;
+  }
+  .cl-note__button[data-empty]:not([data-tone]) > .cl-note__text {
+    display: none;
+  }
+  .cl-quarters {
+    grid-column: 1 / -1;
+  }
+  .cl-cell,
+  .cl-note__button {
+    scroll-margin-bottom: 60dvh;
+  }
+  /* So that the last year can also be scrolled above the box. */
+  .cl-wrap:has(> .cl-box) {
+    padding-bottom: 50dvh;
+  }
+  .cl-box {
+    position: fixed;
+    inset: auto 0 0;
+    width: auto;
+    max-height: 60dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    z-index: 9;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    padding-bottom: calc(var(--space-4) + env(safe-area-inset-bottom));
+  }
+  /* Above the tabs at the bottom, for the admin. */
+  .hh-shell[data-tabs] .cl-box {
+    bottom: calc(3.25rem + 2 * var(--space-2) + env(safe-area-inset-bottom));
+    padding-bottom: var(--space-4);
+  }
+}

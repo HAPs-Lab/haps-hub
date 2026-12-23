@@ -18,7 +18,7 @@ sign-in screen (and, once built, the public Air Volume Calculator).
 | Hub | [`hub/`](hub/) | Live |
 | People | [`apps/people/`](apps/people/) | Live |
 | Sampling Sites | [`apps/sites/`](apps/sites/) | Live |
-| GAPS Calendar | `apps/calendar/` | Planned |
+| GAPS Calendar | [`apps/calendar/`](apps/calendar/) | Built, not live yet |
 | Standards | `apps/standards/` | Planned |
 | Sample Bank | `apps/sample-bank/` | Planned |
 | Extraction Tracker | `apps/extraction/` | Planned |
@@ -36,7 +36,8 @@ Needs Node.js 22 or newer.
    **publishable** key (`sb_publishable_...`) from Supabase. Never any other key.
 2. `npm install`
 3. `npm run dev`, then open http://localhost:5173 (the Hub). Each app runs on its own
-   port: `npm run dev -w people` opens the People app on http://localhost:5174, `-w sites` Sampling Sites on 5175.
+   port: `npm run dev -w people` opens the People app on http://localhost:5174, `-w sites` Sampling Sites on 5175,
+   `-w calendar` the GAPS Calendar on 5176.
 
 Other commands: `npm run check` (type check, lint, tests, build), `npm run changeset` (add a change note).
 
