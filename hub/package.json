@@ -1,6 +1,6 @@
 {
   "name": "hub",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "HAPs Hub landing page: sign-in, app tiles by role, My account and the admin review queue.",
   "license": "UNLICENSED",
@@ -15,7 +15,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "core": "^0.2.0",
+    "core": "^0.3.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }
