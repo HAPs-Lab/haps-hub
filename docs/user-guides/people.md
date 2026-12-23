@@ -9,7 +9,8 @@ in can still be named on samples and batches.
 You need a People role to open it. **Viewers** see and search. **Contributors** also add
 and edit people; their changes are marked as pending until an editor approves them.
 **Editors** add and edit without approval, and approve or deny (see
-[Review](hub.md#for-editors-review)).
+[Review](hub.md#for-editors-review)). People who add sampling sites can also add new site
+contacts from there; those wait for approval here.
 
 ## Finding someone
 

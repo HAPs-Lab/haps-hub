@@ -5,5 +5,5 @@ One folder per app, each its own package with its own version and changelog
 `hub/` to start a new app, set `"haps": { "path": "<name>" }` in its package.json
 and `base: '/haps-hub/<name>/'` in its vite.config.ts.
 
-Built: [people](people/). Planned, in build order: sites, calendar, standards, sample-bank,
+Built: [people](people/), [sites](sites/). Planned, in build order: calendar, standards, sample-bank,
 extraction, air-volume, publications.

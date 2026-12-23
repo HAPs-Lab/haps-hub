@@ -19,3 +19,4 @@ rather than deleting them.
 | [0011](0011-warm-light-design.md) | One warm light theme, sharing GAPS Globe's design language |
 | [0012](0012-bright-icon-led-design.md) | Bright colours, icons, shared measures and less text |
 | [0013](0013-contributors-and-approval.md) | Contributors add and edit; editors approve, many at once |
+| [0014](0014-sites-map-and-import.md) | Site codes built by the database, a map without outside services, one import page |
