@@ -111,6 +111,27 @@ Row-level security: **on**. Policies: `calendar_notes_delete` (delete), `calenda
 | `updated_at` | timestamp with time zone | yes |  | Set by the database. |
 | `updated_by` | uuid |  | people.id | Set by the database. |
 
+### chemicals
+
+Chemicals the lab works with, native and labelled, shared by the apps. Contributors' changes are marked as pending. Owner app: standards.
+
+Row-level security: **on**. Policies: `chemicals_delete` (delete), `chemicals_insert` (insert), `chemicals_select` (select), `chemicals_update` (update).
+
+| Column | Type | Required | Links to | Meaning |
+| --- | --- | --- | --- | --- |
+| `id` | uuid | yes |  | Internal key; recipes link to it, so names can be corrected. |
+| `name` | text | yes |  | The name the lab uses, usually short (PCB 28, BDE 47). Unique, whatever the capitals. |
+| `synonyms` | text |  |  | Other names and abbreviations, for searching. |
+| `cas` | text |  |  | CAS registry number (50-00-0). May repeat: labelled compounds are often listed under the native number. |
+| `compound_class` | text |  |  | Class of compounds (PCB, PBDE), typed freely. |
+| `molecular_weight_g_mol` | double precision |  |  | Molecular weight in g/mol. |
+| `notes` | text |  |  | Free notes. |
+| `needs_review` | boolean | yes |  | True while a contributor's change waits for approval. Kept by the database. |
+| `created_at` | timestamp with time zone | yes |  | Set by the database. |
+| `created_by` | uuid |  | people.id | Set by the database. |
+| `updated_at` | timestamp with time zone | yes |  | Set by the database. |
+| `updated_by` | uuid |  | people.id | Set by the database. |
+
 ### hub_admin
 
 The single Hub-wide admin (one row). Handing over = the admin changes person_id. Owner app: people.
@@ -227,6 +248,32 @@ Row-level security: **on**. Policies: `sites_delete` (delete), `sites_insert` (i
 | `updated_at` | timestamp with time zone | yes |  | Set by the database. |
 | `updated_by` | uuid |  | people.id | Set by the database. |
 
+### standards
+
+Register of chemical standards: stock solutions, mixes and dilutions, one record per preparation. Contributors' changes are marked as pending. Owner app: standards.
+
+Row-level security: **on**. Policies: `standards_delete` (delete), `standards_insert` (insert), `standards_select` (select), `standards_update` (update).
+
+| Column | Type | Required | Links to | Meaning |
+| --- | --- | --- | --- | --- |
+| `id` | uuid | yes |  | Internal key; recipes and other apps link to it, so codes can be corrected. |
+| `initials` | text |  |  | Initials of who prepared it, as in the code; empty for codes that do not follow the pattern. |
+| `number` | integer |  |  | Lab-wide sequence number (one series, whoever prepared it); empty for codes that do not follow the pattern. |
+| `code` | text | yes |  | Code on the label, without the vial letter (RP284). Built by the database from initials and number when given; typed otherwise. |
+| `name` | text | yes |  | Short name (PCB mix). |
+| `standard_role` | text |  |  | Vocabulary list standard_role: what it is usually used as (native, surrogate, injection, internal). |
+| `vials` | integer | yes |  | How many identical vials the preparation was divided into. More than one get letters in order: a, b, c... |
+| `empty_vials` | integer[] | yes |  | Vials marked as empty, by position (1 = a). What is left in the others is not recorded. |
+| `prepared_by` | uuid |  | people.id | Who prepared it, when they are in People. |
+| `prepared_on` | date |  |  | Day it was prepared. |
+| `recipe` | jsonb |  |  | How it was made; empty when not known yet. {final_volume_ul, sources: [{volume_ul, standard_id, vial} or {volume_ul, vendor, catalogue_code, solvent, chemicals: [{chemical_id, concentration_pg_ul}]}], solvents: [{solvent, volume_ul}]}. Volumes in µL, concentrations in the source bottle in pg/µL. One source that is a standard makes it a dilution; anything else is a stock solution or mix. |
+| `notes` | text |  |  | Free notes. |
+| `needs_review` | boolean | yes |  | True while a contributor's change waits for approval. Kept by the database. |
+| `created_at` | timestamp with time zone | yes |  | Set by the database. |
+| `created_by` | uuid |  | people.id | Set by the database. |
+| `updated_at` | timestamp with time zone | yes |  | Set by the database. |
+| `updated_by` | uuid |  | people.id | Set by the database. |
+
 ### vocab
 
 Every controlled list (regions, site types, sampler media...). A list can be shared (project empty) or belong to one project. Edited by the admin only. Owner app: people.
@@ -326,3 +373,30 @@ Edited by the admin. Lists with a project apply to that project only.
 | `UR` | Urban |  |
 | `AG` | Agricultural |  |
 | `PO` | Polar |  |
+
+### solvent
+
+| Code | Label | Description |
+| --- | --- | --- |
+| `ISO` | Iso-octane |  |
+| `NON` | Nonane |  |
+| `HEX` | Hexane |  |
+| `TOL` | Toluene |  |
+| `DCM` | Dichloromethane |  |
+| `EA` | Ethyl acetate |  |
+| `ACE` | Acetone |  |
+| `MeOH` | Methanol |  |
+| `ACN` | Acetonitrile |  |
+| `IPA` | Isopropanol |  |
+| `PE` | Petroleum ether |  |
+| `CHX` | Cyclohexane |  |
+| `H2O` | Water |  |
+
+### standard_role
+
+| Code | Label | Description |
+| --- | --- | --- |
+| `native` | Native | The compounds that are measured. |
+| `surrogate` | Surrogate | Added before the extraction, to follow the recovery. |
+| `injection` | Injection | Added just before the analysis. |
+| `internal` | Internal |  |

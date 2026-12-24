@@ -2,6 +2,21 @@
 
 One entry per migration, newest first. Each names the apps it affects.
 
+## 20261224150000_standards_app
+
+- **Affects:** standards (first version), hub (Review page shows the new records).
+- New `standards`: one record per preparation, with its code (built from initials and a lab-wide
+  number, or typed), number of identical vials, which of them are empty, and its recipe in one
+  JSON column. The database checks every recipe: what it uses exists, the volumes add up, and no
+  standard is made from itself.
+- New `chemicals`: the lab's list of chemicals, shared by later apps.
+- Chemicals and standards used in a recipe cannot be deleted, also when denying a new one.
+- Both have row-level security, explicit grants, history and review markers: members read,
+  Standards contributors add and edit (pending), the admin deletes.
+- Lists: new `standard_role` and `solvent`.
+- Concentrations are not stored; the app computes them. No chemicals or standards are added by the
+  migration. Tests: `supabase/tests/database/standards.test.sql`.
+
 ## 20261223230000_calendar_tile_live
 
 - **Affects:** hub (the GAPS Calendar tile), calendar.
