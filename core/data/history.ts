@@ -71,6 +71,8 @@ export function changedFieldNames(entries: Pick<AuditEntry, 'old_values' | 'new_
 export function recordName(values: Record<string, unknown> | null, names: LinkedNames = {}): string {
   const v = values ?? {};
   if (v.site_code) return `${String(v.site_code)} ${String(v.name ?? '')}`.trim();
+  // A curve has no code: its day tells it apart from others with the same name.
+  if ('levels' in v) return [v.name, v.prepared_on && `(${String(v.prepared_on)})`].filter(Boolean).join(' ');
   if ('recipe' in v) return `${String(v.code)} ${String(v.name ?? '')}`.trim();
   if (v.project_id && v.year) {
     const quarter = v.quarter ? `Q${String(v.quarter)}` : 'comment';

@@ -1,5 +1,5 @@
 import type { AuditEntry } from './models';
-import { isStandardSource, type Recipe } from './standards';
+import { isStandardSource, type CurveLevel, type Recipe } from './standards';
 import { supabase } from './supabase';
 
 /** Columns that hold the internal key of another record, and what to call that record. */
@@ -9,7 +9,7 @@ const LINKS: Record<string, { table: string; name: string }> = {
   site_id: { table: 'sites', name: 'site_code' },
   project_id: { table: 'projects', name: 'code' },
   prepared_by: { table: 'people', name: 'full_name' },
-  // These two are inside recipes.
+  // These two are inside recipes and curves.
   chemical_id: { table: 'chemicals', name: 'name' },
   standard_id: { table: 'standards', name: 'code' },
 };
@@ -29,6 +29,9 @@ export function linkedKeys(entries: Pick<AuditEntry, 'old_values' | 'new_values'
     for (const source of (values?.recipe as Recipe | null | undefined)?.sources ?? []) {
       if (isStandardSource(source)) add('standards', source.standard_id);
       else source.chemicals.forEach((c) => add('chemicals', c.chemical_id));
+    }
+    for (const level of (values?.levels as CurveLevel[] | null | undefined) ?? []) {
+      level.sources.forEach((s) => add('standards', s.standard_id));
     }
   }
   return keys;

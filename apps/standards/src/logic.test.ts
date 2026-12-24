@@ -204,6 +204,8 @@ describe('recipeSummary', () => {
 describe('standardError', () => {
   it('says where something is used', () => {
     expect(standardError({ code: '23503', message: 'It is used in the recipe of AB301, AB302.' })).toBe('It is used in the recipe of AB301, AB302.');
+    expect(standardError({ code: '23503', message: 'It is used in the calibration curve Mix 1.5 (2026-01-02).' })).toBe('It is used in the calibration curve Mix 1.5 (2026-01-02).');
+    expect(standardError({ code: '23505', message: 'duplicate key value violates unique constraint "calibration_curves_name_key"' })).toContain('this name on this day');
     expect(standardError({ code: '23505', message: 'duplicate key value violates unique constraint "standards_number_key"' })).toContain('already taken');
   });
 });

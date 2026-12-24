@@ -18,6 +18,7 @@ const RECORD_PAGES: Record<string, (id: string) => string> = {
   calendar_notes: (id) => `${appUrl('calendar')}#/note/${id}`,
   standards: (id) => `${appUrl('standards')}#/standard/${id}`,
   chemicals: (id) => `${appUrl('standards')}#/chemical/${id}`,
+  calibration_curves: (id) => `${appUrl('standards')}#/curve/${id}`,
   projects: (id) => `${appUrl('sites')}#/project/${id}`,
 };
 

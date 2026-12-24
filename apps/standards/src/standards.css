@@ -746,3 +746,396 @@
 .sd-more > summary > strong {
   flex: none;
 }
+
+/* ---------- Finding a standard among hundreds ---------- */
+
+/* Always the same height, so that nothing jumps while typing. */
+.sd-find {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: var(--space-2);
+  height: min(22rem, 45dvh);
+  overflow-y: auto;
+  padding: var(--space-1);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.sd-find > p {
+  padding: var(--space-1) var(--space-2);
+}
+
+.sd-find button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--control);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sd-find button:hover,
+.sd-find button[aria-pressed='true'] {
+  background: var(--tone-soft);
+}
+
+.sd-find button > :not(.sd-find__name) {
+  flex: none;
+}
+
+.sd-find__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sd-find__tick {
+  display: grid;
+  width: 1.125rem;
+  color: var(--tone-mark);
+}
+
+.sd-chosen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.sd-chosen button {
+  flex: none;
+}
+
+.sd-chosen .sd-names > button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-sm);
+  border: 0;
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.sd-chosen .sd-names .lucide {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+/* A standard that can be exchanged for another one. */
+.sd-swap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-sm);
+  padding: 0 var(--space-2);
+  margin-left: calc(-1 * var(--space-2));
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.sd-swap:hover {
+  background: var(--tone-soft);
+}
+
+.sd-swap > .lucide {
+  width: 0.875rem;
+  height: 0.875rem;
+  color: var(--tone-mark);
+}
+
+/* ---------- Curves ---------- */
+
+.sd-curvename {
+  font-weight: var(--weight-semibold);
+}
+
+.sd-levels {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  margin-block: var(--space-1);
+}
+
+.sd-levels > span:not(.hh-meta) {
+  padding: 0.1rem 0.45rem;
+  border-radius: var(--radius-sm);
+  background: var(--tone-soft);
+  color: var(--tone-ink);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Vials on top and strips below share these columns: one for names, one per level. */
+.sd-curve {
+  display: grid;
+  grid-template-columns: 13.5rem repeat(var(--n), minmax(2.5rem, 1fr));
+  gap: var(--space-3) 4px;
+  /* Many levels scroll sideways; the edge leaves room for focus rings. */
+  overflow-x: auto;
+  margin: -4px;
+  padding: 4px;
+}
+
+.sd-curve--wide {
+  grid-template-columns: repeat(var(--n), minmax(2.5rem, 1fr));
+}
+
+.sd-curve__row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  row-gap: var(--space-2);
+}
+
+.sd-curve__label {
+  min-width: 0;
+  padding-right: var(--space-3);
+}
+
+.sd-curve__label strong {
+  overflow-wrap: anywhere;
+}
+
+.sd-curve__label .hh-meta {
+  display: block;
+}
+
+.sd-curve__label--form {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-right: var(--space-1);
+}
+
+.sd-curve__label--form > span:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.sd-curve__label--form .hh-chip {
+  margin-left: var(--space-1);
+}
+
+.sd-level {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-2) 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+}
+
+button.sd-level {
+  cursor: pointer;
+  transition: background-color var(--duration) var(--ease);
+}
+
+button.sd-level:hover {
+  background: var(--tone-soft);
+}
+
+.sd-level > strong,
+.sd-curve__native {
+  font-family: var(--font-display);
+  font-weight: var(--weight-semibold);
+  font-size: var(--text-lg);
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.sd-run {
+  display: grid;
+  grid-template-columns: subgrid;
+  align-self: stretch;
+  align-content: center;
+  align-items: center;
+  row-gap: 2px;
+  min-height: 2.75rem;
+  padding-block: var(--space-2);
+  border-radius: var(--radius-md);
+  background: var(--tone-soft);
+  color: var(--tone-ink);
+  text-align: center;
+  font-weight: var(--weight-medium);
+  font-variant-numeric: tabular-nums;
+}
+
+.sd-run__code,
+.sd-run__all {
+  grid-column: 1 / -1;
+}
+
+.sd-run__code {
+  overflow: hidden;
+  padding-inline: var(--space-1);
+  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-normal);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sd-run__code > strong {
+  color: var(--tone-ink);
+}
+
+.sd-run__code:hover > strong {
+  text-decoration: underline;
+}
+
+.sd-run--form {
+  padding: var(--space-1) 0;
+}
+
+.sd-run--form > input {
+  width: calc(100% - 4px);
+  min-width: 0;
+  margin-inline: 2px;
+  padding-inline: 2px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.sd-run--form > input::placeholder {
+  color: color-mix(in oklab, var(--color-text-muted) 65%, transparent);
+  font-size: var(--text-sm);
+}
+
+.sd-curve__add,
+.sd-curve__more {
+  grid-column: 1 / -1;
+}
+
+.sd-curve__more {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+
+.sd-curve__sum > output {
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.sd-curve__sum > output:not(.sd-curve__native) {
+  color: var(--color-text-muted);
+}
+
+.sd-curve__sum > output[data-state='full'] {
+  color: var(--color-success);
+  font-weight: var(--weight-semibold);
+}
+
+.sd-curve__sum > output[data-state='over'] {
+  color: var(--color-danger);
+  font-weight: var(--weight-semibold);
+}
+
+.sd-about3 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 11rem 9rem;
+  gap: var(--space-3) var(--space-4);
+}
+
+/* Standards chosen for calculating a curve. */
+.sd-use {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.sd-use__one {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--tone-soft);
+}
+
+.sd-use__name {
+  flex: 1;
+  min-width: 10rem;
+}
+
+.sd-use__name > .hh-meta {
+  display: block;
+}
+
+.sd-use__amount {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sd-use__amount > .sd-unit {
+  width: 8.5rem;
+}
+
+@media (max-width: 44rem) {
+  .sd-about3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sd-about3 > :first-child {
+    grid-column: 1 / -1;
+  }
+
+  /* Names go above their strip, so that eight levels fit on a phone. */
+  .sd-curve {
+    grid-template-columns: repeat(var(--n), minmax(2.1rem, 1fr));
+    gap: var(--space-3) 2px;
+  }
+  .sd-curve__row {
+    row-gap: var(--space-1);
+  }
+  .sd-curve__label {
+    grid-column: 1 / -1;
+    padding: 0;
+  }
+  .sd-curve__label:empty {
+    display: none;
+  }
+  .sd-curve__label:not(.sd-curve__label--form) .hh-meta {
+    display: inline;
+    margin-left: var(--space-2);
+  }
+  .sd-level > strong,
+  .sd-curve__native {
+    font-size: var(--text-base);
+  }
+  .sd-curve__sum > output:not(.sd-curve__native) {
+    font-size: var(--text-xs);
+  }
+  .sd-wide {
+    display: none;
+  }
+  .sd-run--form > input {
+    width: calc(100% - 2px);
+    margin-inline: 1px;
+    padding-inline: 0;
+  }
+}

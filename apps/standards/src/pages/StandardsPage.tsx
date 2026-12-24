@@ -1,11 +1,11 @@
 import { useLayoutEffect, useMemo, useState } from 'react';
 import { useAuth } from 'core/auth';
-import { canEdit, downloadCsv, isStandardSource, type Standard } from 'core/data';
+import { canEdit, downloadCsv, type Standard } from 'core/data';
 import { Button, ButtonLink, Chip, Dialog, Empty, IconBadge, IconButton, List, ListItem, Notice, PendingChip, Pick, Segmented, Skeleton } from 'core/ui';
 import { Atom, Download, Droplet, Droplets, FlaskConical, Plus, Search, SlidersHorizontal } from 'core/ui/icons';
 import { roleTone, useRegister, type Register } from '../hooks';
 import { byNewest, isAllEmpty, matches, recipeSummary } from '../logic';
-import { Concentration, Vial, VialDots } from '../parts';
+import { Concentration, FirstFew, Vial, VialDots } from '../parts';
 import { kindOf } from '../recipe';
 
 interface View {
@@ -18,13 +18,6 @@ interface View {
 /** What the list looked like last, so that coming back from a standard finds it the same. */
 let lastView: View = { query: '', role: '', kind: 'all', vials: 'all' };
 let lastScroll = 0;
-
-/** Everything someone could remember a standard by. */
-function words(s: Standard, register: Register): (string | null | undefined)[] {
-  const inside = [...(register.contents.get(s.id)?.chemicals.keys() ?? [])].map((id) => register.chemicals.find((c) => c.id === id));
-  const labels = (s.recipe?.sources ?? []).flatMap((x) => (isStandardSource(x) ? [] : [x.vendor, x.catalogue_code]));
-  return [s.code, s.name, s.notes, ...labels, ...inside.flatMap((c) => [c?.name, c?.synonyms, c?.cas])];
-}
 
 export function StandardsPage() {
   const { access } = useAuth();
@@ -57,7 +50,7 @@ export function StandardsPage() {
             (!view.role || s.standard_role === view.role) &&
             (view.kind === 'all' || kindOf(s.recipe) === view.kind) &&
             (view.vials === 'all' || !isAllEmpty(s)) &&
-            (!view.query.trim() || matches(view.query, words(s, data))),
+            (!view.query.trim() || matches(view.query, data.words(s))),
         )
         .sort(byNewest),
     [data, view],
@@ -160,7 +153,7 @@ export function StandardsPage() {
             {shown.length} of {total} shown
           </p>
           {shown.length === 0 && <Empty title="No standard matches" />}
-          <Cards label="Standards" standards={shown} register={data} />
+          <FirstFew items={shown} count={60}>{(few) => <Cards label="Standards" standards={few} register={data} />}</FirstFew>
         </>
       )}
 
@@ -177,7 +170,7 @@ export function StandardsPage() {
   );
 }
 
-function KindLink({ href, icon, tone, title, text }: { href: string; icon: typeof Droplet; tone: 'pink' | 'blue'; title: string; text: string }) {
+export function KindLink({ href, icon, tone, title, text }: { href: string; icon: typeof Droplet; tone: 'pink' | 'blue'; title: string; text: string }) {
   return (
     <a className="sd-kind" href={href} data-tone={tone}>
       <IconBadge icon={icon} />

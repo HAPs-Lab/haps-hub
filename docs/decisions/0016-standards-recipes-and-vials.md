@@ -46,4 +46,4 @@ exactly which vial was added to each sample, and what was in it.
   recipes; the apps load the whole register, which stays small (a few hundred records).
 - The arithmetic lives in one place, `apps/standards/src/recipe.ts`. When another app needs
   concentrations, move it to `core`.
-- Calibration curves come later and will be built on standards in the same way.
+- Calibration curves are built on standards in the same way ([0017](0017-calibration-curves.md)).

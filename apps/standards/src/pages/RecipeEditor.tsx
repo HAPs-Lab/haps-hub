@@ -1,12 +1,10 @@
 import { useState } from 'react';
-import { formatAmount, vialLetter, type Chemical, type Standard } from 'core/data';
+import { formatAmount, vialCode, type Chemical, type Standard } from 'core/data';
 import { Button, Dialog, IconButton, Notice } from 'core/ui';
 import { Atom, FlaskConical, Pencil, Plus, X } from 'core/ui/icons';
 import type { Register } from '../hooks';
 import {
-  byNewest,
   emptyStandard,
-  firstVial,
   newBottles,
   newKey,
   parseAmount,
@@ -21,6 +19,7 @@ import { mixContent } from '../recipe';
 import { AmountInput } from './AmountInput';
 import { ChemicalPicker } from './ChemicalPicker';
 import { SolventSelect } from './SolventSelect';
+import { StandardPicker } from './StandardPicker';
 
 /**
  * What goes into a standard, a line each: chemicals from the list and other standards, then
@@ -45,6 +44,8 @@ export function RecipeEditor({
   onChemicalAdded: (chemical: Chemical) => void;
 }) {
   const [picking, setPicking] = useState(false);
+  /** Adding standards, or changing the one of a line. */
+  const [choosing, setChoosing] = useState<'add' | number | null>(null);
   const final = parseAmount(draft.finalVolume);
   const content = read.preview && mixContent(read.preview, (id) => register.contents.get(id) ?? null);
   const bottles = draft.sources.filter((s) => s.kind === 'bottle');
@@ -74,7 +75,8 @@ export function RecipeEditor({
               <StandardLine
                 key={s.key}
                 source={s}
-                usable={usable}
+                standard={usable.find((x) => x.id === s.standardId)}
+                onChoose={() => setChoosing(s.key)}
                 onChange={(part) => setSource(s.key, part)}
                 onRemove={dilution ? undefined : () => takeOut(s.key)}
               />
@@ -89,7 +91,7 @@ export function RecipeEditor({
           <Button kind="soft" icon={Atom} onClick={() => setPicking(true)}>
             Add chemicals
           </Button>
-          <Button icon={FlaskConical} onClick={() => onChange({ ...draft, sources: [...draft.sources, emptyStandard()] })}>
+          <Button icon={FlaskConical} onClick={() => setChoosing('add')}>
             Add a standard
           </Button>
         </div>
@@ -146,6 +148,18 @@ export function RecipeEditor({
           <option key={v} value={v} />
         ))}
       </datalist>
+      <Dialog open={choosing !== null} onClose={() => setChoosing(null)} title={choosing === 'add' ? 'Add standards' : 'Choose a standard'} icon={FlaskConical}>
+        <StandardPicker
+          register={register}
+          from={usable}
+          one={choosing !== 'add'}
+          onPicked={(picked) => {
+            if (typeof choosing === 'number') setSource(choosing, picked[0]!);
+            else onChange({ ...draft, sources: [...draft.sources, ...picked.map((p) => ({ ...emptyStandard(), ...p }))] });
+            setChoosing(null);
+          }}
+        />
+      </Dialog>
       <Dialog open={picking} onClose={() => setPicking(false)} title="Add chemicals" icon={Atom}>
         <ChemicalPicker
           register={register}
@@ -164,41 +178,35 @@ export function RecipeEditor({
 /** A standard that goes in: which one, which vial if it has several, and how much. */
 function StandardLine({
   source: s,
-  usable,
+  standard,
+  onChoose,
   onChange,
   onRemove,
 }: {
   source: StandardDraft;
-  usable: Standard[];
+  standard?: Standard;
+  onChoose: () => void;
   onChange: (part: Partial<StandardDraft>) => void;
   onRemove?: () => void;
 }) {
-  const standard = usable.find((x) => x.id === s.standardId);
   return (
     <div className="sd-line sd-line--standard" role="group" aria-label={standard?.code ?? 'Standard'}>
       <span className="sd-line__name">
-        <select
-          className="hh-control"
-          aria-label="Standard"
-          value={s.standardId}
-          onChange={(e) => onChange({ standardId: e.target.value, vial: firstVial(usable.find((x) => x.id === e.target.value)) })}
-        >
-          <option value="">Choose a standard…</option>
-          {[...usable].sort(byNewest).map((x) => (
-            <option key={x.id} value={x.id}>
-              {x.code} {x.name}
-            </option>
-          ))}
-        </select>
-        {standard && standard.vials > 1 && (
-          <select className="hh-control sd-line__vial" aria-label="Vial" value={s.vial} onChange={(e) => onChange({ vial: Number(e.target.value) })}>
-            {Array.from({ length: standard.vials }, (_, i) => i + 1).map((v) => (
-              <option key={v} value={v}>
-                {vialLetter(v)}
-                {standard.empty_vials.includes(v) ? ' (empty)' : ''}
-              </option>
-            ))}
-          </select>
+        {standard ? (
+          <>
+            <button type="button" className="sd-swap" title="Choose another one" onClick={onChoose}>
+              <strong>{vialCode(standard, s.vial)}</strong>
+              <Pencil aria-hidden="true" />
+            </button>
+            <span className="hh-meta">
+              {standard.name}
+              {standard.empty_vials.includes(s.vial) && ' (empty)'}
+            </span>
+          </>
+        ) : (
+          <Button kind="soft" icon={FlaskConical} onClick={onChoose}>
+            Choose a standard
+          </Button>
         )}
       </span>
       <span className="sd-line__volume">

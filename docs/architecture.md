@@ -49,6 +49,7 @@ Added by the apps:
 | `calendar_entries` | GAPS Calendar | What each network deploys in every quarter, planned and past. Not linked to samples. |
 | `calendar_notes` | GAPS Calendar | One comment per network and year. |
 | `standards` | Standards | Stock solutions, mixes and dilutions, one per preparation, with their vials and recipe. Concentrations are computed, not stored ([decision 0016](decisions/0016-standards-recipes-and-vials.md)). |
+| `calibration_curves` | Standards | Calibration curves, one per preparation, with what went into each vial ([decision 0017](decisions/0017-calibration-curves.md)). |
 | `chemicals` | Standards | Every chemical the lab works with; shared by later apps. |
 
 Later apps add their own tables (samples,

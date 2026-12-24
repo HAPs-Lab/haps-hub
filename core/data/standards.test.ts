@@ -54,6 +54,39 @@ describe('standards in histories', () => {
   });
 });
 
+describe('curves in histories', () => {
+  const level = (volume: number, vial?: number) => ({
+    sources: [{ standard_id: parent, volume_ul: volume, ...(vial ? { vial } : {}) }, { standard_id: chem, volume_ul: 40 }],
+    solvents: [{ solvent: 'ISO', volume_ul: 960 - volume }],
+  });
+  const curve = { name: 'Example curve', prepared_on: '2026-01-02', final_volume_ul: 1000, levels: [level(10, 2), level(20, 2)], notes: null };
+
+  it('shows a line per standard and solvent, across the levels', () => {
+    const lines = diffValues(null, curve).map((c) => `${fieldLabel(c.column, names)}: ${String(c.after)}`);
+    expect(lines).toContain('AB301: A 10, B 20 µL of vial b');
+    expect(lines).toContain('Example A: 40 µL in every level');
+    expect(lines).toContain('ISO: A 950, B 940 µL');
+    expect(lines).toContain('final volume: 1,000 µL');
+    expect(lines).toContain('levels: 2');
+  });
+
+  it('lists only what changed, also when a level or a vial changes', () => {
+    const more = { ...curve, levels: [level(10, 2), { ...level(20, 2), solvents: [{ solvent: 'EA', volume_ul: 940 }] }] };
+    expect(diffValues(curve, more).map((c) => [fieldLabel(c.column, names), c.before, c.after])).toEqual([
+      ['EA', null, 'B 940 µL'],
+      ['ISO', 'A 950, B 940 µL', 'A 950 µL'],
+    ]);
+    const twoVials = { ...curve, levels: [level(10, 1), level(20, 2)] };
+    expect(diffValues(null, twoVials).filter((c) => fieldLabel(c.column, names) === 'AB301').map((c) => c.after)).toEqual(['A 10 µL of vial a', 'B 20 µL of vial b']);
+  });
+
+  it('finds the standards of a curve, and names it with its day', () => {
+    expect([...linkedKeys([{ old_values: null, new_values: curve }]).get('standards')!]).toEqual([parent, chem]);
+    expect(recordName(curve)).toBe('Example curve (2026-01-02)');
+    expect(recordName({ ...curve, prepared_on: null })).toBe('Example curve');
+  });
+});
+
 describe('vialCode', () => {
   it('uses letters only when there are several vials', () => {
     expect(vialCode({ code: 'AB301', vials: 3 }, 3)).toBe('AB301c');

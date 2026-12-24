@@ -111,6 +111,27 @@ Row-level security: **on**. Policies: `calendar_notes_delete` (delete), `calenda
 | `updated_at` | timestamp with time zone | yes |  | Set by the database. |
 | `updated_by` | uuid |  | people.id | Set by the database. |
 
+### calibration_curves
+
+Calibration curves, one record per preparation, with what went into each vial. Contributors' changes are marked as pending. Owner app: standards.
+
+Row-level security: **on**. Policies: `calibration_curves_delete` (delete), `calibration_curves_insert` (insert), `calibration_curves_select` (select), `calibration_curves_update` (update).
+
+| Column | Type | Required | Links to | Meaning |
+| --- | --- | --- | --- | --- |
+| `id` | uuid | yes |  | Internal key; other apps can link to it, so names can be corrected. |
+| `name` | text | yes |  | Name of the curve. The same name can be used again on another day. |
+| `prepared_by` | uuid |  | people.id | Who prepared it, when they are in People. |
+| `prepared_on` | date |  |  | Day it was prepared. |
+| `final_volume_ul` | double precision | yes |  | Final volume of every level in µL. |
+| `levels` | jsonb | yes |  | What went into each vial, in order: the first is level A. [{sources: [{volume_ul, standard_id, vial}], solvents: [{solvent, volume_ul}]}]. Volumes in µL; those of a level add up to the final volume. |
+| `notes` | text |  |  | Free notes. |
+| `needs_review` | boolean | yes |  | True while a contributor's change waits for approval. Kept by the database. |
+| `created_at` | timestamp with time zone | yes |  | Set by the database. |
+| `created_by` | uuid |  | people.id | Set by the database. |
+| `updated_at` | timestamp with time zone | yes |  | Set by the database. |
+| `updated_by` | uuid |  | people.id | Set by the database. |
+
 ### chemicals
 
 Chemicals the lab works with, native and labelled, shared by the apps. Contributors' changes are marked as pending. Owner app: standards.

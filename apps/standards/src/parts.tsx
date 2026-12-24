@@ -1,7 +1,7 @@
 /** Small pieces shared by the screens of the Standards app. */
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { formatAmount, isStandardSource, type BottleSource, type Recipe, type Standard } from 'core/data';
-import { PendingChip, type Tone } from 'core/ui';
+import { Button, PendingChip, type Tone } from 'core/ui';
 import { ChevronDown, Droplet } from 'core/ui/icons';
 import { partTone, roleTone, type Register } from './hooks';
 import { byConcentration, likeBottles, rangeText } from './logic';
@@ -80,12 +80,11 @@ function Names({ ids, register, plain }: { ids: string[]; register: Register; pl
 /** More different concentrations than this read better as a list. */
 const MOST_GROUPS = 3;
 
-/** What is in a standard: chemicals under the concentration they share, then the solvents. */
-export function ContentGlance({ content, register, plain }: { content: Content; register: Register; plain?: boolean }) {
+/** Chemicals under the concentration they share. */
+export function Chemicals({ content, register, plain }: { content: Pick<Content, 'chemicals'>; register: Register; plain?: boolean }) {
   const groups = byConcentration(content);
-  const solvents = [...content.solvents].sort((a, b) => b[1] - a[1]);
   return (
-    <div className="sd-glance">
+    <>
       {groups.length > MOST_GROUPS ? (
         <ul className="hh-plain sd-contents">
           {[...content.chemicals.keys()].sort(byName(register)).map((id) => (
@@ -105,6 +104,16 @@ export function ContentGlance({ content, register, plain }: { content: Content; 
           </div>
         ))
       )}
+    </>
+  );
+}
+
+/** What is in a standard: its chemicals, then the solvents. */
+export function ContentGlance({ content, register, plain }: { content: Content; register: Register; plain?: boolean }) {
+  const solvents = [...content.solvents].sort((a, b) => b[1] - a[1]);
+  return (
+    <div className="sd-glance">
+      <Chemicals content={content} register={register} plain={plain} />
       {content.unknown.length > 0 && (
         <p className="hh-meta">
           {content.unknown.map((id) => register.codeOf(id)).join(', ')} {content.unknown.length === 1 ? 'has' : 'have'} no recipe
@@ -218,5 +227,22 @@ export function RecipeGlance({ recipe, register }: { recipe: Recipe; register: R
         </details>
       )}
     </div>
+  );
+}
+
+/** The first few of a list that can get long, and a button for the rest. */
+export function FirstFew<T>({ items, count, children }: { items: T[]; count: number; children: (items: T[]) => ReactNode }) {
+  const [all, setAll] = useState(false);
+  return (
+    <>
+      {children(all ? items : items.slice(0, count))}
+      {!all && items.length > count && (
+        <div>
+          <Button small icon={ChevronDown} onClick={() => setAll(true)}>
+            Show all {items.length}
+          </Button>
+        </div>
+      )}
+    </>
   );
 }
