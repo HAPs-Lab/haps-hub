@@ -3,6 +3,7 @@ import { useAuth } from 'core/auth';
 import { canEdit, canView, type Person, type Site, type SiteContact } from 'core/data';
 import {
   Avatar,
+  BackLink,
   Button,
   ButtonLink,
   Chip,
@@ -102,6 +103,7 @@ export function SitePage({
   return (
     <div className="hh-stack">
       <div className="hh-title">
+        <BackLink href={list} label={`All ${project?.code ?? ''} sites`} />
         <IconBadge icon={look.icon} tone={look.tone} look={site.status === 'active' ? 'full' : 'soft'} />
         <h1>{site.name}</h1>
         <div className="hh-row">

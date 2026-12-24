@@ -1,6 +1,6 @@
 export { AppShell, type NavItem } from './AppShell';
 export { AppBadge, Avatar, Chip, HubMark, IconBadge } from './Badges';
-export { Button, ButtonLink, Checkbox, IconButton, Pick, Segmented, Switch, type SegmentOption } from './Controls';
+export { BackLink, Button, ButtonLink, Checkbox, IconButton, Pick, Segmented, Switch, type SegmentOption } from './Controls';
 export { Empty, Loading, Notice, PendingChip, Skeleton } from './Feedback';
 export { AuditLogItem, ChangeList, HistoryPanel, Log, LogItem, ReviewStatusChip } from './HistoryPanel';
 export { List, ListItem } from './List';

@@ -2,6 +2,7 @@ import { fetchAll } from './paging';
 import type { LinkedNames } from './linked';
 import { supabase } from './supabase';
 import type { AuditEntry } from './models';
+import { isRecipePart, readableValues, recipePartLabel } from './standards';
 
 /** Columns maintained by the database itself; hidden from change lists. */
 const BOOKKEEPING = new Set(['updated_at', 'updated_by', 'created_at', 'created_by', 'needs_review']);
@@ -14,9 +15,11 @@ export interface FieldChange {
 
 /** The fields that differ between two versions of a record, in a stable order. */
 export function diffValues(
-  before: Record<string, unknown> | null,
-  after: Record<string, unknown> | null,
+  old: Record<string, unknown> | null,
+  now: Record<string, unknown> | null,
 ): FieldChange[] {
+  const before = readableValues(old);
+  const after = readableValues(now);
   const keys = new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})]);
   const changes: FieldChange[] = [];
   for (const column of [...keys].sort()) {
@@ -40,16 +43,23 @@ const FIELD_LABELS: Record<string, string> = {
   started_on: 'from',
   ended_on: 'until',
   removed: 'taken off',
+  cas: 'CAS',
+  molecular_weight_g_mol: 'molecular weight',
+  compound_class: 'class',
+  standard_role: 'use',
+  prepared_by: 'made by',
+  prepared_on: 'made on',
 };
 
-export function fieldLabel(column: string): string {
+export function fieldLabel(column: string, names: LinkedNames = {}): string {
+  if (isRecipePart(column)) return recipePartLabel(column, names);
   return FIELD_LABELS[column] ?? column.replace(/_id$/, '').replace(/_/g, ' ');
 }
 
 /** "name, phone and 2 more": what these changes touched, in words. */
 export function changedFieldNames(entries: Pick<AuditEntry, 'old_values' | 'new_values'>[]): string {
   const names = [
-    ...new Set(entries.flatMap((e) => diffValues(e.old_values, e.new_values).map((c) => fieldLabel(c.column)))),
+    ...new Set(entries.flatMap((e) => diffValues(e.old_values, e.new_values).map((c) => (isRecipePart(c.column) ? 'recipe' : fieldLabel(c.column))))),
   ];
   return names.length > 3 ? `${names.slice(0, 2).join(', ')} and ${names.length - 2} more` : names.join(', ');
 }
@@ -61,6 +71,7 @@ export function changedFieldNames(entries: Pick<AuditEntry, 'old_values' | 'new_
 export function recordName(values: Record<string, unknown> | null, names: LinkedNames = {}): string {
   const v = values ?? {};
   if (v.site_code) return `${String(v.site_code)} ${String(v.name ?? '')}`.trim();
+  if ('recipe' in v) return `${String(v.code)} ${String(v.name ?? '')}`.trim();
   if (v.project_id && v.year) {
     const quarter = v.quarter ? `Q${String(v.quarter)}` : 'comment';
     return [names[String(v.project_id)], v.year, quarter, v.sampler].filter(Boolean).join(' ');

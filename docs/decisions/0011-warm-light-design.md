@@ -36,3 +36,7 @@ highlight colours makes the Hub and GAPS Globe still feel like one family.
   transparency, get solid cream panels. Windows high-contrast mode gets real borders
   and no grain.
 - **Supersedes:** the light and dark colours set at the start of the Foundation.
+
+Browsers and the Dark Reader extension are asked not to darken the pages (December 2026): the colours
+carry meaning, and automatic dark versions spoil them. This is set once, in `core/vite/app.ts`. Other
+extensions of that kind may ignore it.

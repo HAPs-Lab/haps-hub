@@ -21,3 +21,4 @@ rather than deleting them.
 | [0013](0013-contributors-and-approval.md) | Contributors add and edit; editors approve, many at once |
 | [0014](0014-sites-map-and-import.md) | Site codes built by the database, a map without outside services, one import page |
 | [0015](0015-calendar-on-one-page.md) | The calendar is one page edited in place; approval only for years that are over |
+| [0016](0016-standards-recipes-and-vials.md) | One recipe per preparation, kept whole; concentrations computed, vials marked as empty |
