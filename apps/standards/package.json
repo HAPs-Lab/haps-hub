@@ -1,0 +1,22 @@
+{
+  "name": "standards",
+  "version": "0.0.0",
+  "private": true,
+  "description": "HAPs Hub Standards app: register of chemical standards, with recipes, vials and computed concentrations, and the lab's list of chemicals.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "haps": {
+    "path": "standards"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "core": "^0.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}
