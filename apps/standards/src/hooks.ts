@@ -1,7 +1,8 @@
 import { useCallback, useMemo } from 'react';
-import { vialCode, type Chemical, type Person, type Standard, type VocabEntry } from 'core/data';
+import { isStandardSource, vialCode, type CalibrationCurve, type Chemical, type Person, type Standard, type VocabEntry } from 'core/data';
 import { useLoad, type Tone } from 'core/ui';
-import { fetchChemicals, fetchLists, fetchPeople, fetchStandards } from './data';
+import { byNewestCurve } from './curve';
+import { fetchChemicals, fetchCurves, fetchLists, fetchPeople, fetchStandards } from './data';
 import { STANDARD_RULES } from './logic';
 import { allContents, type Contents } from './recipe';
 
@@ -9,6 +10,8 @@ import { allContents, type Contents } from './recipe';
 export interface Register {
   standards: Standard[];
   chemicals: Chemical[];
+  /** Newest first. */
+  curves: CalibrationCurve[];
   people: Person[];
   roles: VocabEntry[];
   solvents: VocabEntry[];
@@ -19,33 +22,46 @@ export interface Register {
   solventName: (code: string) => string;
   /** "RP284c" for a vial of a standard. */
   codeOf: (id: string, vial?: number | null) => string;
+  /** "Native"; empty when the use was not entered. */
+  roleName: (role: string | null) => string;
+  /** Everything someone could remember a standard by, for searching. */
+  words: (standard: Standard) => (string | null | undefined)[];
 }
 
 export function useRegister() {
   const load = useCallback(
-    () => Promise.all([fetchStandards(), fetchChemicals(), fetchPeople(), fetchLists()]),
+    () => Promise.all([fetchStandards(), fetchChemicals(), fetchPeople(), fetchLists(), fetchCurves()]),
     [],
   );
   const { data: loaded, error, reload } = useLoad(load, STANDARD_RULES);
   const data = useMemo<Register | null>(() => {
     if (!loaded) return null;
-    const [standards, chemicals, people, lists] = loaded;
+    const [standards, chemicals, people, lists, curves] = loaded;
     const byId = new Map(standards.map((s) => [s.id, s]));
-    const names = new Map(chemicals.map((c) => [c.id, c.name]));
+    const chemical = new Map(chemicals.map((c) => [c.id, c]));
     const solvents = lists.filter((v) => v.list === 'solvent');
+    const roles = lists.filter((v) => v.list === 'standard_role');
+    const contents = allContents(standards);
     return {
       standards,
       chemicals,
+      curves: [...curves].sort(byNewestCurve),
       people,
-      roles: lists.filter((v) => v.list === 'standard_role'),
+      roles,
       solvents,
-      contents: allContents(standards),
+      contents,
       standard: (id) => byId.get(id),
-      chemicalName: (id) => names.get(id) ?? 'Unknown chemical',
+      chemicalName: (id) => chemical.get(id)?.name ?? 'Unknown chemical',
       solventName: (code) => solvents.find((v) => v.code === code)?.label ?? (code || 'Not known'),
       codeOf: (id, vial) => {
         const s = byId.get(id);
         return s ? vialCode(s, vial) : '?';
+      },
+      roleName: (role) => roles.find((r) => r.code === role)?.label ?? '',
+      words: (s) => {
+        const inside = [...(contents.get(s.id)?.chemicals.keys() ?? [])].map((id) => chemical.get(id));
+        const labels = (s.recipe?.sources ?? []).flatMap((x) => (isStandardSource(x) ? [] : [x.vendor, x.catalogue_code]));
+        return [s.code, s.name, s.notes, ...labels, ...inside.flatMap((c) => [c?.name, c?.synonyms, c?.cas])];
       },
     };
   }, [loaded]);

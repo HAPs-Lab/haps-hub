@@ -2,6 +2,20 @@
 
 One entry per migration, newest first. Each names the apps it affects.
 
+## 20261224190000_calibration_curves
+
+- **Affects:** standards (new Curves tab), hub (Review page shows the new records).
+- New `calibration_curves`: one record per curve, with what went into each vial in one JSON column.
+  The database checks every level: standards, vials and solvents exist, and the volumes add up. One
+  curve per name and day.
+- Standards and vials used in a curve cannot be deleted: `keep_if_in_recipe()` and
+  `prepare_standard()` now look at curves too. What they did for recipes is unchanged, except that a
+  long list of users is cut short.
+- Row-level security, explicit grants, history and review markers: members read, Standards
+  contributors add and edit (pending), the admin deletes.
+- No curves are added by the migration. The released app keeps working. Tests:
+  `supabase/tests/database/curves.test.sql`.
+
 ## 20261224170000_standards_tile_live
 
 - **Affects:** hub (the Standards tile), standards.

@@ -5,10 +5,12 @@ import { BackLink, Button, ButtonLink, Chip, Disclosure, HistoryPanel, IconButto
 import { Copy, Droplets, History, Pencil, Plus, Trash2, Undo2 } from 'core/ui/icons';
 import { deleteStandard, updateStandard } from '../data';
 import { roleTone, useRegister } from '../hooks';
-import { byNewest, isAllEmpty, recipeSummary, standardError } from '../logic';
+import { byNewest, formatDay, isAllEmpty, recipeSummary, standardError } from '../logic';
 import { goTo } from '../nav';
-import { ContentGlance, RecipeGlance, Vial } from '../parts';
+import { ContentGlance, FirstFew, RecipeGlance, Vial } from '../parts';
+import { curvesWith } from '../curve';
 import { madeFrom } from '../recipe';
+import { CurveCards } from './CurvesPage';
 import { Cards } from './StandardsPage';
 
 export function StandardPage({ id }: { id: string }) {
@@ -31,6 +33,7 @@ export function StandardPage({ id }: { id: string }) {
   const mayEdit = canEdit(access, 'standards');
   const content = data.contents.get(s.id);
   const children = madeFrom(data.standards, s.id).sort(byNewest);
+  const curves = curvesWith(data.curves, new Set([s.id]));
   const role = data.roles.find((r) => r.code === s.standard_role);
   const maker = data.people.find((p) => p.id === s.prepared_by)?.full_name ?? s.initials;
 
@@ -132,7 +135,15 @@ export function StandardPage({ id }: { id: string }) {
       {children.length > 0 && (
         <section className="hh-stack">
           <h2>Made from it</h2>
-          <Cards label={`Made from ${s.code}`} standards={children} register={data} />
+          <FirstFew items={children} count={6}>
+            {(few) => <Cards label={`Made from ${s.code}`} standards={few} register={data} />}
+          </FirstFew>
+        </section>
+      )}
+      {curves.length > 0 && (
+        <section className="hh-stack">
+          <h2>Calibration curves with it</h2>
+          <CurveCards label={`Curves with ${s.code}`} curves={curves} register={data} count={4} />
         </section>
       )}
 
@@ -143,11 +154,6 @@ export function StandardPage({ id }: { id: string }) {
       {confirmDialog}
     </div>
   );
-}
-
-/** A day as stored (2026-03-05), in words and never shifted by the time zone. */
-function formatDay(day: string): string {
-  return new Date(`${day}T12:00:00`).toLocaleDateString('en-CA', { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 /** The vials next to what they are, and marking them as empty. Nearly always there is one. */

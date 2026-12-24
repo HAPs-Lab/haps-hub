@@ -51,7 +51,8 @@ the same one, is a new standard with a new number.
 - Chemicals used before start with the vendor, code and solvent of the last bottle, and its
   concentration if you leave that empty. Check them against the label.
 - For a commercial mix, switch on **All in one bottle**: the volume is entered once.
-- **Add a standard** puts in another standard of the register.
+- **Add a standard** puts in another standard of the register. The list shows the newest first; type a code,
+  name or chemical to find the others. Empty vials show only when you search.
 - Concentrations are in **pg/µL** and volumes in **µL**. 1 µg/mL is 1,000 pg/µL.
 
 **Final volume.** Enter it and the solvent it was filled up with. The app says how much to add. For more
@@ -63,13 +64,38 @@ You never type a concentration of the standard itself: **Result** shows it while
 
 **An older standard** whose recipe you do not have at hand: click **Add**, then **Save only its code**.
 
+## Calibration curves
+
+The **Curves** tab lists them, newest first, with the concentration of each level. On the page of a
+curve, the vials are in a row and the strips below show the µL of everything that went in. Press a vial
+to see all that is in it.
+
+Click **Add** and choose one:
+
+- **Add existing curve**, to record what went into each vial. Click **Add standards** and tick the ones
+  you used: a dilution and its stock solution are two of them. Then type the µL in the box of each vial,
+  and leave a box empty if it did not go in. Do the same with **Add a solvent**.
+- **Calculate new curve**, to let the app suggest the volumes. Type the concentrations you want, choose
+  the native, surrogate and injection standards, and click **Calculate**. Dilutions of a native standard
+  are found by themselves. Check the suggestion, change what you like, and save it.
+
+Good to know:
+
+- Type a space or press Enter to go to the next box. A space after the last one adds a level.
+- **Same in every level** and **Fill up to** save typing. They appear when they can be used.
+- **Total** and **Native** at the bottom are computed while you type. Every vial has to add up to its
+  volume before you can save.
+- If a kind of standard is missing for a calculation, the app says which one.
+- **Make again** copies a curve with today's date. Standards that are used up are marked **Empty**:
+  click their code to choose another one; the volumes stay.
+
 ## Correcting a standard
 
-Click **Edit**. If other standards were made from it, their concentrations change too. The app shows
+Click **Edit**. If other standards or curves were made from it, their concentrations change too. The app shows
 which ones, with the old and new values, before it saves. **History** keeps every version, and an
 editor can bring one back.
 
 ## For the admin
 
 - **Solvents and uses** are in **Lists** in the People app (`solvent` and `standard_role`).
-- The red bin deletes a standard or chemical added by mistake. It is refused while a recipe uses it.
+- The red bin deletes a standard or chemical added by mistake. It is refused while a recipe or a curve uses it. It also deletes curves.

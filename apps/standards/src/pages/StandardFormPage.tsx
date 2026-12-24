@@ -5,10 +5,12 @@ import { Button, ButtonLink, Chip, IconBadge, IconButton, Notice, Skeleton, Swit
 import { Check, ChevronDown, Droplets, FlaskConical, Minus, Plus, X } from 'core/ui/icons';
 import { createStandard, updateStandard, type StandardFields } from '../data';
 import { roleTone, useRegister, type Register } from '../hooks';
+import { curveChange, curvesWith } from '../curve';
 import {
   dilutionName,
   emptyRecipe,
   emptyStandard,
+  formatDay,
   isDifferent,
   nextNumber,
   parseAmount,
@@ -16,6 +18,7 @@ import {
   readRecipe,
   standardError,
   toDraft,
+  today,
   type RecipeDraft,
 } from '../logic';
 import { goTo } from '../nav';
@@ -38,13 +41,14 @@ export function StandardFormPage({ id, start, fromId }: { id?: string; start?: s
   return <StandardForm loaded={data} standard={id ? found : undefined} start={start} from={id ? undefined : found} />;
 }
 
+/** Listed one by one in the warning before saving. */
+const MOST_FOLLOWERS = 8;
+
 function firstRecipe(kind: Kind, from?: Standard): RecipeDraft {
   if (kind === 'mix') return emptyRecipe();
   // Dilutions are usually made in the solvent the standard is in.
   return emptyRecipe([emptyStandard(from)], from?.recipe?.solvents[0]?.solvent);
 }
-
-const today = () => new Date().toLocaleDateString('en-CA');
 
 function StandardForm({ loaded, standard, start, from }: { loaded: Register; standard?: Standard; start?: string; from?: Standard }) {
   const { access } = useAuth();
@@ -157,21 +161,29 @@ function StandardForm({ loaded, standard, start, from }: { loaded: Register; sta
   async function agreeToFollowers(now: Standard, fields: StandardFields): Promise<boolean> {
     const after = allContents(loaded.standards.map((s) => (s.id === now.id ? { ...s, recipe: fields.recipe } : s)));
     const changed = descendants(loaded.standards, now.id).filter((s) => isDifferent(loaded.contents.get(s.id), after.get(s.id)));
-    if (!changed.length) return true;
     const range = (contents: typeof after, s: Standard) => rangeText(concentrationRange(contents.get(s.id))) || 'not known';
+    const followers = changed.map((s) => ({ id: s.id, name: s.code, before: range(loaded.contents, s), after: range(after, s) }));
+    const curves = curvesWith(loaded.curves, new Set([now.id, ...changed.map((s) => s.id)])).flatMap((c) => {
+      const change = curveChange(c, loaded.contents, after);
+      return change ? [{ id: c.id, name: `${c.name}${c.prepared_on ? `, ${formatDay(c.prepared_on)}` : ''}`, ...change }] : [];
+    });
+    const all = [...followers, ...curves];
+    if (!all.length) return true;
+    const count = (n: number, one: string) => (n ? `${n} ${one}${n === 1 ? '' : 's'}` : '');
     return confirm({
-      title: changed.length === 1 ? `This also changes ${changed[0]!.code}` : `This also changes ${changed.length} standards`,
+      title: `This also changes ${all.length === 1 ? all[0]!.name : [count(followers.length, 'standard'), count(curves.length, 'curve')].filter(Boolean).join(' and ')}`,
       text: (
         <>
           Made from {now.code}, so the concentrations follow. The old recipe stays in the history.
-          {changed.map((s) => (
-            <span key={s.id} className="sd-follower">
-              <strong>{s.code}</strong>
+          {all.slice(0, MOST_FOLLOWERS).map((f) => (
+            <span key={f.id} className="sd-follower">
+              <strong>{f.name}</strong>
               <span>
-                {range(loaded.contents, s)} → {range(after, s)} pg/µL
+                {f.before} → {f.after} pg/µL
               </span>
             </span>
           ))}
+          {all.length > MOST_FOLLOWERS && <span className="sd-follower">and {all.length - MOST_FOLLOWERS} more</span>}
         </>
       ),
       action: 'Save',
@@ -188,7 +200,7 @@ function StandardForm({ loaded, standard, start, from }: { loaded: Register; sta
   const makerName = loaded.people.find((p) => p.id === maker)?.full_name ?? 'Someone else';
   const details = [
     makerName,
-    madeOn ? new Date(`${madeOn}T12:00:00`).toLocaleDateString('en-CA', { day: 'numeric', month: 'short', year: 'numeric' }) : 'No date',
+    madeOn ? formatDay(madeOn) : 'No date',
     vials === 1 ? '1 vial' : `${vials} vials`,
     notes.trim() && 'Notes',
   ];

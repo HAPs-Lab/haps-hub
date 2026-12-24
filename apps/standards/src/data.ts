@@ -2,12 +2,13 @@
  * Every database call of the Standards app. Row-level security in the database decides
  * what each person may read or change; these functions only ask.
  */
-import { fetchAll, firstSaved, supabase, updateRecord, type Chemical, type Person, type Standard, type VocabEntry } from 'core/data';
+import { fetchAll, firstSaved, supabase, updateRecord, type CalibrationCurve, type Chemical, type Person, type Standard, type VocabEntry } from 'core/data';
 
 type Kept = 'id' | 'needs_review' | 'created_at' | 'created_by' | 'updated_at' | 'updated_by';
 /** Fields of a standard that people fill in. The code counts only without a number. */
 export type StandardFields = Omit<Standard, Kept>;
 export type ChemicalFields = Omit<Chemical, Kept>;
+export type CurveFields = Omit<CalibrationCurve, Kept>;
 
 export async function fetchStandards(): Promise<Standard[]> {
   return fetchAll<Standard>((from, to) => supabase.from('standards').select('*').order('id').range(from, to));
@@ -15,6 +16,10 @@ export async function fetchStandards(): Promise<Standard[]> {
 
 export async function fetchChemicals(): Promise<Chemical[]> {
   return fetchAll<Chemical>((from, to) => supabase.from('chemicals').select('*').order('name').order('id').range(from, to));
+}
+
+export async function fetchCurves(): Promise<CalibrationCurve[]> {
+  return fetchAll<CalibrationCurve>((from, to) => supabase.from('calibration_curves').select('*').order('id').range(from, to));
 }
 
 export async function fetchPeople(): Promise<Person[]> {
@@ -42,7 +47,7 @@ export async function updateStandard(loaded: Standard, fields: Partial<StandardF
   return updateRecord<Standard>('standards', loaded, fields);
 }
 
-/** Admin only: for standards added by mistake. Refused if others were made from it. */
+/** Admin only: for standards added by mistake. Refused if a recipe or a curve uses it. */
 export async function deleteStandard(id: string): Promise<void> {
   firstSaved(await supabase.from('standards').delete().eq('id', id).select('id'));
 }
@@ -58,4 +63,17 @@ export async function updateChemical(loaded: Chemical, fields: ChemicalFields): 
 /** Admin only: for chemicals added by mistake. Refused if a recipe uses it. */
 export async function deleteChemical(id: string): Promise<void> {
   firstSaved(await supabase.from('chemicals').delete().eq('id', id).select('id'));
+}
+
+export async function createCurve(fields: CurveFields): Promise<CalibrationCurve> {
+  return firstSaved(await supabase.from('calibration_curves').insert(fields).select()) as CalibrationCurve;
+}
+
+export async function updateCurve(loaded: CalibrationCurve, fields: CurveFields): Promise<CalibrationCurve> {
+  return updateRecord<CalibrationCurve>('calibration_curves', loaded, fields);
+}
+
+/** Admin only: for curves added by mistake. */
+export async function deleteCurve(id: string): Promise<void> {
+  firstSaved(await supabase.from('calibration_curves').delete().eq('id', id).select('id'));
 }

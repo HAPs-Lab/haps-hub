@@ -57,6 +57,24 @@ export interface Standard extends StandardColumns {
   needs_review: boolean;
 }
 
+/** One vial of a calibration curve: standards and solvents that add up to the final volume. */
+export interface CurveLevel {
+  sources: StandardSource[];
+  solvents: Recipe['solvents'];
+}
+
+export interface CalibrationCurve extends StandardColumns {
+  name: string;
+  prepared_by: string | null;
+  prepared_on: string | null;
+  /** The same for every level. */
+  final_volume_ul: number;
+  /** In order: the first is level A. */
+  levels: CurveLevel[];
+  notes: string | null;
+  needs_review: boolean;
+}
+
 export function isStandardSource(source: RecipeSource): source is StandardSource {
   return 'standard_id' in source;
 }
@@ -64,6 +82,11 @@ export function isStandardSource(source: RecipeSource): source is StandardSource
 /** Letter of a vial by its position: 1 is a. */
 export function vialLetter(position: number): string {
   return String.fromCharCode(96 + position);
+}
+
+/** Letter of a level of a curve by its place: 0 is A. */
+export function levelLetter(index: number): string {
+  return String.fromCharCode(65 + index);
 }
 
 /** The label on a vial: RP284c, or just RP284 when there is only one. */
@@ -78,16 +101,46 @@ export function formatAmount(value: number, digits = 10): string {
 
 const PART = 'recipe:';
 
-/** True for the lines a recipe is split into by readableValues(). */
+/** True for the lines a recipe or a curve is split into by readableValues(). */
 export function isRecipePart(column: string): boolean {
   return column.startsWith(PART);
 }
 
+/** "A 10, B 20 µL", or "40 µL in every level": the volumes of one thing in a curve. */
+function levelVolumes(volumes: (number | undefined)[]): string {
+  if (volumes.length > 1 && volumes.every((v) => v === volumes[0])) return `${formatAmount(volumes[0]!)} µL in every level`;
+  const parts = volumes.flatMap((v, i) => (v === undefined ? [] : [`${levelLetter(i)} ${formatAmount(v)}`]));
+  return `${parts.join(', ')} µL`;
+}
+
+/** A curve's values with one line per standard and solvent, across its levels. */
+function readableCurve(values: Record<string, unknown>): Record<string, unknown> {
+  const { levels: stored, final_volume_ul, ...out } = values;
+  const levels = stored as CurveLevel[];
+  out[`${PART}final`] = `${formatAmount(final_volume_ul as number)} µL`;
+  out[`${PART}levels`] = levels.length;
+  const lines = new Map<string, { vial?: number | null; volumes: (number | undefined)[] }>();
+  levels.forEach((level, i) => {
+    const put = (key: string, volume: number, vial?: number | null) => {
+      const line = lines.get(key) ?? { vial, volumes: levels.map(() => undefined) };
+      line.volumes[i] = volume;
+      lines.set(key, line);
+    };
+    // The vial is part of the key, so that two vials of a standard stay apart.
+    level.sources.forEach((s) => put(`from:${s.standard_id}:${s.vial ?? ''}`, s.volume_ul, s.vial));
+    level.solvents.forEach((s) => put(`solvent:${s.solvent}`, s.volume_ul));
+  });
+  for (const [key, { vial, volumes }] of lines) out[PART + key] = levelVolumes(volumes) + (vial ? ` of vial ${vialLetter(vial)}` : '');
+  return out;
+}
+
 /**
  * A standard's values with the recipe split into one line per thing that goes in, so that
- * a history shows only the lines that changed. Other records stay as they are.
+ * a history shows only the lines that changed; the same for a curve. Other records stay as
+ * they are.
  */
 export function readableValues(values: Record<string, unknown> | null): Record<string, unknown> | null {
+  if (values && Array.isArray(values.levels)) return readableCurve(values);
   if (!values || !('recipe' in values)) return values;
   const { recipe: stored, empty_vials, ...rest } = values;
   const out: Record<string, unknown> = rest;
@@ -124,5 +177,6 @@ export function readableValues(values: Record<string, unknown> | null): Record<s
 export function recipePartLabel(column: string, names: Record<string, string>): string {
   const [, kind, id = ''] = column.split(':');
   if (kind === 'final') return 'final volume';
+  if (kind === 'levels') return 'levels';
   return kind === 'from' ? (names[id] ?? 'linked') : id;
 }

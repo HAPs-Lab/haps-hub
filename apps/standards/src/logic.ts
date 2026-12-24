@@ -41,6 +41,14 @@ export function matches(query: string, texts: (string | null | undefined)[]): bo
     .every((w) => all.includes(w));
 }
 
+/** A day as stored (2026-03-05), in words and never shifted by the time zone. */
+export function formatDay(day: string): string {
+  return new Date(`${day}T12:00:00`).toLocaleDateString('en-CA', { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+/** Today as the date fields want it. */
+export const today = () => new Date().toLocaleDateString('en-CA');
+
 /** The number after the highest one in the register; null when it is still empty. */
 export function nextNumber(standards: Pick<Standard, 'number'>[]): number | null {
   const highest = Math.max(0, ...standards.map((s) => s.number ?? 0));
@@ -327,10 +335,11 @@ export const STANDARD_RULES: ErrorRules = {
   '23505': (where) => {
     if (where.includes('standards_number')) return 'This number is already taken. Choose the next one.';
     if (where.includes('standards_code')) return 'Another standard already has this code.';
+    if (where.includes('calibration_curves_name')) return 'There is already a curve with this name on this day. Change the name or the date.';
     if (where.includes('chemicals_name')) return 'This chemical is already in the list.';
     return undefined;
   },
-  '23503': (where) => where.match(/(It is used in the recipe of [^.]*\.|One of these vials[^.]*\.|A (?:standard or vial|chemical) in the recipe[^.]*\.)/)?.[0],
+  '23503': (where) => where.match(/(It is used in the .*\.|One of these vials[^.]*\.|A (?:standard or vial|chemical) in the recipe[^.]*\.)/)?.[0],
 };
 
 export function standardError(error: unknown): string {
