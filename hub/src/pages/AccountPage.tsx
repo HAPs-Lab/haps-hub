@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react';
 import { useAuth } from 'core/auth';
 import { supabase } from 'core/data';
-import { AppBadge, Avatar, Button, Dialog, IconBadge, Notice, ROLE_LOOKS, useLoad } from 'core/ui';
+import { AppBadge, Avatar, BackLink, Button, Dialog, IconBadge, Notice, ROLE_LOOKS, useLoad } from 'core/ui';
 import { Crown, KeyRound, LogOut } from 'core/ui/icons';
 import { fetchApps } from '../apps';
 
@@ -17,6 +17,7 @@ export function AccountPage() {
   return (
     <div className="hh-stack">
       <div className="hh-title">
+        <BackLink href="#/" label="All apps" />
         <h1>My account</h1>
       </div>
       <section className="hh-card hh-head">

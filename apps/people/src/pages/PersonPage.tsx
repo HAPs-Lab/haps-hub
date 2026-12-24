@@ -4,6 +4,7 @@ import { canEdit, type AppRole, type Person } from 'core/data';
 import {
   AppBadge,
   Avatar,
+  BackLink,
   Button,
   ButtonLink,
   Chip,
@@ -87,6 +88,7 @@ export function PersonPage({ personId }: { personId: string }) {
   return (
     <div className="hh-stack">
       <div className="hh-title">
+        <BackLink href="#/" label="Everyone" />
         <Avatar name={person.full_name} initials={person.initials} tone={look.tone} quiet={!person.active} />
         <h1>{person.full_name}</h1>
         <div className="hh-row">
