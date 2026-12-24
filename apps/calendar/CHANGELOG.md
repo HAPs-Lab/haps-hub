@@ -1,5 +1,13 @@
 # calendar
 
+## 0.1.1
+
+### Patch Changes
+
+- [#16](https://github.com/HAPs-Lab/haps-hub/pull/16) [`80dced9`](https://github.com/HAPs-Lab/haps-hub/commit/80dced9c7d77a0d891492f3a2622cbd1d06f1e1b) Thanks [@GAPS-Network](https://github.com/GAPS-Network)! - The Hub keeps its bright colours when the browser or the Dark Reader extension would darken pages. A back arrow leads from a person, a site and My account to where you came from.
+- Updated dependencies [[`80dced9`](https://github.com/HAPs-Lab/haps-hub/commit/80dced9c7d77a0d891492f3a2622cbd1d06f1e1b), [`72f7ae0`](https://github.com/HAPs-Lab/haps-hub/commit/72f7ae030f68ab6376e113fc0fdec20cd4ae7b9a)]:
+  - core@0.5.0
+
 ## 0.1.0
 
 ### Minor Changes
