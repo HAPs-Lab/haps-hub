@@ -2,6 +2,12 @@
 
 One entry per migration, newest first. Each names the apps it affects.
 
+## 20261224170000_standards_tile_live
+
+- **Affects:** hub (the Standards tile), standards.
+- The Standards tile on the Hub is switched to live: standards@0.1.0 is released and deployed.
+  Tests: `supabase/tests/database/apps.test.sql`.
+
 ## 20261224150000_standards_app
 
 - **Affects:** standards (first version), hub (Review page shows the new records).
