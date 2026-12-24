@@ -1,5 +1,5 @@
 import { useId, type ButtonHTMLAttributes, type ReactNode } from 'react';
-import type { LucideIcon } from './icons';
+import { ArrowLeft, type LucideIcon } from './icons';
 import type { Tone } from './looks';
 
 type Kind = 'primary' | 'soft' | 'plain';
@@ -60,6 +60,15 @@ export function ButtonLink({
     >
       {Icon && <Icon aria-hidden="true" />}
       <span className="hh-text">{children}</span>
+    </a>
+  );
+}
+
+/** Arrow at the start of a page's title, back to the list the page belongs to. */
+export function BackLink({ href, label }: { href: string; label: string }) {
+  return (
+    <a href={href} aria-label={label} title={label} className={`${buttonClass('plain')} hh-button--icon`}>
+      <ArrowLeft aria-hidden="true" />
     </a>
   );
 }

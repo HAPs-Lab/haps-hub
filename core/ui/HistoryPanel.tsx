@@ -205,7 +205,7 @@ export function ChangeList({ entry, names }: { entry: AuditEntry; names?: Linked
     <dl className="hh-diff">
       {changes.map((c) => (
         <div key={c.column}>
-          <dt>{fieldLabel(c.column)}</dt>
+          <dt>{fieldLabel(c.column, names)}</dt>
           <dd>
             {entry.action !== 'insert' && <del>{formatValue(c.before, names)}</del>}
             {entry.action === 'update' && <span aria-hidden="true">→</span>}

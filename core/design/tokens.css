@@ -30,7 +30,7 @@
  * (--palette-glow, --color-border) are never used for text.
  */
 :root {
-  color-scheme: light;
+  color-scheme: only light;
 
   /* Palette: GAPS Globe highlights, plus warm neutrals */
   --palette-deep-teal: #0e3b4a; /* GAPS Globe limb-deep */

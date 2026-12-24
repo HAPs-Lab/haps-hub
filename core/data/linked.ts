@@ -1,4 +1,5 @@
 import type { AuditEntry } from './models';
+import { isStandardSource, type Recipe } from './standards';
 import { supabase } from './supabase';
 
 /** Columns that hold the internal key of another record, and what to call that record. */
@@ -7,6 +8,10 @@ const LINKS: Record<string, { table: string; name: string }> = {
   lead_person_id: { table: 'people', name: 'full_name' },
   site_id: { table: 'sites', name: 'site_code' },
   project_id: { table: 'projects', name: 'code' },
+  prepared_by: { table: 'people', name: 'full_name' },
+  // These two are inside recipes.
+  chemical_id: { table: 'chemicals', name: 'name' },
+  standard_id: { table: 'standards', name: 'code' },
 };
 
 /** Names of linked records, by their internal key. */
@@ -15,10 +20,15 @@ export type LinkedNames = Record<string, string>;
 /** Internal keys mentioned in these changes, by the table they point to. */
 export function linkedKeys(entries: Pick<AuditEntry, 'old_values' | 'new_values'>[]): Map<string, Set<string>> {
   const keys = new Map<string, Set<string>>();
+  const add = (table: string, key: string) => keys.set(table, (keys.get(table) ?? new Set()).add(key));
   for (const values of entries.flatMap((e) => [e.old_values, e.new_values])) {
     for (const [column, { table }] of Object.entries(LINKS)) {
       const key = values?.[column];
-      if (typeof key === 'string') keys.set(table, (keys.get(table) ?? new Set()).add(key));
+      if (typeof key === 'string') add(table, key);
+    }
+    for (const source of (values?.recipe as Recipe | null | undefined)?.sources ?? []) {
+      if (isStandardSource(source)) add('standards', source.standard_id);
+      else source.chemicals.forEach((c) => add('chemicals', c.chemical_id));
     }
   }
   return keys;

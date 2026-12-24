@@ -46,7 +46,10 @@ function head(supabaseUrl: string | undefined, building: boolean, imageSources: 
       ...(building ? [meta({ 'http-equiv': 'Content-Security-Policy', content: policy })] : []),
       meta({ name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' }),
       meta({ name: 'robots', content: 'noindex' }),
-      meta({ name: 'color-scheme', content: 'light' }),
+      // The Hub has one light theme. "only" keeps browsers from darkening it, and the lock is
+      // the Dark Reader extension's own way for a page to opt out.
+      meta({ name: 'color-scheme', content: 'only light' }),
+      meta({ name: 'darkreader-lock' }),
       meta({ name: 'theme-color', content: '#fefbf4' }),
       { tag: 'link', attrs: { rel: 'icon', href: LOGO }, injectTo: 'head' as const },
     ],
