@@ -19,7 +19,7 @@ sign-in screen (and, once built, the public Air Volume Calculator).
 | People | [`apps/people/`](apps/people/) | Live |
 | Sampling Sites | [`apps/sites/`](apps/sites/) | Live |
 | GAPS Calendar | [`apps/calendar/`](apps/calendar/) | Live |
-| Standards | `apps/standards/` | Planned |
+| Standards | [`apps/standards/`](apps/standards/) | Live |
 | Sample Bank | `apps/sample-bank/` | Planned |
 | Extraction Tracker | `apps/extraction/` | Planned |
 | Air Volume Calculator | `apps/air-volume/` | Planned (public, no sign-in) |
@@ -37,7 +37,7 @@ Needs Node.js 22 or newer.
 2. `npm install`
 3. `npm run dev`, then open http://localhost:5173 (the Hub). Each app runs on its own
    port: `npm run dev -w people` opens the People app on http://localhost:5174, `-w sites` Sampling Sites on 5175,
-   `-w calendar` the GAPS Calendar on 5176.
+   `-w calendar` the GAPS Calendar on 5176, `-w standards` Standards on 5177.
 
 Other commands: `npm run check` (type check, lint, tests, build), `npm run changeset` (add a change note).
 

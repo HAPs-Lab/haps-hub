@@ -13,7 +13,7 @@ corrected without breaking links.
 | Field blank | network_FB_site_quarter_year_sampler | `GAPS_FB_AF04_Q2_2021_PUF` |
 | Lab blank | network_LB_extractiondate_sampler, `_A`/`_B` if several | `GAPS_LB_20240913_PUF` |
 | Extraction batch | network_sampler_campaignyear_start-finish | `GAPS_SIP_2022_20231205-20231208` |
-| Standard | preparer initials + lab-wide sequence + optional vial letter | `AS260`, `RP284c` |
+| Standard | preparer initials + lab-wide sequence + optional vial letter (more in [0016](0016-standards-recipes-and-vials.md)) | `AS260`, `RP284c` |
 | Procedure | SOP code with version; a new version is a new record | `EC-HAP-C-12-V3` |
 | Person | unique initials (same as in standard codes) | |
 | Publication | DOI where it exists | `10.1021/es062352x` |
