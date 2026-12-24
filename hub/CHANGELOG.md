@@ -1,5 +1,13 @@
 # hub
 
+## 0.2.4
+
+### Patch Changes
+
+- [#19](https://github.com/HAPs-Lab/haps-hub/pull/19) [`63c9f9a`](https://github.com/HAPs-Lab/haps-hub/commit/63c9f9a4e11911ff041f67c5eaacf2e886e84d27) Thanks [@GAPS-Network](https://github.com/GAPS-Network)! - Histories and the Review page show what changed in a calibration curve, one line per standard and solvent, and open it in the Standards app.
+- Updated dependencies [[`63c9f9a`](https://github.com/HAPs-Lab/haps-hub/commit/63c9f9a4e11911ff041f67c5eaacf2e886e84d27)]:
+  - core@0.6.0
+
 ## 0.2.3
 
 ### Patch Changes
