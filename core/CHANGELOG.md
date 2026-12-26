@@ -1,5 +1,11 @@
 # core
 
+## 0.7.0
+
+### Minor Changes
+
+- [#21](https://github.com/HAPs-Lab/haps-hub/pull/21) [`17f5338`](https://github.com/HAPs-Lab/haps-hub/commit/17f5338be71e2b78906b4855215514f30656df57) Thanks [@GAPS-Network](https://github.com/GAPS-Network)! - Histories and the Review page call solvents by their name. Forms can ask before unsaved work is lost.
+
 ## 0.6.0
 
 ### Minor Changes
