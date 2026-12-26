@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { changedFieldNames, diffValues, fieldLabel, recordName } from './history';
-import { linkedKeys } from './linked';
+import { linkedKeys, solventCodes } from './linked';
 import { vialCode, type Recipe } from './standards';
 
 const chem = '00000000-0000-4000-b000-000000000001';
@@ -78,6 +78,12 @@ describe('curves in histories', () => {
     ]);
     const twoVials = { ...curve, levels: [level(10, 1), level(20, 2)] };
     expect(diffValues(null, twoVials).filter((c) => fieldLabel(c.column, names) === 'AB301').map((c) => c.after)).toEqual(['A 10 µL of vial a', 'B 20 µL of vial b']);
+  });
+
+  it('calls solvents by their name', () => {
+    expect(solventCodes([{ old_values: curve, new_values: { recipe } }])).toEqual(['ISO', 'EA']);
+    const labels = diffValues(null, curve).map((c) => fieldLabel(c.column, { 'solvent:ISO': 'Iso-octane' }));
+    expect(labels).toContain('Iso-octane');
   });
 
   it('finds the standards of a curve, and names it with its day', () => {

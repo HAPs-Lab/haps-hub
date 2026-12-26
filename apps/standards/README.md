@@ -32,6 +32,7 @@ The HAPs Hub Standards app, served at `https://haps-lab.github.io/haps-hub/stand
 - `src/curve.ts`: reading a curve (a level is a recipe, so `recipe.ts` computes it).
   `src/curveForm.ts`: its form, and calculating the volumes of a new one. Same rules, with unit tests.
 - `src/pages/StandardPicker.tsx`: the one list to choose standards from, made for hundreds of them.
+- Searching is `find()` in `src/logic.ts`: answers with every word in one place win over loose ones.
 - `src/hooks.ts`: loads the whole register and computes what is in every standard.
 - The shape of a recipe is `Recipe` in `core/data/standards.ts`, which also splits it into lines for
   histories and the Review page.

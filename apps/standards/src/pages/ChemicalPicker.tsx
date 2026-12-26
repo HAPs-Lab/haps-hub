@@ -1,11 +1,11 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import type { Chemical } from 'core/data';
 import { Button, Checkbox, Pick, Switch } from 'core/ui';
-import { Plus, Search } from 'core/ui/icons';
+import { Plus, Search, X } from 'core/ui/icons';
 import type { Register } from '../hooks';
 import { lastBottleOf, matches } from '../logic';
 import { AmountInput } from './AmountInput';
-import { ChemicalForm } from './ChemicalForm';
+import { NewChemicals } from './NewChemicals';
 import { SolventSelect } from './SolventSelect';
 
 export interface Picked {
@@ -18,6 +18,9 @@ export interface Picked {
   solvent: string;
 }
 
+/** The first ones ticked are named next to the button; the rest are counted. */
+const MOST_NAMED = 8;
+
 /**
  * Tick the chemicals that go in, from the Chemicals list. What is the same for all of them
  * is typed once here, and can be changed for each one afterwards.
@@ -25,12 +28,15 @@ export interface Picked {
 export function ChemicalPicker({
   register,
   volume: startVolume,
+  taken,
   onChemicalAdded,
   onPicked,
 }: {
   register: Register;
   /** Volume of the last bottle, as a start. */
   volume: string;
+  /** Chemicals that are in the recipe already. */
+  taken: string[];
   onChemicalAdded: (chemical: Chemical) => void;
   onPicked: (picked: Picked) => void;
 }) {
@@ -44,7 +50,7 @@ export function ChemicalPicker({
   const [solvent, setSolvent] = useState('');
   const [creating, setCreating] = useState(false);
 
-  const all = register.chemicals;
+  const all = useMemo(() => register.chemicals.filter((c) => !taken.includes(c.id)), [register, taken]);
   const classes = useMemo(() => [...new Set(all.map((c) => c.compound_class).filter((c): c is string => !!c))].sort(), [all]);
   const shown = all
     .filter((c) => (!group || c.compound_class === group) && (!query.trim() || matches(query, [c.name, c.synonyms, c.cas, c.compound_class])))
@@ -55,12 +61,12 @@ export function ChemicalPicker({
 
   if (creating) {
     return (
-      <ChemicalForm
+      <NewChemicals
         name={query.trim()}
-        chemicals={all}
+        chemicals={register.chemicals}
         onSaved={(saved) => {
-          onChemicalAdded(saved);
-          setIds([...ids, saved.id]);
+          saved.forEach(onChemicalAdded);
+          setIds([...ids, ...saved.map((c) => c.id)]);
           setQuery('');
           setCreating(false);
         }}
@@ -122,10 +128,11 @@ export function ChemicalPicker({
         ))}
         {shown.length === 0 && <p className="hh-muted">{all.length ? 'Not in the list.' : 'The list is empty.'}</p>}
       </div>
-      <div>
+      <div className="hh-row">
         <Button small icon={Plus} onClick={() => setCreating(true)}>
-          {query.trim() && shown.length === 0 ? `New chemical: ${query.trim()}` : 'New chemical'}
+          {query.trim() && shown.length === 0 ? `New chemical: ${query.trim()}` : 'New chemicals'}
         </Button>
+        {taken.length > 0 && <span className="hh-meta">{taken.length} already in the recipe</span>}
       </div>
       {ids.length > 0 && (
         <>
@@ -157,7 +164,15 @@ export function ChemicalPicker({
           {ids.length > 1 && <Switch label="All in one bottle" checked={together} onChange={setTogether} />}
         </>
       )}
-      <div className="hh-row hh-row--end">
+      <div className="sd-chosen">
+        <span className="sd-names">
+          {ids.slice(0, MOST_NAMED).map((id) => (
+            <button key={id} type="button" title="Take out" onClick={() => setIds(ids.filter((x) => x !== id))}>
+              {register.chemicalName(id)} <X aria-hidden="true" />
+            </button>
+          ))}
+          {ids.length > MOST_NAMED && <span>+{ids.length - MOST_NAMED}</span>}
+        </span>
         <Button kind="primary" icon={Plus} type="submit" disabled={!ids.length}>
           {ids.length ? `Add ${ids.length}` : 'Add'}
         </Button>

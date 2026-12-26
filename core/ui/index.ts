@@ -11,5 +11,6 @@ export { When } from './When';
 export { PendingBar } from './PendingBar';
 export { useReview } from './useReview';
 export { useConfirm, type ConfirmRequest } from './useConfirm';
+export { useLeaveGuard } from './useLeaveGuard';
 export { useHashRoute } from './useHashRoute';
 export { useLoad } from './useLoad';

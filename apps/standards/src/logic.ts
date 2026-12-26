@@ -7,6 +7,7 @@ import {
   friendlyError,
   isStandardSource,
   type BottleSource,
+  type Chemical,
   type ErrorRules,
   type Recipe,
   type Standard,
@@ -39,6 +40,68 @@ export function matches(query: string, texts: (string | null | undefined)[]): bo
   return plain(query)
     .split(/\s+/)
     .every((w) => all.includes(w));
+}
+
+/** Names a chemical goes by, apart from its own. */
+export function otherNames(chemical: Pick<Chemical, 'synonyms'>): string[] {
+  return (chemical.synonyms ?? '').split(/[,;]/).map((s) => s.trim()).filter(Boolean);
+}
+
+export interface ChemicalRow {
+  key: number;
+  name: string;
+  cas: string;
+  synonyms: string;
+}
+
+/** What is wrong with a new chemical, or worth knowing before it is added. */
+export function checkChemical(row: ChemicalRow, rows: ChemicalRow[], known: Pick<Chemical, 'name' | 'cas' | 'synonyms'>[]): { stop?: string; hint?: string } {
+  const same = (a: string, b: string) => plain(a) === plain(b);
+  const name = row.name.trim();
+  if (!name) return row.cas.trim() || row.synonyms.trim() ? { stop: 'Enter a name.' } : {};
+  if (known.some((c) => same(c.name, name))) return { stop: 'Already in the list.' };
+  if (rows.some((r) => r.key !== row.key && same(r.name, name))) return { stop: 'Entered twice.' };
+  if (row.cas.trim() && !isCas(row.cas.trim())) return { stop: 'This CAS number is not valid. Check its digits.' };
+  const alias = known.find((c) => otherNames(c).some((n) => same(n, name)));
+  if (alias) return { hint: `${alias.name} is also called this. Is it the same one?` };
+  const twin = row.cas.trim() ? known.find((c) => c.cas === row.cas.trim()) : undefined;
+  return twin ? { hint: `${twin.name} has the same CAS number. That is fine for a labelled one.` } : {};
+}
+
+/** What a standard can be searched by. */
+export interface Searchable {
+  /** Its own words: code, name, notes, labels of the bottles. */
+  own: (string | null | undefined)[];
+  /** The words of each chemical in it. */
+  chemicals: (string | null | undefined)[][];
+}
+
+/**
+ * Finds items by typing. The best answers have every word in one place: the item's own words,
+ * or one of its chemicals. Only without any of those do the words count wherever they are, so
+ * that "example 52" does not also bring everything whose number happens to have a 52.
+ */
+export function find<T>(query: string, items: T[], wordsOf: (item: T) => Searchable): T[] {
+  if (!query.trim()) return items;
+  const all = items.map((item) => ({ item, words: wordsOf(item) }));
+  const best = all.filter(({ words }) => matches(query, words.own) || words.chemicals.some((c) => matches(query, c)));
+  const found = best.length ? best : all.filter(({ words }) => matches(query, [...words.own, ...words.chemicals.flat()]));
+  return found.map((x) => x.item);
+}
+
+/**
+ * Chemicals that made a standard show up in a search, when its own code and name did not:
+ * the ones that match all of it, or else the most of its words.
+ */
+export function foundBy(query: string, own: (string | null)[], chemicals: Pick<Chemical, 'id' | 'name' | 'synonyms' | 'cas'>[]): string[] {
+  const words = query.trim().split(/\s+/).filter((w) => w.length > 1);
+  if (!words.length || matches(query, own)) return [];
+  const exact = chemicals.filter((c) => matches(query, [c.name, c.synonyms, c.cas]));
+  if (exact.length) return exact.map((c) => c.id);
+  const left = words.filter((w) => !matches(w, own));
+  const hits = (c: (typeof chemicals)[number]) => left.filter((w) => matches(w, [c.name, c.synonyms, c.cas])).length;
+  const most = Math.max(0, ...chemicals.map(hits));
+  return most ? chemicals.filter((c) => hits(c) === most).map((c) => c.id) : [];
 }
 
 /** A day as stored (2026-03-05), in words and never shifted by the time zone. */
@@ -230,6 +293,19 @@ export function toDraft(recipe: Recipe): RecipeDraft {
           },
     ),
     solvents: solvents.length ? solvents : [{ key: newKey(), solvent: '', volume: '' }],
+  };
+}
+
+/** Makes it a 1:factor dilution: from the final volume if there is one, else from what is added. */
+export function setFactor(draft: RecipeDraft, factor: number): RecipeDraft {
+  const [source] = draft.sources;
+  const final = parseAmount(draft.finalVolume);
+  const volume = parseAmount(source?.volume ?? '');
+  const total = isPositive(final) ? final : isPositive(volume) ? volume * factor : 10000;
+  return {
+    ...draft,
+    finalVolume: isPositive(final) ? draft.finalVolume : asText(tidy(total)),
+    sources: draft.sources.map((s) => (s === source ? { ...s, volume: asText(tidy(total / factor)) } : s)),
   };
 }
 

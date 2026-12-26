@@ -1,6 +1,6 @@
 /** Small pieces shared by the screens of the Standards app. */
 import { useState, type ReactNode } from 'react';
-import { formatAmount, isStandardSource, type BottleSource, type Recipe, type Standard } from 'core/data';
+import { formatAmount, isStandardSource, vialLetter, type BottleSource, type Recipe, type Standard } from 'core/data';
 import { Button, PendingChip, type Tone } from 'core/ui';
 import { ChevronDown, Droplet } from 'core/ui/icons';
 import { partTone, roleTone, type Register } from './hooks';
@@ -11,15 +11,28 @@ import { concentrationRange, type Content } from './recipe';
  * Drawing of a vial in the colour of its use; hollow when it is empty. It never shows a
  * level: how much is left is not recorded. Decorative: say its code and state next to it.
  */
-export function Vial({ tone, empty, small, children }: { tone: Tone; empty?: boolean; small?: boolean; children?: ReactNode }) {
+export function Vial({
+  tone,
+  empty,
+  small,
+  letter,
+  children,
+}: {
+  tone: Tone;
+  empty?: boolean;
+  small?: boolean;
+  /** Small, with just enough room for a letter. */
+  letter?: boolean;
+  children?: ReactNode;
+}) {
   return (
-    <span className={`sd-vial${small ? ' sd-vial--small' : ''}`} data-tone={empty ? 'stone' : tone} data-empty={empty || undefined} aria-hidden="true">
+    <span className={`sd-vial${small ? ' sd-vial--small' : ''}${letter ? ' sd-vial--letter' : ''}`} data-tone={empty ? 'stone' : tone} data-empty={empty || undefined} aria-hidden="true">
       {children}
     </span>
   );
 }
 
-/** A tiny vial for each one of a standard that has several. */
+/** A small vial with its letter for each one of a standard that has several. */
 export function VialDots({ standard }: { standard: Standard }) {
   if (standard.vials < 2) return null;
   const n = standard.empty_vials.length;
@@ -28,7 +41,9 @@ export function VialDots({ standard }: { standard: Standard }) {
     <span className="sd-dots" title={words}>
       <span className="hh-visually-hidden">{words}</span>
       {Array.from({ length: standard.vials }, (_, i) => (
-        <Vial key={i} small tone={roleTone(standard.standard_role)} empty={standard.empty_vials.includes(i + 1)} />
+        <Vial key={i} letter tone={roleTone(standard.standard_role)} empty={standard.empty_vials.includes(i + 1)}>
+          {vialLetter(i + 1)}
+        </Vial>
       ))}
     </span>
   );

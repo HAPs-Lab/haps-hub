@@ -4,6 +4,7 @@ import type { Known } from './curve';
 import {
   emptyCurve,
   fillUp,
+  firstWish,
   missingRoles,
   nativeChoices,
   readCurve,
@@ -154,6 +155,16 @@ describe('calculating a curve', () => {
     expect(rowOf(draft!, 'one10')).toEqual(['', '100', '']);
     expect(rowOf(draft!, 'one')).toEqual(['', '', '50']);
     expect(rowOf(draft!, 'two10')).toEqual(['5', '50', '']);
+  });
+
+  it('starts like the last curve: its size and its main solvent', () => {
+    const solvents = [{ solvent: 'EA', volume_ul: 200 }, { solvent: 'ISO', volume_ul: 700 }];
+    expect(firstWish({ final_volume_ul: 900, levels: [{ sources: [], solvents }, { sources: [], solvents }] })).toMatchObject({
+      targets: ['', ''],
+      finalVolume: '900',
+      solvent: 'ISO',
+    });
+    expect(firstWish(undefined)).toMatchObject({ finalVolume: '1000', solvent: '' });
   });
 
   it('says what is missing', () => {

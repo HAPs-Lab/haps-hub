@@ -14,7 +14,7 @@ const LINKS: Record<string, { table: string; name: string }> = {
   standard_id: { table: 'standards', name: 'code' },
 };
 
-/** Names of linked records, by their internal key. */
+/** Names of linked records, by their internal key; solvents by "solvent:" and their code. */
 export type LinkedNames = Record<string, string>;
 
 /** Internal keys mentioned in these changes, by the table they point to. */
@@ -37,6 +37,16 @@ export function linkedKeys(entries: Pick<AuditEntry, 'old_values' | 'new_values'
   return keys;
 }
 
+/** Codes of the solvents in recipes and curves. */
+export function solventCodes(entries: Pick<AuditEntry, 'old_values' | 'new_values'>[]): string[] {
+  const codes = entries.flatMap((e) => [e.old_values, e.new_values]).flatMap((values) => {
+    const recipe = values?.recipe as Recipe | null | undefined;
+    const levels = (values?.levels as CurveLevel[] | null | undefined) ?? [];
+    return [...(recipe?.solvents ?? []), ...levels.flatMap((l) => l.solvents)].map((s) => s.solvent);
+  });
+  return [...new Set(codes)];
+}
+
 /**
  * The names of every record these changes point to, so that people read "Example City"
  * instead of an internal key. A name that cannot be read is simply missing.
@@ -52,6 +62,15 @@ export async function fetchLinkedNames(entries: Pick<AuditEntry, 'old_values' | 
       for (const row of (data ?? []) as unknown as Record<string, string>[]) names[row.id!] = row[name]!;
     });
   });
+  const solvents = solventCodes(entries);
+  if (solvents.length) {
+    queries.push(
+      (async () => {
+        const { data } = await supabase.from('vocab').select('code, label').eq('list', 'solvent').in('code', solvents);
+        for (const v of (data ?? []) as { code: string; label: string }[]) names[`solvent:${v.code}`] = v.label;
+      })(),
+    );
+  }
   await Promise.all(queries);
   return names;
 }

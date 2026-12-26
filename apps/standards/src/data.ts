@@ -52,8 +52,11 @@ export async function deleteStandard(id: string): Promise<void> {
   firstSaved(await supabase.from('standards').delete().eq('id', id).select('id'));
 }
 
-export async function createChemical(fields: ChemicalFields): Promise<Chemical> {
-  return firstSaved(await supabase.from('chemicals').insert(fields).select()) as Chemical;
+/** All of them or none. */
+export async function createChemicals(all: ChemicalFields[]): Promise<Chemical[]> {
+  const result = await supabase.from('chemicals').insert(all).select();
+  firstSaved(result);
+  return result.data as Chemical[];
 }
 
 export async function updateChemical(loaded: Chemical, fields: ChemicalFields): Promise<Chemical> {
