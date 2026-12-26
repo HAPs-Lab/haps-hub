@@ -1,5 +1,12 @@
 # calendar
 
+## 0.1.3
+
+### Patch Changes
+
+- Updated dependencies [[`17f5338`](https://github.com/HAPs-Lab/haps-hub/commit/17f5338be71e2b78906b4855215514f30656df57)]:
+  - core@0.7.0
+
 ## 0.1.2
 
 ### Patch Changes

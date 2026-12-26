@@ -1,5 +1,16 @@
 # standards
 
+## 0.3.0
+
+### Minor Changes
+
+- [#21](https://github.com/HAPs-Lab/haps-hub/pull/21) [`17f5338`](https://github.com/HAPs-Lab/haps-hub/commit/17f5338be71e2b78906b4855215514f30656df57) Thanks [@GAPS-Network](https://github.com/GAPS-Network)! - Quicker and clearer: add many chemicals at once, with a warning when one exists under another name; type the code of each commercial solution right in its line; dilute with one click (1:2 to 1:100); initials set who made it. Small vials show their letter, one line per standard when choosing, dilutions say what they were made from, and a search shows the chemical it found. Unsaved work is no longer lost by a wrong click, and a calculated curve starts with the main solvent of the last one.
+
+### Patch Changes
+
+- Updated dependencies [[`17f5338`](https://github.com/HAPs-Lab/haps-hub/commit/17f5338be71e2b78906b4855215514f30656df57)]:
+  - core@0.7.0
+
 ## 0.2.0
 
 ### Minor Changes
