@@ -1,7 +1,7 @@
 import { useMemo, useState, type FormEvent, type KeyboardEvent } from 'react';
 import { useAuth } from 'core/auth';
 import { canEdit, canReview, type Chemical, type Standard } from 'core/data';
-import { Button, ButtonLink, Chip, IconBadge, IconButton, Notice, Skeleton, Switch, useConfirm } from 'core/ui';
+import { Button, ButtonLink, Chip, IconBadge, IconButton, Notice, Skeleton, Switch, useConfirm, useLeaveGuard } from 'core/ui';
 import { Check, ChevronDown, Droplets, FlaskConical, Minus, Plus, X } from 'core/ui/icons';
 import { createStandard, updateStandard, type StandardFields } from '../data';
 import { roleTone, useRegister, type Register } from '../hooks';
@@ -85,6 +85,9 @@ function StandardForm({ loaded, standard, start, from }: { loaded: Register; sta
   const [problems, setProblems] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
   const [confirmDialog, confirm] = useConfirm();
+  const entered = JSON.stringify([ownCode, code, maker, initials, number, name, role, madeOn, vials, notes, draft]);
+  const [atStart] = useState(entered);
+  const leaveDialog = useLeaveGuard(entered !== atStart && !busy);
 
   const usable = useMemo(() => {
     const not = new Set(standard ? [standard.id, ...descendants(loaded.standards, standard.id).map((s) => s.id)] : []);
@@ -94,6 +97,8 @@ function StandardForm({ loaded, standard, start, from }: { loaded: Register; sta
   const next = nextNumber(loaded.standards);
   const theNumber = number.trim() ? parseAmount(number) : standard ? null : next;
   const clash = !ownCode && theNumber !== null ? loaded.standards.find((s) => s.number === theNumber && s.id !== standard?.id) : undefined;
+
+  const older = !standard && !ownCode && !clash && theNumber !== null && next !== null && theNumber < next && madeOn === today();
 
   // A dilution is named after what it is a dilution of, unless something else is typed.
   const source = kind === 'dilution' && draft?.sources[0]?.kind === 'standard' ? register.standard(draft.sources[0].standardId) : undefined;
@@ -108,6 +113,23 @@ function StandardForm({ loaded, standard, start, from }: { loaded: Register; sta
     setMaker(id);
     const known = loaded.people.find((p) => p.id === id)?.initials;
     if (known) setInitials(known);
+  }
+
+  /** Initials in the code nearly always belong to the person who made it. */
+  function typeInitials(text: string) {
+    const typed = text.toUpperCase().replace(/[^A-Z]/g, '');
+    setInitials(typed);
+    if (typed) setMaker(loaded.people.find((p) => p.initials === typed)?.id ?? '');
+  }
+
+  /** A dilution takes over the use and the solvent of what is diluted, unless they are chosen already. */
+  function changeRecipe(next: RecipeDraft) {
+    const idOf = (d: RecipeDraft | null) => (d?.sources[0]?.kind === 'standard' ? d.sources[0].standardId : '');
+    const parent = kind === 'dilution' && idOf(next) !== idOf(draft) ? register.standard(idOf(next)) : undefined;
+    if (!parent) return setDraft(next);
+    if (!role) setRole(parent.standard_role ?? '');
+    const solvent = parent.recipe?.solvents[0]?.solvent ?? '';
+    setDraft({ ...next, solvents: next.solvents.map((s, i) => (i === 0 && !s.solvent ? { ...s, solvent } : s)) });
   }
 
   function begin(k: Kind) {
@@ -200,7 +222,6 @@ function StandardForm({ loaded, standard, start, from }: { loaded: Register; sta
   const makerName = loaded.people.find((p) => p.id === maker)?.full_name ?? 'Someone else';
   const details = [
     makerName,
-    madeOn ? formatDay(madeOn) : 'No date',
     vials === 1 ? '1 vial' : `${vials} vials`,
     notes.trim() && 'Notes',
   ];
@@ -250,7 +271,7 @@ function StandardForm({ loaded, standard, start, from }: { loaded: Register; sta
                       autoComplete="off"
                       maxLength={4}
                       value={initials}
-                      onChange={(e) => setInitials(e.target.value.toUpperCase().replace(/[^A-Z]/g, ''))}
+                      onChange={(e) => typeInitials(e.target.value)}
                     />
                   </div>
                   <div className="hh-field">
@@ -271,6 +292,10 @@ function StandardForm({ loaded, standard, start, from }: { loaded: Register; sta
               <label htmlFor="sf-name">Name</label>
               <input id="sf-name" autoComplete="off" placeholder={suggested || 'PCB mix'} value={name} onChange={(e) => setName(e.target.value)} />
             </div>
+            <div className="hh-field sd-identity__date">
+              <label htmlFor="sf-on">Made on</label>
+              <input id="sf-on" type="date" value={madeOn} onChange={(e) => setMadeOn(e.target.value)} />
+            </div>
           </div>
           {clash && (
             <p className="hh-field__hint">
@@ -278,6 +303,7 @@ function StandardForm({ loaded, standard, start, from }: { loaded: Register; sta
               {next && `; the next free one is ${next}`}.
             </p>
           )}
+          {older && <p className="hh-field__hint">An older one? Enter the day it was made, or clear the date if it is not known.</p>}
           {!standard && !next && !ownCode && <p className="hh-field__hint">The first one here: enter the next number of the notebook.</p>}
           <fieldset className="sd-plain">
             <legend className="hh-label">Used as</legend>
@@ -318,10 +344,6 @@ function StandardForm({ loaded, standard, start, from }: { loaded: Register; sta
                       </option>
                     ))}
                   </select>
-                </div>
-                <div className="hh-field">
-                  <label htmlFor="sf-on">Made on</label>
-                  <input id="sf-on" type="date" value={madeOn} onChange={(e) => setMadeOn(e.target.value)} />
                 </div>
                 <div className="hh-field">
                   <span className="hh-label" id="sf-vials">
@@ -369,7 +391,7 @@ function StandardForm({ loaded, standard, start, from }: { loaded: Register; sta
         <div className="hh-stack sd-recipe" onKeyDown={onKeyDown}>
           <RecipeEditor
             draft={draft}
-            onChange={setDraft}
+            onChange={changeRecipe}
             read={read}
             dilution={kind === 'dilution'}
             usable={usable}
@@ -384,6 +406,7 @@ function StandardForm({ loaded, standard, start, from }: { loaded: Register; sta
         </div>
       )}
       {confirmDialog}
+      {leaveDialog}
     </>
   );
 }

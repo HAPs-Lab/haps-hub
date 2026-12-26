@@ -3,7 +3,7 @@ import { isStandardSource, vialCode, type CalibrationCurve, type Chemical, type 
 import { useLoad, type Tone } from 'core/ui';
 import { byNewestCurve } from './curve';
 import { fetchChemicals, fetchCurves, fetchLists, fetchPeople, fetchStandards } from './data';
-import { STANDARD_RULES } from './logic';
+import { STANDARD_RULES, type Searchable } from './logic';
 import { allContents, type Contents } from './recipe';
 
 /** Everything the screens work with: the register is small enough to load whole. */
@@ -18,6 +18,7 @@ export interface Register {
   /** What is in each standard that has a recipe. */
   contents: Contents;
   standard: (id: string) => Standard | undefined;
+  chemical: (id: string) => Chemical | undefined;
   chemicalName: (id: string) => string;
   solventName: (code: string) => string;
   /** "RP284c" for a vial of a standard. */
@@ -25,7 +26,7 @@ export interface Register {
   /** "Native"; empty when the use was not entered. */
   roleName: (role: string | null) => string;
   /** Everything someone could remember a standard by, for searching. */
-  words: (standard: Standard) => (string | null | undefined)[];
+  words: (standard: Standard) => Searchable;
 }
 
 export function useRegister() {
@@ -51,6 +52,7 @@ export function useRegister() {
       solvents,
       contents,
       standard: (id) => byId.get(id),
+      chemical: (id) => chemical.get(id),
       chemicalName: (id) => chemical.get(id)?.name ?? 'Unknown chemical',
       solventName: (code) => solvents.find((v) => v.code === code)?.label ?? (code || 'Not known'),
       codeOf: (id, vial) => {
@@ -61,7 +63,7 @@ export function useRegister() {
       words: (s) => {
         const inside = [...(contents.get(s.id)?.chemicals.keys() ?? [])].map((id) => chemical.get(id));
         const labels = (s.recipe?.sources ?? []).flatMap((x) => (isStandardSource(x) ? [] : [x.vendor, x.catalogue_code]));
-        return [s.code, s.name, s.notes, ...labels, ...inside.flatMap((c) => [c?.name, c?.synonyms, c?.cas])];
+        return { own: [s.code, s.name, s.notes, ...labels], chemicals: inside.map((c) => [c?.name, c?.synonyms, c?.cas]) };
       },
     };
   }, [loaded]);

@@ -3,10 +3,11 @@ import { useAuth } from 'core/auth';
 import { canEdit, formatAmount, type CalibrationCurve } from 'core/data';
 import { Button, Chip, Dialog, Empty, IconBadge, IconButton, List, Notice, PendingChip, Skeleton } from 'core/ui';
 import { Calculator, ChartSpline, Download, Pencil, Plus, Search } from 'core/ui/icons';
-import { nativeLevels } from '../curve';
+import { curveStrips, nativeLevels } from '../curve';
 import { exportCurves } from '../exportCurves';
 import { useRegister, type Register } from '../hooks';
-import { formatDay, matches } from '../logic';
+import { find, formatDay, type Searchable } from '../logic';
+import { goTo } from '../nav';
 import { FirstFew } from '../parts';
 import { KindLink } from './StandardsPage';
 
@@ -14,10 +15,14 @@ import { KindLink } from './StandardsPage';
 let lastQuery = '';
 let lastScroll = 0;
 
-/** Everything someone could remember a curve by. */
-function words(curve: CalibrationCurve, register: Register) {
+/** What a curve can be searched by: its own words, its standards and what is in them. */
+function words(curve: CalibrationCurve, register: Register): Searchable {
   const ids = [...new Set(curve.levels.flatMap((l) => l.sources.map((s) => s.standard_id)))];
-  return [curve.name, curve.prepared_on, curve.notes, ...ids.flatMap((id) => register.words(register.standard(id)!))];
+  const inside = ids.map((id) => register.words(register.standard(id)!));
+  return {
+    own: [curve.name, curve.prepared_on, curve.notes],
+    chemicals: inside.flatMap((s) => [s.own, ...s.chemicals]),
+  };
 }
 
 export function CurvesPage() {
@@ -36,7 +41,7 @@ export function CurvesPage() {
     };
   }, [ready]);
 
-  const shown = useMemo(() => data?.curves.filter((c) => !query.trim() || matches(query, words(c, data))), [data, query]);
+  const shown = useMemo(() => data && find(query, data.curves, (c) => words(c, data)), [data, query]);
   const total = data?.curves.length ?? 0;
 
   return (
@@ -79,6 +84,7 @@ export function CurvesPage() {
                 lastQuery = e.target.value;
                 setQuery(e.target.value);
               }}
+              onKeyDown={(e) => e.key === 'Enter' && query.trim() && shown[0] && goTo(`#/curve/${shown[0].id}`)}
             />
           </div>
           <p className="hh-visually-hidden" aria-live="polite">
@@ -107,6 +113,9 @@ export function CurveCards({ label, curves, register, count }: { label: string; 
         {(few) => (
           <List grid label={label}>
             {few.map((c) => {
+              const natives = curveStrips(c, register)
+                .filter((s) => s.role === 'native')
+                .flatMap((s) => s.cells.flatMap((x) => (x ? [register.codeOf(x.standardId, x.vial)] : [])));
               const maker = register.people.find((p) => p.id === c.prepared_by)?.full_name;
               return (
                 <li key={c.id} className="hh-item hh-item--link">
@@ -121,7 +130,7 @@ export function CurveCards({ label, curves, register, count }: { label: string; 
                       ))}
                       <span className="hh-meta">pg/µL</span>
                     </span>
-                    <span className="hh-meta">{[c.prepared_on ? formatDay(c.prepared_on) : 'No date', maker].filter(Boolean).join(' · ')}</span>
+                    <span className="hh-meta">{[c.prepared_on ? formatDay(c.prepared_on) : 'No date', [...new Set(natives)].join(', '), maker].filter(Boolean).join(' · ')}</span>
                   </span>
                 </li>
               );

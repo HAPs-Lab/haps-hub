@@ -9,6 +9,8 @@ export interface ConfirmRequest {
   text?: ReactNode;
   /** Words on the button that goes ahead. */
   action: string;
+  /** Words on the safe button, where "Cancel" could be misread. */
+  cancel?: string;
   icon?: LucideIcon;
   tone?: Tone;
 }
@@ -48,7 +50,7 @@ export function useConfirm(): [ReactNode, (request: ConfirmRequest) => Promise<b
           {request.text && <p className="hh-muted">{request.text}</p>}
           <div className="hh-row hh-row--end">
             <Button data-autofocus onClick={() => finish(false)}>
-              Cancel
+              {request.cancel ?? 'Cancel'}
             </Button>
             <Button kind="primary" icon={request.icon} onClick={() => finish(true)}>
               {request.action}

@@ -3,9 +3,12 @@ import type { Recipe } from 'core/data';
 import {
   byConcentration,
   byNewest,
+  checkChemical,
   dilutionName,
   emptyRecipe,
   emptyStandard,
+  find,
+  foundBy,
   isCas,
   likeBottles,
   matches,
@@ -15,6 +18,7 @@ import {
   rangeText,
   readRecipe,
   recipeSummary,
+  setFactor,
   standardError,
   toDraft,
   vendorsOf,
@@ -190,6 +194,73 @@ describe('the form of a recipe', () => {
     const over = readRecipe(draft, standards, nameOf);
     expect(over.problems.at(-1)).toContain('adds up to 30 µL');
     expect(over.preview).toBeNull();
+  });
+});
+
+describe('usual dilutions', () => {
+  const draft = (volume: string, finalVolume: string) => ({ ...emptyRecipe([{ ...emptyStandard(standards[1]), volume }]), finalVolume });
+  const after = (volume: string, final: string, factor: number) => {
+    const d = setFactor(draft(volume, final), factor);
+    return [d.sources[0]!.volume, d.finalVolume];
+  };
+  it('follow from the final volume, or else from what is added', () => {
+    expect(after('', '5,000', 10)).toEqual(['500', '5,000']);
+    expect(after('1000', '', 10)).toEqual(['1000', '10000']);
+    expect(after('', '', 100)).toEqual(['100', '10000']);
+    expect(after('7', '1000', 2)).toEqual(['500', '1000']);
+  });
+});
+
+describe('new chemicals', () => {
+  const known = [
+    { name: 'Example 6:2', cas: '50-00-0', synonyms: 'Ex 6:2, sixtwo' },
+    { name: 'Example B', cas: null, synonyms: null },
+  ];
+  const row = (name: string, cas = '', key = 1) => ({ key, name, cas, synonyms: '' });
+  it('says when one is in the list, or entered twice', () => {
+    expect(checkChemical(row('example b'), [], known).stop).toBe('Already in the list.');
+    expect(checkChemical(row('New'), [row('New'), row('new ', '', 2)], known).stop).toBe('Entered twice.');
+    expect(checkChemical(row('', '50-00-0'), [], known).stop).toBe('Enter a name.');
+    expect(checkChemical(row(''), [], known)).toEqual({});
+  });
+  it('warns about another name of the same chemical, and the same CAS number', () => {
+    expect(checkChemical(row('SixTwo'), [], known).hint).toContain('Example 6:2 is also called this');
+    expect(checkChemical(row('New', '50-00-0'), [], known).hint).toContain('same CAS number');
+    expect(checkChemical(row('New', '50-00-1'), [], known).stop).toContain('not valid');
+  });
+});
+
+describe('finding by typing', () => {
+  const items = [
+    { own: ['AB521', 'Labelled mix'], chemicals: [['Example 56', null, null]] },
+    { own: ['AB100', 'Native mix'], chemicals: [['Example 51', null, null], ['Example 52', 'fifty-two', null]] },
+  ];
+  const codes = (query: string) => find(query, items, (x) => x).map((x) => x.own[0]);
+  it('prefers items with every word in one place', () => {
+    expect(codes('example 52')).toEqual(['AB100']);
+    expect(codes('fifty')).toEqual(['AB100']);
+    expect(codes('mix ab5')).toEqual(['AB521']);
+    expect(codes('mix')).toEqual(['AB521', 'AB100']);
+  });
+  it('still finds words that are spread out', () => {
+    expect(codes('labelled 56')).toEqual(['AB521']);
+    expect(codes(' ')).toEqual(['AB521', 'AB100']);
+    expect(codes('nothing')).toEqual([]);
+  });
+});
+
+describe('why a standard was found', () => {
+  const inside = [
+    { id: 'a', name: 'Example 6:2', synonyms: 'Ex 6:2', cas: '50-00-0' },
+    { id: 'b', name: 'Example 8:2', synonyms: null, cas: null },
+  ];
+  it('names the chemicals that match, unless its own name does', () => {
+    expect(foundBy('6:2', ['AB1', 'Mix'], inside)).toEqual(['a']);
+    expect(foundBy('mix 8:2', ['AB1', 'Mix'], inside)).toEqual(['b']);
+    expect(foundBy('example 8:2', ['AB8:2', 'Mix'], inside)).toEqual(['b']);
+    expect(foundBy('example', ['AB1', 'Mix'], inside)).toEqual(['a', 'b']);
+    expect(foundBy('mix', ['AB1', 'Mix'], inside)).toEqual([]);
+    expect(foundBy(' ', ['AB1', 'Mix'], inside)).toEqual([]);
   });
 });
 

@@ -2,7 +2,7 @@ import { useMemo, useState, type FormEvent } from 'react';
 import { flushSync } from 'react-dom';
 import { useAuth } from 'core/auth';
 import { canReview, formatAmount, levelLetter, vialCode, type CalibrationCurve } from 'core/data';
-import { Button, ButtonLink, Chip, Dialog, IconBadge, IconButton, Notice } from 'core/ui';
+import { Button, ButtonLink, Chip, Dialog, IconBadge, IconButton, Notice, useLeaveGuard } from 'core/ui';
 import { ArrowLeft, ChartSpline, Check, ChevronDown, Droplet, FlaskConical, Minus, Pencil, Plus, X } from 'core/ui/icons';
 import { mainConcentration, nativeLevels } from '../curve';
 import { fillUp, inOrder, MOST_LEVELS, readCurve, resize, sameEverywhere, solventRow, standardRow, totals, typeInto, type CurveDraft } from '../curveForm';
@@ -51,6 +51,11 @@ export function CurveForm({
   const [addingSolvent, setAddingSolvent] = useState(false);
   const [problems, setProblems] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+
+  const entered = JSON.stringify([name, madeOn, notes, maker, draft]);
+  const [atStart] = useState(entered);
+  // A calculated curve is worth keeping even before it is changed.
+  const leaveDialog = useLeaveGuard((entered !== atStart || !!suggested) && !busy);
 
   const read = readCurve(draft, register, register.solventName);
   const sums = totals(draft);
@@ -332,6 +337,7 @@ export function CurveForm({
           ))}
         </div>
       </Dialog>
+      {leaveDialog}
     </>
   );
 }

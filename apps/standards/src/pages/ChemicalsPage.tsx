@@ -5,7 +5,8 @@ import { Button, Chip, Dialog, Empty, IconBadge, List, ListItem, Notice, Pending
 import { Atom, Plus, Search } from 'core/ui/icons';
 import { useRegister } from '../hooks';
 import { matches } from '../logic';
-import { ChemicalForm } from './ChemicalForm';
+import { goTo } from '../nav';
+import { NewChemicals } from './NewChemicals';
 
 /** What the list looked like last, so that coming back from a chemical finds it the same. */
 let last = { query: '', group: '', scroll: 0 };
@@ -42,6 +43,12 @@ export function ChemicalsPage() {
     [data, query, group],
   );
   const total = data?.chemicals.length ?? 0;
+  /** In how many standards each one is. */
+  const uses = useMemo(() => {
+    const count = new Map<string, number>();
+    for (const content of data?.contents.values() ?? []) for (const id of content.chemicals.keys()) count.set(id, (count.get(id) ?? 0) + 1);
+    return count;
+  }, [data]);
 
   return (
     <div className="hh-stack">
@@ -69,6 +76,7 @@ export function ChemicalsPage() {
                 placeholder="Name or CAS number"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && query.trim() && shown[0] && goTo(`#/chemical/${shown[0].id}`)}
               />
             </div>
             {classes.length > 1 && (
@@ -90,20 +98,24 @@ export function ChemicalsPage() {
                 lead={<IconBadge icon={Atom} look="soft" />}
                 title={c.name}
                 meta={[c.compound_class, c.cas].filter(Boolean).join(' · ')}
-                trail={<PendingChip pending={c.needs_review} />}
+                trail={
+                  <>
+                    <PendingChip pending={c.needs_review} />
+                    {uses.has(c.id) && <span className="hh-meta">{uses.get(c.id) === 1 ? '1 standard' : `${uses.get(c.id)} standards`}</span>}
+                  </>
+                }
               />
             ))}
           </List>
         </>
       )}
-      <Dialog open={adding} onClose={() => setAdding(false)} title="New chemical" icon={Atom}>
-        <ChemicalForm
+      <Dialog open={adding} onClose={() => setAdding(false)} title="New chemicals" icon={Atom}>
+        <NewChemicals
           chemicals={data?.chemicals ?? []}
-          onSaved={(_, another) => {
-            if (!another) setAdding(false);
+          onSaved={() => {
+            setAdding(false);
             reload();
           }}
-          several
         />
       </Dialog>
     </div>

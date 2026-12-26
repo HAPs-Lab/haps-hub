@@ -14,7 +14,10 @@ Each card shows the code and name on the left, and the concentration and number 
 right. The vial has the colour of the use: native, surrogate, injection or internal. A hollow vial is
 empty. The colour never says how much is left; that is not recorded.
 
-Type a code, a name, a chemical or a CAS number in **Search**, or click a use. The button at the end of
+Small vials with letters mean that there are several of the same: a, b, c... Hollow ones are empty.
+
+Type a code, a name, a chemical or a CAS number in **Search**, or click a use. When a chemical was found,
+the card shows it with its concentration. Enter opens the first result. The button at the end of
 the search line shows only stock solutions or dilutions, or leaves out what is empty.
 
 The arrow next to **Add** saves the standards on screen as a file for Excel, a line per chemical.
@@ -29,15 +32,17 @@ press it again to undo.
 
 ## Adding a standard
 
-1. **Chemicals.** Open **Chemicals**, click **Add** and enter the ones that are missing. **Save and
-   add another** is quickest for several. Labelled compounds are chemicals of their own.
+1. **Chemicals.** Open **Chemicals**, click **Add** and enter the ones that are missing, a line each;
+   Enter goes to the next line. The app says when one is in the list already, also under another name.
+   Labelled compounds are chemicals of their own.
 2. **Stock solution.** In **Standards**, click **Add**, then **Stock solution**.
 3. **Dilution.** On the page of the stock solution, click **Dilute**.
 
 **Code.** Your initials and the next free number are filled in. Change them if somebody else made it or
-the notebook says another number.
+the notebook says another number: with the initials of somebody in People, that person is set as the maker.
+For an older one, correct **Made on** too, or clear it if the day is not known.
 
-**Details** holds what is usually right already: made by you, today, one vial. Open it to change that, to
+**Details** holds what is usually right already: made by you, one vial. Open it to change that, to
 write notes, or to enter an older code that does not follow initials and number. If you divided one
 preparation into several vials, say how many; they get the letters a, b... A new preparation, even
 the same one, is a new standard with a new number.
@@ -46,19 +51,24 @@ the same one, is a new standard with a new number.
 
 - **Add chemicals** opens the list. Tick all that go in, enter what is the same for them (concentration
   in the bottle, volume added, vendor, solvent) and click **Add**. Correct single ones afterwards.
-- **Vendor and code**, next to each chemical, is for what the label of the commercial solution says, for
-  example Vendor X, code X-123. Standards can be found by it later.
+- **Standard code** and **Vendor**, next to each chemical, are for what the label of the commercial solution
+  says, for example code X-123 of Vendor X. Standards can be found by them later.
 - Chemicals used before start with the vendor, code and solvent of the last bottle, and its
   concentration if you leave that empty. Check them against the label.
 - For a commercial mix, switch on **All in one bottle**: the volume is entered once.
 - **Add a standard** puts in another standard of the register. The list shows the newest first; type a code,
-  name or chemical to find the others. Empty vials show only when you search.
+  name or chemical to find the others. With several vials, press the letter of the one you used. What is used
+  up shows only when you search.
 - Concentrations are in **pg/µL** and volumes in **µL**. 1 µg/mL is 1,000 pg/µL.
 
 **Final volume.** Enter it and the solvent it was filled up with. The app says how much to add. For more
 than one solvent, click **Another solvent** and enter its volume; the first one fills up the rest.
 
+**A dilution** is quickest with the buttons **1:2** to **1:100**: they work out the volumes.
+
 You never type a concentration of the standard itself: **Result** shows it while you type.
+
+If you leave a form with something unsaved in it, the app asks first.
 
 **Making it again.** Open the old standard and click **Make again**: the recipe is copied under a new number.
 

@@ -178,5 +178,5 @@ export function recipePartLabel(column: string, names: Record<string, string>): 
   const [, kind, id = ''] = column.split(':');
   if (kind === 'final') return 'final volume';
   if (kind === 'levels') return 'levels';
-  return kind === 'from' ? (names[id] ?? 'linked') : id;
+  return kind === 'from' ? (names[id] ?? 'linked') : (names[`solvent:${id}`] ?? id);
 }

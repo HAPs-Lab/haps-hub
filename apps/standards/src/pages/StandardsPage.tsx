@@ -1,10 +1,11 @@
 import { useLayoutEffect, useMemo, useState } from 'react';
 import { useAuth } from 'core/auth';
-import { canEdit, downloadCsv, type Standard } from 'core/data';
+import { canEdit, downloadCsv, formatAmount, isStandardSource, type Standard } from 'core/data';
 import { Button, ButtonLink, Chip, Dialog, Empty, IconBadge, IconButton, List, ListItem, Notice, PendingChip, Pick, Segmented, Skeleton } from 'core/ui';
 import { Atom, Download, Droplet, Droplets, FlaskConical, Plus, Search, SlidersHorizontal } from 'core/ui/icons';
 import { roleTone, useRegister, type Register } from '../hooks';
-import { byNewest, isAllEmpty, matches, recipeSummary } from '../logic';
+import { byNewest, find, foundBy, isAllEmpty, recipeSummary } from '../logic';
+import { goTo } from '../nav';
 import { Concentration, FirstFew, Vial, VialDots } from '../parts';
 import { kindOf } from '../recipe';
 
@@ -44,13 +45,13 @@ export function StandardsPage() {
 
   const shown = useMemo(
     () =>
-      data?.standards
+      data &&
+      find(view.query, data.standards, data.words)
         .filter(
           (s) =>
             (!view.role || s.standard_role === view.role) &&
             (view.kind === 'all' || kindOf(s.recipe) === view.kind) &&
-            (view.vials === 'all' || !isAllEmpty(s)) &&
-            (!view.query.trim() || matches(view.query, data.words(s))),
+            (view.vials === 'all' || !isAllEmpty(s)),
         )
         .sort(byNewest),
     [data, view],
@@ -106,6 +107,7 @@ export function StandardsPage() {
                   placeholder="Code, name or chemical"
                   value={view.query}
                   onChange={(e) => change({ query: e.target.value })}
+                  onKeyDown={(e) => e.key === 'Enter' && view.query.trim() && shown[0] && goTo(`#/standard/${shown[0].id}`)}
                 />
               </div>
               <IconButton
@@ -153,7 +155,7 @@ export function StandardsPage() {
             {shown.length} of {total} shown
           </p>
           {shown.length === 0 && <Empty title="No standard matches" />}
-          <FirstFew items={shown} count={60}>{(few) => <Cards label="Standards" standards={few} register={data} />}</FirstFew>
+          <FirstFew items={shown} count={60}>{(few) => <Cards label="Standards" standards={few} register={data} query={view.query} />}</FirstFew>
         </>
       )}
 
@@ -181,13 +183,16 @@ export function KindLink({ href, icon, tone, title, text }: { href: string; icon
 }
 
 /** Cards of standards; each opens its page. */
-export function Cards({ label, standards, register }: { label: string; standards: Standard[]; register: Register }) {
+export function Cards({ label, standards, register, query = '' }: { label: string; standards: Standard[]; register: Register; query?: string }) {
   return (
     <div className="sd-cards">
       <List grid label={label}>
         {standards.map((s) => {
           const empty = isAllEmpty(s);
           const content = register.contents.get(s.id);
+          const source = kindOf(s.recipe) === 'dilution' ? s.recipe!.sources[0]! : null;
+          const inside = [...(content?.chemicals.keys() ?? [])].flatMap((id) => register.chemical(id) ?? []);
+          const found = query.trim() ? foundBy(query, [s.code, s.name], inside) : [];
           return (
             <ListItem
               key={s.id}
@@ -201,7 +206,22 @@ export function Cards({ label, standards, register }: { label: string; standards
                   <PendingChip pending={s.needs_review} />
                 </span>
               }
-              meta={s.name}
+              meta={
+                <>
+                  {s.name}
+                  {source && isStandardSource(source) && <span className="sd-from">from {register.codeOf(source.standard_id, source.vial)}</span>}
+                  {found.length > 0 && (
+                    <span className="sd-found">
+                      {found.slice(0, 3).map((id) => (
+                        <span key={id}>
+                          {register.chemicalName(id)} <strong>{formatAmount(content!.chemicals.get(id)!, 4)}</strong>
+                        </span>
+                      ))}
+                      {found.length > 3 && <span>+{found.length - 3}</span>}
+                    </span>
+                  )}
+                </>
+              }
               trail={content?.chemicals.size ? <Concentration content={content} /> : <span className="hh-meta">No recipe yet</span>}
             />
           );

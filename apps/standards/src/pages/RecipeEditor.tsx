@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { formatAmount, vialCode, type Chemical, type Standard } from 'core/data';
-import { Button, Dialog, IconButton, Notice } from 'core/ui';
+import { Button, Dialog, IconButton, Notice, Pick } from 'core/ui';
 import { Atom, FlaskConical, Pencil, Plus, X } from 'core/ui/icons';
 import type { Register } from '../hooks';
 import {
@@ -8,6 +8,7 @@ import {
   newBottles,
   newKey,
   parseAmount,
+  setFactor,
   vendorsOf,
   type BottleDraft,
   type ReadRecipe,
@@ -49,6 +50,7 @@ export function RecipeEditor({
   const final = parseAmount(draft.finalVolume);
   const content = read.preview && mixContent(read.preview, (id) => register.contents.get(id) ?? null);
   const bottles = draft.sources.filter((s) => s.kind === 'bottle');
+  const taken = bottles.flatMap((s) => s.chemicals.map((c) => c.id));
 
   const setSource = (key: number, part: Partial<BottleDraft> | Partial<StandardDraft>) =>
     onChange({ ...draft, sources: draft.sources.map((s) => (s.key === key ? ({ ...s, ...part } as typeof s) : s)) });
@@ -65,6 +67,7 @@ export function RecipeEditor({
           {bottles.length > 0 && (
             <div className="sd-line sd-line--head" aria-hidden="true">
               <span className="sd-line__name" />
+              <span className="sd-line__code">Standard code</span>
               <span className="sd-line__conc">In the bottle</span>
               <span className="sd-line__volume">Added</span>
               <span className="sd-line__result">In the standard</span>
@@ -86,6 +89,7 @@ export function RecipeEditor({
           )}
         </div>
       )}
+      {dilution && <Factors draft={draft} onChange={onChange} />}
       {!dilution && (
         <div className="hh-row">
           <Button kind="soft" icon={Atom} onClick={() => setPicking(true)}>
@@ -164,6 +168,7 @@ export function RecipeEditor({
         <ChemicalPicker
           register={register}
           volume={bottles.at(-1)?.volume ?? ''}
+          taken={taken}
           onChemicalAdded={onChemicalAdded}
           onPicked={({ ids, ...same }) => {
             onChange({ ...draft, sources: [...draft.sources, ...newBottles(ids, { ...same, standards: register.standards })] });
@@ -172,6 +177,22 @@ export function RecipeEditor({
         />
       </Dialog>
     </section>
+  );
+}
+
+const FACTORS = [2, 5, 10, 20, 50, 100];
+
+/** The usual dilutions with one click: works out the volume to add. */
+function Factors({ draft, onChange }: { draft: RecipeDraft; onChange: (draft: RecipeDraft) => void }) {
+  const now = (parseAmount(draft.finalVolume) ?? 0) / (parseAmount(draft.sources[0]?.volume ?? '') || Infinity);
+  return (
+    <div className="sd-picks" role="group" aria-label="Dilution">
+      {FACTORS.map((f) => (
+        <Pick key={f} on={Math.abs(now - f) < f * 1e-6} onClick={() => onChange(setFactor(draft, f))}>
+          1:{f}
+        </Pick>
+      ))}
+    </div>
   );
 }
 
@@ -239,14 +260,7 @@ function BottleLines({
   const volume = parseAmount(s.volume);
   const names = s.chemicals.map((c) => register.chemicalName(c.id)).join(', ');
   const several = s.chemicals.length > 1;
-  const known = !!(s.vendor || s.catalogue);
-  const label = [
-    known ? s.vendor : 'Vendor and code',
-    s.catalogue || (known && '(add code)'),
-    s.solvent && `in ${register.solventName(s.solvent).toLowerCase()}`,
-  ]
-    .filter(Boolean)
-    .join(' ');
+  const label = [s.vendor || 'Vendor', s.solvent && `in ${register.solventName(s.solvent).toLowerCase()}`].filter(Boolean).join(', ');
 
   return (
     <div className={several ? 'sd-bottle' : undefined} role="group" aria-label={names}>
@@ -258,10 +272,22 @@ function BottleLines({
             <span className="sd-line__name">
               <span>{register.chemicalName(c.id)}</span>
               {i === 0 && (
-                <button type="button" className="sd-label" aria-expanded={open} aria-label={`Vendor and code of ${names}`} onClick={() => setOpen(!open)}>
-                  {known ? <Pencil aria-hidden="true" /> : <Plus aria-hidden="true" />}
+                <button type="button" className="sd-label" aria-expanded={open} aria-label={`Vendor and solvent of ${names}: ${label}`} onClick={() => setOpen(!open)}>
+                  {s.vendor ? <Pencil aria-hidden="true" /> : <Plus aria-hidden="true" />}
                   {label}
                 </button>
+              )}
+            </span>
+            <span className="sd-line__code">
+              {i === 0 && (
+                <input
+                  className="hh-control"
+                  autoComplete="off"
+                  aria-label={`Standard code of ${names}`}
+                  placeholder="Code"
+                  value={s.catalogue}
+                  onChange={(e) => onChange({ catalogue: e.target.value })}
+                />
               )}
             </span>
             <span className="sd-line__conc">
@@ -293,10 +319,6 @@ function BottleLines({
           <div className="hh-field">
             <label htmlFor={`re-${s.key}-vendor`}>Vendor</label>
             <input id={`re-${s.key}-vendor`} list="sd-vendors" autoComplete="off" value={s.vendor} onChange={(e) => onChange({ vendor: e.target.value })} />
-          </div>
-          <div className="hh-field">
-            <label htmlFor={`re-${s.key}-code`}>Standard code</label>
-            <input id={`re-${s.key}-code`} autoComplete="off" value={s.catalogue} onChange={(e) => onChange({ catalogue: e.target.value })} />
           </div>
           <div className="hh-field">
             <label htmlFor={`re-${s.key}-solvent`}>Solvent in the bottle</label>

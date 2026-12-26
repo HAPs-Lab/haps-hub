@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
-import { formatAmount, vialCode, type Standard } from 'core/data';
+import { formatAmount, vialLetter, type Standard } from 'core/data';
 import { Button, Pick } from 'core/ui';
 import { Check, Droplet, Plus, Search, X } from 'core/ui/icons';
 import { mainConcentration, roleOrder } from '../curve';
 import { roleTone, type Register } from '../hooks';
-import { byNewest, matches } from '../logic';
+import { byNewest, find, firstVial } from '../logic';
 import { Vial } from '../parts';
 
 export interface PickedVial {
@@ -20,8 +20,9 @@ const MOST_SHOWN = 30;
 const hasKeyboard = () => window.matchMedia('(pointer: fine)').matches;
 
 /**
- * Finds standards in a register of hundreds: the newest first, the rest by typing. Vials that
- * are empty stay out of the way until somebody searches for them.
+ * Finds standards in a register of hundreds: a line each, the newest first, the rest by typing.
+ * A standard with several vials starts with the first that is not empty; the letters choose
+ * another one. What is used up stays out of the way until somebody searches for it.
  */
 export function StandardPicker({
   register,
@@ -51,18 +52,27 @@ export function StandardPicker({
     () => register.roles.filter((r) => from.some((s) => s.standard_role === r.code)).sort((a, b) => roleOrder(a.code) - roleOrder(b.code)),
     [register, from],
   );
-  const found = useMemo(() => {
+  const { all, hidden } = useMemo(() => {
     const without = new Set(taken.map(keyOf));
-    const vials = [...from]
+    const lines = find(query, from, register.words)
+      .filter((s) => !role || s.standard_role === role)
       .sort(byNewest)
-      .filter((s) => (!role || s.standard_role === role) && (!searching || matches(query, register.words(s))))
-      .flatMap((s) => Array.from({ length: s.vials }, (_, i) => ({ standard: s, vial: i + 1, empty: s.empty_vials.includes(i + 1) })))
-      .filter((v) => !without.has(keyOf({ standardId: v.standard.id, vial: v.vial })));
-    const left = vials.filter((v) => !v.empty);
-    return { left, empty: vials.filter((v) => v.empty) };
+      .map((s) => {
+        const vials = Array.from({ length: s.vials }, (_, i) => i + 1).filter((v) => !without.has(keyOf({ standardId: s.id, vial: v })));
+        return { standard: s, vials, first: vials.find((v) => !s.empty_vials.includes(v)) };
+      })
+      .filter((l) => l.vials.length > 0);
+    const left = lines.filter((l) => l.first !== undefined);
+    const usedUp = lines.filter((l) => l.first === undefined);
+    return { all: searching ? [...left, ...usedUp] : left, hidden: searching ? 0 : usedUp.length };
   }, [from, query, role, register, searching, taken]);
-  const all = searching ? [...found.left, ...found.empty] : found.left;
   const shown = all.slice(0, MOST_SHOWN);
+
+  /** The line itself: takes the standard out again, or puts its first vial in. */
+  function toggleLine(id: string, vial: number) {
+    if (!one && picked.some((p) => p.standardId === id)) setPicked(picked.filter((p) => p.standardId !== id));
+    else toggle({ standardId: id, vial });
+  }
 
   function toggle(p: PickedVial) {
     if (one) return onPicked([p]);
@@ -94,29 +104,50 @@ export function StandardPicker({
       )}
       <div className="sd-find">
         <ul className="hh-plain" aria-label="Standards">
-          {shown.map(({ standard: s, vial, empty }) => {
-            const p = { standardId: s.id, vial };
-            const on = picked.some((x) => keyOf(x) === keyOf(p));
+          {shown.map(({ standard: s, vials, first }) => {
+            const chosen = picked.filter((x) => x.standardId === s.id).map((x) => x.vial);
             const strength = mainConcentration(register.contents.get(s.id));
+            const tone = roleTone(s.standard_role);
             return (
-              <li key={keyOf(p)}>
-                <button type="button" aria-pressed={one ? undefined : on} data-tone={roleTone(s.standard_role)} onClick={() => toggle(p)}>
-                  <Vial small tone={roleTone(s.standard_role)} empty={empty} />
-                  <strong>{vialCode(s, vial)}</strong>
+              <li key={s.id} data-tone={tone} data-on={chosen.length > 0 || undefined}>
+                <button type="button" className="sd-find__line" aria-pressed={one ? undefined : chosen.length > 0} onClick={() => toggleLine(s.id, first ?? vials[0] ?? firstVial(s))}>
+                  <Vial small tone={tone} empty={first === undefined} />
+                  <strong>{s.code}</strong>
                   <span className="sd-find__name">{s.name}</span>
                   <span className="hh-meta">
-                    {empty ? 'Empty' : strength ? formatAmount(strength.value, 4) : 'No recipe'}
-                    {!empty && strength && <span className="sd-wide"> pg/µL</span>}
+                    {first === undefined ? 'Empty' : strength ? formatAmount(strength.value, 4) : 'No recipe'}
+                    {first !== undefined && strength && <span className="sd-wide"> pg/µL</span>}
                   </span>
-                  {!one && <span className="sd-find__tick">{on && <Check aria-hidden="true" />}</span>}
                 </button>
+                {s.vials > 1 && (
+                  <span className="sd-find__vials" role="group" aria-label={`Vials of ${s.code}`}>
+                    {vials.map((v) => {
+                      const empty = s.empty_vials.includes(v);
+                      return (
+                        <button
+                          key={v}
+                          type="button"
+                          aria-pressed={one ? undefined : chosen.includes(v)}
+                          aria-label={`${s.code}${vialLetter(v)}${empty ? ', empty' : ''}`}
+                          title={`${s.code}${vialLetter(v)}${empty ? ' (empty)' : ''}`}
+                          onClick={() => toggle({ standardId: s.id, vial: v })}
+                        >
+                          <Vial letter tone={tone} empty={empty}>
+                            {vialLetter(v)}
+                          </Vial>
+                        </button>
+                      );
+                    })}
+                  </span>
+                )}
+                {!one && <span className="sd-find__tick">{chosen.length > 0 && <Check aria-hidden="true" />}</span>}
               </li>
             );
           })}
         </ul>
         {all.length === 0 && <p className="hh-muted">{searching ? 'Nothing matches.' : 'None with something left.'}</p>}
         {all.length > shown.length && <p className="hh-meta">{all.length - shown.length} more. Type to find them.</p>}
-        {!searching && found.empty.length > 0 && <p className="hh-meta">Empty vials show when you search.</p>}
+        {hidden > 0 && <p className="hh-meta">{hidden} used up. Type to find {hidden === 1 ? 'it' : 'them'}.</p>}
       </div>
       {!one && (
         <div className="sd-chosen">

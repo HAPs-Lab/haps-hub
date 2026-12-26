@@ -4,7 +4,7 @@
  * only fills in the same form.
  */
 import { formatAmount, isStandardSource, levelLetter, vialCode, type CalibrationCurve, type CurveLevel, type Standard } from 'core/data';
-import { mainConcentration, roleOrder, stockOf, type CurveVolumes, type Known } from './curve';
+import { curveSolvents, mainConcentration, roleOrder, stockOf, type CurveVolumes, type Known } from './curve';
 import { byNewest, firstVial, isAllEmpty, newKey, parseAmount } from './logic';
 import { descendants, kindOf } from './recipe';
 
@@ -211,15 +211,21 @@ export interface Wish {
   solvent: string;
 }
 
-/** An empty one, of the size of the last curve. */
+/** An empty one, of the size of the last curve and filled up with the same solvent. */
 export function firstWish(last: CurveVolumes | undefined): Wish {
   return {
     targets: blank(last?.levels.length ?? 8),
     finalVolume: String(last?.final_volume_ul ?? 1000),
     natives: [],
     others: [],
-    solvent: '',
+    solvent: last ? mainSolvent(last) : '',
   };
+}
+
+/** The solvent there is most of. */
+function mainSolvent(curve: CurveVolumes): string {
+  const all = curveSolvents(curve).map(({ solvent, volumes }) => ({ solvent, sum: volumes.reduce((a, b) => a + b, 0) }));
+  return all.sort((a, b) => b.sum - a.sum)[0]?.solvent ?? '';
 }
 
 /** A dilution is used until it would take more than this share of the vial. */
