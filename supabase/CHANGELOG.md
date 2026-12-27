@@ -2,6 +2,21 @@
 
 One entry per migration, newest first. Each names the apps it affects.
 
+## 20261228100000_extraction_app
+
+- **Affects:** extraction (first version), sample-bank (samples in a batch become extracted; lab blanks come from batches),
+  hub (Review page shows the new records).
+- New `procedures`, `extraction_batches`, `batch_items` and `batch_entries`, and the views `batch_samples` and `last_vials`.
+- New `start_batch()`, `change_batch_samples()` and `delete_batch()`: a batch, its samples and what the Sample Bank says about them
+  change together or not at all. New `save_entries()`: takes the boxes of the batch sheet, also twice or late from a phone
+  that had no connection, and never overwrites what somebody else entered meanwhile.
+- `sample_events` has a new column `batch_id`. As long as a sample is in a batch, that it was extracted cannot be taken back in
+  the Sample Bank, and the day of its lab blanks follows the batch.
+- Approval: routine work never waits; for contributors, procedures, changes to a finished batch and to what others recorded do. Lab
+  blanks never wait, because they follow from a batch.
+- People with a role only in the Extraction Tracker can read samples, their events, sites and standards.
+- The released apps keep working. Tests: `supabase/tests/database/extraction.test.sql`.
+
 ## 20261227190000_access_levels
 
 - **Affects:** every app (who sees it). Merge only after the releases that follow 20261227180000 are deployed: older

@@ -23,6 +23,8 @@
 - **Front end:** Vite + TypeScript + React. Each app is its own npm workspace package
   with its own version; all share `core/` (design tokens, UI, auth, data helpers).
   Pages use `#/` routes so reloads work on GitHub Pages.
+- **Without a connection:** only the Extraction Tracker works then. It keeps its files (service worker), copies of what it
+  shows and entries that are not sent yet on the device ([decision 0021](decisions/0021-extraction-tracker.md)).
 - **One session for all apps:** the sign-in is stored by the browser for the whole
   site, so signing in once covers every app.
 
@@ -53,8 +55,12 @@ Added by the apps:
 | `chemicals` | Standards | Every chemical the lab works with; shared by later apps. |
 | `samples` | Sample Bank | Samples, field blanks and lab blanks, with their code and the dates on their label. |
 | `sample_events` | Sample Bank | What happened to each sample. The view `sample_status` works out its status and freezer from them ([decision 0019](decisions/0019-sample-bank.md)). |
+| `procedures` | Extraction Tracker | Ways of extracting, with their steps by day. |
+| `extraction_batches` | Extraction Tracker | Samples extracted together, with their own copy of the steps ([decision 0021](decisions/0021-extraction-tracker.md)). |
+| `batch_items` | Extraction Tracker | The samples and lab blanks of a batch, numbered. The view `batch_samples` adds what they are called. |
+| `batch_entries` | Extraction Tracker | One box of the batch sheet: a step of a sample, with vial, volume, person and day. |
 
-Later apps add their own tables (batches, calculator parameters, publications) following the same rules.
+Later apps add their own tables (calculator parameters, publications) following the same rules.
 
 ## Rules every table follows
 
@@ -84,7 +90,8 @@ Later apps add their own tables (batches, calculator parameters, publications) f
 - **Contributor:** also adds and edits. Every change saves and shows at once, marked as pending.
   In the GAPS Calendar this holds only for years that are over; planning is free
   ([decision 0015](decisions/0015-calendar-on-one-page.md)). In the Sample Bank routine work is free: only
-  new samples and changes to recorded values wait ([decision 0019](decisions/0019-sample-bank.md)).
+  new samples and changes to recorded values wait ([decision 0019](decisions/0019-sample-bank.md)). The Extraction
+  Tracker works the same way ([decision 0021](decisions/0021-extraction-tracker.md)).
 - **Editor:** adds and edits without review; approves (`approve_changes`), denies
   (`deny_changes`) and restores old versions (`rollback_record`) in that app.
 - **Admin (one, Hub-wide):** everything in every app, plus lists, roles, logins and deleting.

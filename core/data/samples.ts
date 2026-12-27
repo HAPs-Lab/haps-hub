@@ -1,4 +1,4 @@
-/** Row shapes of the Sample Bank (see docs/data-dictionary.md); the Extraction Tracker will use them too. */
+/** Row shapes of the Sample Bank (see docs/data-dictionary.md); the Extraction Tracker uses them too. */
 import type { StandardColumns } from './models';
 
 export type SampleKind = 'sample' | 'field_blank' | 'lab_blank';
@@ -52,6 +52,8 @@ export interface SampleEvent extends StandardColumns {
   place: string | null;
   reason: string | null;
   detail: string | null;
+  /** Only for extracted: the extraction batch that recorded it. */
+  batch_id: string | null;
   /** Taken back, because it was recorded by mistake. */
   removed: boolean;
   needs_review: boolean;

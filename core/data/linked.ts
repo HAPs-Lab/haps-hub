@@ -1,4 +1,5 @@
 import type { AuditEntry } from './models';
+import type { Step } from './extraction';
 import { isStandardSource, type CurveLevel, type Recipe } from './standards';
 import { supabase } from './supabase';
 
@@ -10,12 +11,18 @@ const LINKS: Record<string, { table: string; name: string }> = {
   project_id: { table: 'projects', name: 'code' },
   prepared_by: { table: 'people', name: 'full_name' },
   sample_id: { table: 'samples', name: 'sample_code' },
+  batch_id: { table: 'extraction_batches', name: 'batch_code' },
+  procedure_id: { table: 'procedures', name: 'title' },
+  item_id: { table: 'batch_samples', name: 'sample_code' },
   // These two are inside recipes and curves.
   chemical_id: { table: 'chemicals', name: 'name' },
   standard_id: { table: 'standards', name: 'code' },
 };
 
-/** Names of linked records, by their internal key; solvents by "solvent:" and their code. */
+/**
+ * Names of linked records, by their internal key; solvents by "solvent:" and their code,
+ * steps of a batch by "step:", the batch and the step.
+ */
 export type LinkedNames = Record<string, string>;
 
 /** Internal keys mentioned in these changes, by the table they point to. */
@@ -48,6 +55,12 @@ export function solventCodes(entries: Pick<AuditEntry, 'old_values' | 'new_value
   return [...new Set(codes)];
 }
 
+/** Batches of the boxes among these changes, whose steps have names. */
+function entriesOfSteps(entries: Pick<AuditEntry, 'old_values' | 'new_values'>[]): string[] {
+  const values = entries.map((e) => e.new_values ?? e.old_values).filter((v) => v?.step_id && v.batch_id);
+  return [...new Set(values.map((v) => String(v!.batch_id)))].slice(0, 100);
+}
+
 /**
  * The names of every record these changes point to, so that people read "Example City"
  * instead of an internal key. A name that cannot be read is simply missing.
@@ -69,6 +82,15 @@ export async function fetchLinkedNames(entries: Pick<AuditEntry, 'old_values' | 
       (async () => {
         const { data } = await supabase.from('vocab').select('code, label').eq('list', 'solvent').in('code', solvents);
         for (const v of (data ?? []) as { code: string; label: string }[]) names[`solvent:${v.code}`] = v.label;
+      })(),
+    );
+  }
+  const batches = entriesOfSteps(entries);
+  if (batches.length) {
+    queries.push(
+      (async () => {
+        const { data } = await supabase.from('extraction_batches').select('id, steps').in('id', batches);
+        for (const b of (data ?? []) as { id: string; steps: Step[] }[]) for (const s of b.steps) names[`step:${b.id}:${s.id}`] = s.name;
       })(),
     );
   }

@@ -2,11 +2,12 @@ import { fetchAll } from './paging';
 import type { LinkedNames } from './linked';
 import { supabase } from './supabase';
 import type { AuditEntry } from './models';
+import { isStepPart, movedSteps, readableExtraction } from './extraction';
 import { SAMPLE_EVENT_LABELS, type SampleEventKind } from './samples';
 import { isRecipePart, readableValues, recipePartLabel } from './standards';
 
 /** Columns maintained by the database itself; hidden from change lists. */
-const BOOKKEEPING = new Set(['updated_at', 'updated_by', 'created_at', 'created_by', 'needs_review', 'seq']);
+const BOOKKEEPING = new Set(['updated_at', 'updated_by', 'created_at', 'created_by', 'needs_review', 'seq', 'step_id']);
 
 export interface FieldChange {
   column: string;
@@ -14,13 +15,17 @@ export interface FieldChange {
   after: unknown;
 }
 
+const EXTRACTION = ['steps', 'step_id'];
+const readable = (values: Record<string, unknown> | null) =>
+  values && EXTRACTION.some((c) => c in values) ? readableExtraction(values) : readableValues(values);
+
 /** The fields that differ between two versions of a record, in a stable order. */
 export function diffValues(
   old: Record<string, unknown> | null,
   now: Record<string, unknown> | null,
 ): FieldChange[] {
-  const before = readableValues(old);
-  const after = readableValues(now);
+  const before = readable(old);
+  const after = readable(now);
   const keys = new Set([...Object.keys(before ?? {}), ...Object.keys(after ?? {})]);
   const changes: FieldChange[] = [];
   for (const column of [...keys].sort()) {
@@ -29,6 +34,8 @@ export function diffValues(
     const b = after?.[column] ?? null;
     if (JSON.stringify(a) !== JSON.stringify(b)) changes.push({ column, before: a, after: b });
   }
+  const moved = movedSteps(old?.steps, now?.steps);
+  if (moved) changes.push({ column: 'steps_order', ...moved });
   return changes;
 }
 
@@ -54,6 +61,13 @@ const FIELD_LABELS: Record<string, string> = {
   place: 'freezer',
   replicate: 'letter',
   sample_code: 'code',
+  batch_code: 'code',
+  steps_order: 'order of the steps',
+  finished_on: 'finished',
+  volume_ul: 'volume (µL)',
+  done_on: 'day',
+  method: 'ASE method',
+  not_kept: 'value not kept',
   deployed_on: 'deployed',
   deployed_time: 'time deployed',
   retrieved_on: 'retrieved',
@@ -62,13 +76,14 @@ const FIELD_LABELS: Record<string, string> = {
 
 export function fieldLabel(column: string, names: LinkedNames = {}): string {
   if (isRecipePart(column)) return recipePartLabel(column, names);
+  if (isStepPart(column)) return 'step';
   return FIELD_LABELS[column] ?? column.replace(/_id$/, '').replace(/_/g, ' ');
 }
 
 /** "name, phone and 2 more": what these changes touched, in words. */
 export function changedFieldNames(entries: Pick<AuditEntry, 'old_values' | 'new_values'>[]): string {
   const names = [
-    ...new Set(entries.flatMap((e) => diffValues(e.old_values, e.new_values).map((c) => (isRecipePart(c.column) ? 'recipe' : fieldLabel(c.column))))),
+    ...new Set(entries.flatMap((e) => diffValues(e.old_values, e.new_values).map((c) => (isRecipePart(c.column) ? 'recipe' : isStepPart(c.column) ? 'steps' : fieldLabel(c.column))))),
   ];
   return names.length > 3 ? `${names.slice(0, 2).join(', ')} and ${names.length - 2} more` : names.join(', ');
 }
@@ -81,6 +96,10 @@ export function recordName(values: Record<string, unknown> | null, names: Linked
   const v = values ?? {};
   if (v.site_code) return `${String(v.site_code)} ${String(v.name ?? '')}`.trim();
   if (v.sample_code) return String(v.sample_code);
+  if (v.batch_code) return String(v.batch_code);
+  // A box of a batch sheet: "GAPS_AF91_Q2_2026_PUF, Recovery mix".
+  if (v.step_id) return [names[String(v.item_id)], names[`step:${String(v.batch_id)}:${String(v.step_id)}`] ?? 'Step'].filter(Boolean).join(', ');
+  if ('steps' in v) return `${String(v.title)} (${String(v.code)})`;
   // An event of a sample: "GAPS_AF91_Q2_2026_PUF, received".
   if (v.sample_id) return [names[String(v.sample_id)] ?? 'Sample', SAMPLE_EVENT_LABELS[v.event as SampleEventKind]?.toLowerCase()].filter(Boolean).join(', ');
   // A curve has no code: its day tells it apart from others with the same name.

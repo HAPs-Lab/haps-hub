@@ -22,6 +22,14 @@ select ok(has_table_privilege('authenticated', 'public.samples', 'select, insert
 select ok(has_table_privilege('authenticated', 'public.sample_events', 'select, insert, update, delete'), 'sample_events: full access (RLS limits it)');
 select ok(has_table_privilege('authenticated', 'public.sample_status', 'select'), 'sample_status: readable (RLS of its tables limits it)');
 select ok(not has_table_privilege('authenticated', 'public.sample_status', 'insert, update, delete'), 'sample_status: never written');
+select ok(has_table_privilege('authenticated', 'public.procedures', 'select, insert, update, delete'), 'procedures: full access (RLS limits it)');
+select ok(has_table_privilege('authenticated', 'public.extraction_batches', 'select, update'), 'extraction_batches: read and change');
+select ok(not has_table_privilege('authenticated', 'public.extraction_batches', 'insert, delete'), 'extraction_batches: added and deleted only with their functions');
+select ok(has_table_privilege('authenticated', 'public.batch_items', 'select'), 'batch_items: readable');
+select ok(not has_table_privilege('authenticated', 'public.batch_items', 'insert, update, delete'), 'batch_items: changed only with their functions');
+select ok(has_table_privilege('authenticated', 'public.batch_entries', 'select, insert, update'), 'batch_entries: read and fill in');
+select ok(not has_table_privilege('authenticated', 'public.batch_entries', 'delete'), 'batch_entries: never deleted');
+select ok(has_table_privilege('authenticated', 'public.batch_samples', 'select') and has_table_privilege('authenticated', 'public.last_vials', 'select'), 'views of the Extraction Tracker: readable');
 select ok(has_table_privilege('authenticated', 'public.hub_admin', 'select, update'), 'hub_admin: read and hand over');
 select ok(not has_table_privilege('authenticated', 'public.hub_admin', 'insert'), 'hub_admin: no second admin row');
 select ok(not has_table_privilege('authenticated', 'public.hub_admin', 'delete'), 'hub_admin: cannot be removed');

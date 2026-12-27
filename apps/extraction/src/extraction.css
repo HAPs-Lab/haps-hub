@@ -1,0 +1,1481 @@
+/* Extraction Tracker. Prefix: ex-. Sizes, spaces and colours come from core/design. */
+
+:root {
+  --ex-done: oklch(0.87 0.11 155);
+  --ex-done-strong: oklch(0.8 0.145 155);
+  --ex-problem: oklch(0.8 0.12 38);
+  --ex-none: oklch(0.89 0.02 85);
+  --ex-noted: oklch(0.84 0.13 85);
+  --ex-standard: oklch(0.91 0.05 350);
+  --ex-empty: color-mix(in oklab, var(--color-text) 11%, transparent);
+  --ex-hatch: repeating-linear-gradient(135deg, var(--color-border-strong) 0 1.5px, transparent 1.5px 7px);
+}
+
+.ex-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-link);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* ---------- Saved or waiting, next to the account ---------- */
+
+.ex-sync {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--control-sm);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--tone-line);
+  border-radius: var(--radius-pill);
+  background: var(--tone);
+  color: var(--tone-ink);
+  font: var(--weight-medium) var(--text-sm) var(--font-sans);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ex-sync[data-quiet] {
+  background: var(--tone-soft);
+}
+
+.ex-sync > .lucide {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.ex-lines {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.ex-lines > li {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+}
+
+.ex-lines > li > .lucide {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+  color: var(--tone-mark);
+}
+
+.ex-lines small {
+  display: block;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Small pieces ---------- */
+
+.ex-sampler,
+.ex-part,
+.ex-note,
+.ex-count {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: var(--tone);
+  color: var(--tone-ink);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-semibold);
+  white-space: nowrap;
+}
+
+.ex-sampler {
+  vertical-align: middle;
+}
+
+.ex-part {
+  padding: 0.05rem 0.45rem;
+  font-size: 0.7rem;
+}
+
+.ex-note {
+  padding: 0.1rem 0.45rem;
+  background: var(--ex-noted);
+  color: oklch(0.32 0.06 85);
+}
+
+.ex-note > .lucide {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.ex-count {
+  justify-content: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.4rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.ex-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-muted);
+  color: var(--color-text-muted);
+}
+
+.ex-icon > .lucide {
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.ex-code {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--tone-soft);
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.ex-how {
+  margin: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.ex-batch small,
+.ex-procedure small,
+.ex-card small,
+.ex-bar small,
+.ex-box small,
+.ex-go small {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+/* ---------- Batches ---------- */
+
+.ex-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: var(--space-3);
+}
+
+.ex-card {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  height: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+  color: inherit;
+  text-decoration: none;
+}
+
+.ex-card:hover,
+.ex-bar:hover {
+  border-color: var(--tone-line);
+  background: var(--tone-soft);
+}
+
+.ex-card__top,
+.ex-card__now {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ex-card__top > strong {
+  font: var(--weight-semibold) var(--text-lg) var(--font-display);
+}
+
+.ex-card__top > small {
+  margin-left: auto;
+}
+
+.ex-card__now > strong {
+  flex: 1;
+  min-width: 0;
+}
+
+.ex-strip {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.ex-strip > span {
+  flex: 1;
+  display: flex;
+  gap: 2px;
+}
+
+.ex-strip i {
+  flex: 1;
+  height: 0.65rem;
+  border-radius: 3px;
+  background: linear-gradient(90deg, var(--ex-done-strong) var(--p), var(--ex-empty) 0);
+}
+
+.ex-strip i[data-kind='standard'] {
+  background: linear-gradient(90deg, var(--ex-done-strong) var(--p), var(--ex-standard) 0);
+}
+
+.ex-strip i[data-off] {
+  background: var(--ex-hatch);
+}
+
+.ex-factpills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.ex-factpills > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.1rem 0.55rem;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--color-text) 6%, transparent);
+  font-size: var(--text-xs);
+}
+
+.ex-factpills > span[data-tone] {
+  background: var(--tone);
+  color: var(--tone-ink);
+  font-weight: var(--weight-medium);
+}
+
+.ex-factpills .lucide {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.ex-search {
+  flex: 0 1 16rem;
+}
+
+.ex-bars {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.ex-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: inherit;
+  text-decoration: none;
+}
+
+.ex-bar strong {
+  display: block;
+  font-weight: var(--weight-semibold);
+  overflow-wrap: anywhere;
+}
+
+.ex-bar > .lucide {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Starting a batch ---------- */
+
+.ex-scope {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.ex-year {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.ex-year > strong {
+  min-width: 2.75rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.ex-duo {
+  display: grid;
+  grid-template-columns: minmax(0, 20rem) minmax(0, 1fr);
+  gap: var(--space-2);
+}
+
+.ex-duo__left {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+}
+
+.ex-box {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.ex-box > h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 1.75rem;
+  font-size: var(--text-base);
+}
+
+.ex-box > h2 > .lucide {
+  flex: none;
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--tone-mark);
+}
+
+.ex-box > h2 > :last-child:is(small, button) {
+  margin-left: auto;
+}
+
+.ex-box > h2 > small {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-normal);
+}
+
+.hh-control[data-missing] {
+  border: 1px dashed oklch(0.7 0.12 75);
+  background: oklch(0.95 0.07 88);
+}
+
+.ex-days {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-1);
+}
+
+.ex-opt,
+.ex-otherday > .hh-value {
+  min-height: 3rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+}
+
+.ex-opt {
+  display: grid;
+  align-content: center;
+  padding: var(--space-1) var(--space-3);
+  color: inherit;
+  font: inherit;
+  font-size: var(--text-sm);
+  line-height: 1.25;
+  text-align: start;
+  cursor: pointer;
+}
+
+.ex-opt > strong {
+  font-weight: var(--weight-semibold);
+}
+
+.ex-opt:hover {
+  background: var(--tone-soft);
+}
+
+.ex-opt[aria-pressed='true'],
+.ex-otherday[data-on] > .hh-value {
+  border-color: var(--tone-hover);
+  background: var(--tone);
+  color: var(--tone-ink);
+}
+
+.ex-opt[aria-pressed='true'] small {
+  color: inherit;
+}
+
+.ex-otherday > .hh-value {
+  width: 100%;
+  padding: 0 var(--space-2);
+  font-size: var(--text-sm);
+}
+
+.ex-chosenlist {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.ex-chosen {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 2rem;
+  padding: 0 0.6rem;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+  color: inherit;
+  font: var(--weight-medium) var(--text-sm) var(--font-sans);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.ex-chosen[data-tone] {
+  border-color: var(--tone-line);
+  background: var(--tone-soft);
+}
+
+.ex-chosen:is(button, a) {
+  cursor: pointer;
+}
+
+.ex-chosen:is(button, a):hover {
+  background: var(--tone-soft);
+}
+
+.ex-chosen[data-out] {
+  opacity: 0.6;
+}
+
+.ex-chosen > .lucide {
+  width: 0.85rem;
+  height: 0.85rem;
+  opacity: 0.65;
+}
+
+.ex-chosen > .ex-count {
+  min-width: 1.25rem;
+  height: 1.25rem;
+  margin-left: -0.3rem;
+  font-size: 0.7rem;
+}
+
+.ex-find {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.ex-find > .hh-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.ex-find > .hh-pick {
+  flex: none;
+}
+
+.ex-sites {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18.5rem), 1fr));
+  gap: var(--space-2);
+}
+
+.ex-sites > li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-1) 0.4rem;
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.ex-site {
+  flex: 1;
+  min-width: 6rem;
+  display: grid;
+  line-height: 1.25;
+}
+
+.ex-site > small {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The samplers are round, as in the Sample Bank. */
+.ex-dot {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0.2rem;
+  border: 2px solid var(--ex-done-strong);
+  border-radius: 50%;
+  background: oklch(0.95 0.045 155);
+  color: oklch(0.33 0.06 155);
+  font: var(--weight-semibold) 0.78rem / 1.05 var(--font-sans);
+  text-align: center;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ex-dot[data-status] {
+  border: 2px dashed var(--color-border-control);
+  background: none;
+  color: var(--color-text-muted);
+}
+
+.ex-dot[aria-pressed='true'] {
+  border: 2px solid transparent;
+  background: var(--tone);
+  color: var(--tone-ink);
+}
+
+/* Stays in sight at the bottom, above the tabs of a phone. */
+.ex-bottom {
+  position: sticky;
+  bottom: var(--space-4);
+  z-index: 4;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.ex-go {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-2) var(--space-2) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.ex-go > span {
+  display: grid;
+  line-height: 1.3;
+}
+
+.ex-go > .hh-button {
+  min-height: 3rem;
+}
+
+/* ---------- A batch ---------- */
+
+.ex-batch,
+.ex-procedure {
+  width: 100%;
+  max-width: 46rem;
+  margin-inline: auto;
+}
+
+.ex-batch[data-view='sheet'] {
+  max-width: 56rem;
+}
+
+.ex-title {
+  flex-wrap: nowrap;
+}
+
+.ex-title .hh-grow {
+  min-width: 0;
+}
+
+.ex-title small {
+  display: block;
+  overflow-wrap: anywhere;
+}
+
+.ex-title > .hh-button {
+  flex: none;
+}
+
+.ex-title > .hh-button + .hh-button {
+  margin-left: 0;
+}
+
+.ex-who {
+  padding-left: 0.4rem;
+}
+
+.ex-clash {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--tone-line);
+  border-radius: var(--radius-lg);
+  background: var(--tone-soft);
+  color: var(--tone-ink);
+}
+
+.ex-clash > strong {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ex-clash > strong > .lucide {
+  flex: none;
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+.ex-clash > p {
+  margin: 0;
+}
+
+.ex-daylist {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.ex-day {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+}
+
+.ex-day > h2 {
+  font-size: 1.05rem;
+}
+
+.ex-day > h2 > button[aria-expanded],
+.ex-day__plain {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.2rem 0.9rem 0.2rem 0.7rem;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+.ex-day > h2.ex-day__plain {
+  padding-left: var(--space-4);
+  font: var(--weight-semibold) 1.05rem var(--font-display);
+}
+
+.ex-day > h2 > button[aria-expanded] {
+  cursor: pointer;
+}
+
+.ex-day > h2 > button[aria-expanded]:hover {
+  background: var(--tone-soft);
+}
+
+.ex-day > h2 > button[aria-expanded] > .lucide {
+  width: 1.1rem;
+  height: 1.1rem;
+  color: var(--color-text-muted);
+}
+
+.ex-day > h2 small {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-normal);
+  font-variant-numeric: tabular-nums;
+}
+
+.ex-pips {
+  display: flex;
+  gap: 3px;
+}
+
+.ex-pips i {
+  width: 0.6rem;
+  height: 0.6rem;
+  border-radius: 50%;
+  background: var(--ex-empty);
+}
+
+.ex-pips i[data-kind='standard'] {
+  background: var(--ex-standard);
+}
+
+.ex-pips i[data-s='full'] {
+  background: var(--ex-done-strong);
+}
+
+.ex-pips i[data-s='part'] {
+  background: linear-gradient(90deg, var(--ex-done-strong) 50%, var(--ex-empty) 0);
+}
+
+.ex-pips i[data-s='off'] {
+  background: none;
+  box-shadow: inset 0 0 0 1.5px var(--color-border-strong);
+}
+
+.ex-lines {
+  padding: 0;
+}
+
+.ex-day > .ex-lines {
+  display: grid;
+  gap: 0.3rem;
+  padding: 0.1rem 0.5rem 0.55rem;
+}
+
+.ex-none {
+  margin: 0;
+  padding: var(--space-1) var(--space-2);
+}
+
+/* A step. Standards stand out in the colour of the Standards app. */
+.ex-line {
+  min-width: 0;
+  border: 1px solid transparent;
+  border-radius: var(--radius-md);
+}
+
+.ex-line__row {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding-right: 0.35rem;
+}
+
+.ex-line__main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 3rem;
+  padding: 0.25rem 0.3rem 0.25rem 0.45rem;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.ex-line:not([data-kind='standard']) .ex-line__main:hover {
+  background: var(--tone-soft);
+}
+
+.ex-line__text {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  line-height: 1.25;
+}
+
+.ex-line__text > strong {
+  font-weight: var(--weight-semibold);
+}
+
+.ex-line__text b {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+
+.ex-line__text b.ex-missing {
+  color: oklch(0.45 0.11 60);
+}
+
+.ex-line[data-kind='standard'] {
+  border-color: var(--tone-line);
+  background: var(--tone-soft);
+}
+
+.ex-line[data-kind='standard'] .ex-icon {
+  background: var(--tone);
+  color: var(--tone-ink);
+}
+
+.ex-line[data-kind='ase'] .ex-icon {
+  background: oklch(0.9 0.08 60);
+  color: oklch(0.4 0.09 60);
+}
+
+.ex-line[data-open] {
+  border-color: var(--tone);
+  box-shadow: var(--shadow-sm);
+}
+
+.ex-line[data-s='off'] .ex-line__text > strong {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-normal);
+  text-decoration: line-through;
+}
+
+/* Only to read. */
+.ex-line--read .ex-line__main {
+  width: 100%;
+  min-height: 2.25rem;
+  padding-left: 0.85rem;
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.ex-line--read .lucide {
+  flex: none;
+  width: 1.05rem;
+  height: 1.05rem;
+}
+
+.ex-line--read .ex-line__main > .lucide:first-child {
+  margin-right: 0.45rem;
+}
+
+.ex-line--read > .ex-how {
+  margin: 0 0.6rem 0.5rem 2.95rem;
+}
+
+.ex-line[data-read] .ex-line__text > strong {
+  font-weight: var(--weight-normal);
+}
+
+.ex-line[data-read] .ex-icon {
+  background: none;
+}
+
+.ex-line[data-read] .ex-line__main {
+  min-height: 2.4rem;
+}
+
+.ex-line > .ex-how {
+  margin: 0 0.6rem 0.6rem 2.95rem;
+}
+
+/* The round tick: everything that is still empty. The ring shows how much is done. */
+.ex-ok {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--ex-done-strong) var(--p), var(--color-border-strong) 0);
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ex-ok > span {
+  display: grid;
+  place-items: center;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  background: var(--color-surface);
+  color: var(--color-border-control);
+}
+
+.ex-ok .lucide {
+  width: 1.25rem;
+  height: 1.25rem;
+  stroke-width: 3;
+}
+
+.ex-ok:hover > span {
+  background: oklch(0.95 0.045 155);
+  color: oklch(0.33 0.06 155);
+}
+
+.ex-line[data-s='full'] .ex-ok > span {
+  background: var(--ex-done-strong);
+  color: oklch(0.33 0.06 155);
+}
+
+.ex-inside {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.1rem 0.6rem 0.6rem;
+}
+
+.ex-with {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.ex-with > .hh-value {
+  width: auto;
+  min-width: 7rem;
+  background: var(--color-surface);
+}
+
+.ex-with > .hh-pick,
+.ex-more > .hh-pick:not([aria-pressed='true']) {
+  background: var(--color-surface);
+}
+
+.ex-volume {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.ex-volume > input {
+  width: 4rem;
+  min-height: var(--control);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: var(--weight-semibold) var(--text-base) var(--font-sans);
+  text-align: center;
+}
+
+.ex-auto {
+  width: auto;
+}
+
+/* One tile per sample: big enough for gloves. */
+.ex-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(4.4rem, 1fr));
+  gap: 0.35rem;
+}
+
+.ex-tile {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  min-width: 0;
+  min-height: 3.1rem;
+  padding: 0.2rem;
+  border: 1.5px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: inherit;
+  font: inherit;
+  line-height: 1.15;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.ex-tile > strong {
+  font-size: 0.92rem;
+  font-weight: var(--weight-semibold);
+}
+
+.ex-batch .ex-tile > small {
+  max-width: 100%;
+  overflow: hidden;
+  color: inherit;
+  font-size: 0.76rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ex-tile > i {
+  position: absolute;
+  top: 0.12rem;
+  left: 0.3rem;
+  font-size: 0.68rem;
+  font-style: normal;
+  opacity: 0.75;
+}
+
+.ex-tile > u {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--palette-horizon);
+}
+
+.ex-tile > em,
+.ex-row em {
+  position: absolute;
+  top: -0.35rem;
+  right: -0.3rem;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 1.2rem;
+  height: 1.2rem;
+  border-radius: 50%;
+  background: var(--ex-noted);
+  color: oklch(0.32 0.06 85);
+}
+
+.ex-tile > em > .lucide,
+.ex-row em > .lucide {
+  width: 0.8rem;
+  height: 0.8rem;
+}
+
+.ex-tile[data-s='done'] {
+  border-color: transparent;
+  background: var(--ex-done);
+  color: oklch(0.33 0.06 155);
+}
+
+.ex-tile[data-s='problem'] {
+  border-color: transparent;
+  background: var(--ex-problem);
+  color: oklch(0.33 0.08 38);
+}
+
+.ex-tile[data-s='not_done'] {
+  border-color: transparent;
+  background: var(--ex-none);
+}
+
+.ex-batch .ex-tile > small[data-differs] {
+  padding: 0 0.35rem;
+  border-radius: var(--radius-pill);
+  background: var(--ex-noted);
+  color: oklch(0.32 0.06 85);
+  font-weight: var(--weight-semibold);
+}
+
+.ex-tiles[data-special] > .ex-tile {
+  border: 1.5px dashed oklch(0.6 0.12 75);
+}
+
+/* ---------- The sheet ---------- */
+
+.ex-sheet {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.ex-sheet > section {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.ex-sheet h2 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  margin: 0.45rem 0 0 0.6rem;
+  font-size: 1.05rem;
+}
+
+.ex-sheet h2 > small {
+  font-family: var(--font-sans);
+  font-weight: var(--weight-normal);
+}
+
+.ex-row {
+  display: grid;
+  grid-template-columns: 15.5rem repeat(var(--n), minmax(0, 1fr));
+  align-items: center;
+  gap: 3px;
+  padding: 3px 0.4rem 3px 0.6rem;
+  border-radius: var(--radius-md);
+}
+
+.ex-row[data-kind='standard']:not([data-off]) {
+  background: var(--tone-soft);
+  box-shadow: inset 0 0 0 1px var(--tone-line);
+}
+
+.ex-row__name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 0.45rem;
+  min-width: 0;
+  line-height: 1.25;
+}
+
+.ex-row__name > strong {
+  font-size: 0.92rem;
+  font-weight: var(--weight-semibold);
+}
+
+.ex-row__name b {
+  color: var(--color-text);
+  font-weight: var(--weight-semibold);
+}
+
+.ex-row[data-off] .ex-row__name > strong {
+  color: var(--color-text-muted);
+  font-weight: var(--weight-normal);
+  text-decoration: line-through;
+}
+
+.ex-row > button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  height: 2.2rem;
+  padding: 0;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: oklch(0.33 0.06 155);
+  font: var(--weight-semibold) 0.82rem var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.ex-row > button > .lucide {
+  width: 1rem;
+  height: 1rem;
+  stroke-width: 2.8;
+}
+
+.ex-row > button[data-s] {
+  border-color: transparent;
+}
+
+.ex-row > button[data-s='done'] {
+  background: var(--ex-done);
+}
+
+.ex-row > button[data-differs] {
+  background: var(--ex-noted);
+  color: oklch(0.32 0.06 85);
+}
+
+.ex-row > button[data-s='problem'] {
+  background: var(--ex-problem);
+  color: oklch(0.33 0.08 38);
+}
+
+.ex-row > button[data-s='not_done'] {
+  background: var(--ex-none);
+  color: var(--color-text-muted);
+}
+
+.ex-row > button[data-pending] {
+  box-shadow: inset 0 0 0 2px oklch(0.7 0.14 75);
+}
+
+.ex-row__off {
+  grid-column: 2 / -1;
+  display: grid;
+  place-items: center;
+  height: 2.2rem;
+  border-radius: var(--radius-sm);
+  background: var(--ex-hatch);
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.ex-row__remarks {
+  grid-column: 2 / -1;
+  display: grid;
+  margin: 0;
+  font-size: var(--text-sm);
+  line-height: 1.35;
+}
+
+.ex-row__remarks strong {
+  font-weight: var(--weight-semibold);
+}
+
+/* The samples stay in sight while the steps scroll by. */
+.ex-row--head {
+  position: sticky;
+  top: 4rem;
+  z-index: 3;
+  padding-block: 0.35rem;
+  border-radius: 0 0 var(--radius-md) var(--radius-md);
+  background: var(--glass-bg-strong);
+  -webkit-backdrop-filter: var(--glass-blur);
+  backdrop-filter: var(--glass-blur);
+}
+
+.ex-row--head > span:not(.ex-row__name) {
+  display: grid;
+  justify-items: center;
+  min-width: 0;
+  line-height: 1.15;
+}
+
+.ex-row--head i {
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: var(--tone);
+  color: var(--tone-ink);
+  font-size: 0.66rem;
+  font-style: normal;
+  font-weight: var(--weight-semibold);
+}
+
+.ex-row--head strong {
+  font-size: 0.85rem;
+  font-weight: var(--weight-semibold);
+}
+
+.ex-batch .ex-row--head small {
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
+.ex-sheet__notes {
+  margin: var(--space-2) 0 0 0.6rem;
+}
+
+/* ---------- Details, dialogs, forms ---------- */
+
+.ex-panelhead {
+  display: flex;
+  align-items: center;
+  gap: var(--gap);
+}
+
+.ex-panelhead > .ex-count {
+  min-width: 2.4rem;
+  height: 2.4rem;
+  font-size: var(--text-base);
+}
+
+.ex-panelhead small {
+  color: var(--color-text-muted);
+}
+
+.ex-three {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.ex-three > .hh-pick {
+  justify-content: center;
+  min-height: 3rem;
+  padding-inline: var(--space-2);
+}
+
+.ex-whowhen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.ex-whowhen > select {
+  flex: 1 1 10rem;
+  width: auto;
+}
+
+.ex-quote {
+  display: block;
+  color: var(--color-text-muted);
+}
+
+.ex-people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-height: 14rem;
+  overflow-y: auto;
+}
+
+.ex-vials {
+  display: grid;
+  gap: var(--space-1);
+  max-height: min(22rem, 50dvh);
+  overflow-y: auto;
+}
+
+.ex-vials > li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+}
+
+.ex-vials > li > span {
+  flex: 1;
+  min-width: 0;
+  display: grid;
+  line-height: 1.25;
+}
+
+.ex-vials small {
+  color: var(--color-text-muted);
+}
+
+.ex-vials button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  border: 0;
+  border-radius: 50%;
+  background: var(--tone);
+  color: var(--tone-ink);
+  font: var(--weight-semibold) var(--text-base) var(--font-sans);
+  cursor: pointer;
+}
+
+.ex-vials button:hover {
+  background: var(--tone-hover);
+}
+
+.ex-vials button > .lucide {
+  width: 1.1rem;
+  height: 1.1rem;
+}
+
+.ex-vials button[data-empty] {
+  border: 2px dashed var(--color-border-control);
+  background: none;
+  color: var(--color-text-muted);
+}
+
+.ex-facts {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.ex-facts > dt {
+  color: var(--color-text-muted);
+}
+
+.ex-facts > dd {
+  margin: 0;
+}
+
+/* ---------- Procedures ---------- */
+
+.ex-hintrow .lucide {
+  width: 0.95rem;
+  height: 0.95rem;
+  color: var(--color-success);
+  vertical-align: -0.15rem;
+}
+
+.ex-confirm {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.4rem;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--color-border-strong);
+  cursor: pointer;
+}
+
+.ex-confirm > .lucide {
+  width: 1.5rem;
+  height: 1.5rem;
+}
+
+.ex-confirm[aria-pressed='true'] {
+  color: var(--color-success);
+}
+
+.ex-confirm:hover:not(:disabled) {
+  background: var(--tone-soft);
+}
+
+.ex-confirm:disabled {
+  cursor: default;
+}
+
+.ex-line[data-kind='standard'] .ex-confirm {
+  color: var(--tone-mark);
+}
+
+.ex-file {
+  position: relative;
+}
+
+.ex-file > input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ex-filesteps {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding-left: 1.5rem;
+}
+
+.ex-filesteps > li[data-kind='standard'] {
+  font-weight: var(--weight-medium);
+}
+
+/* ---------- Phones ---------- */
+
+@media (max-width: 44rem) {
+  /* The words are in the window it opens. */
+  .ex-sync {
+    padding: 0 0.55rem;
+  }
+  .ex-sync > span {
+    display: none;
+  }
+  .ex-duo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ex-box {
+    padding: 0.6rem 0.75rem 0.75rem;
+  }
+  .ex-chosen {
+    min-height: 1.9rem;
+    padding: 0 0.45rem;
+    font-size: var(--text-xs);
+  }
+  .ex-bottom {
+    bottom: calc(5.25rem + env(safe-area-inset-bottom));
+  }
+  .ex-day > .ex-lines {
+    padding-inline: 0.35rem;
+  }
+  .ex-row {
+    grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+    padding: 0.25rem 0.3rem 0.3rem;
+  }
+  .ex-row__name,
+  .ex-row__off,
+  .ex-row__remarks {
+    grid-column: 1 / -1;
+  }
+  .ex-row--head > .ex-row__name {
+    display: none;
+  }
+  .ex-row__off {
+    height: 1.5rem;
+  }
+  .ex-row--head strong {
+    font-size: min(0.8rem, calc(24rem / var(--n) * 0.29));
+  }
+  .ex-batch .ex-row--head small {
+    font-size: 0.66rem;
+    letter-spacing: -0.01em;
+  }
+}

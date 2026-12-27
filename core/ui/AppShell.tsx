@@ -27,12 +27,15 @@ export function AppShell({
   app,
   appName,
   nav = [],
+  status,
   children,
 }: {
   /** App key from the apps table; leave out on the Hub itself. */
   app?: string;
   appName?: string;
   nav?: NavItem[];
+  /** Something always in sight next to the account, such as whether everything is saved. */
+  status?: ReactNode;
   children: ReactNode;
 }) {
   const route = useHashRoute();
@@ -94,7 +97,7 @@ export function AppShell({
               ))}
             </nav>
           )}
-          {session ? <UserMenu /> : !loading && <SignInLink />}
+          {session ? <UserMenu status={status} /> : !loading && <SignInLink />}
         </div>
       </header>
       <main className="hh-main" ref={main} tabIndex={-1}>
@@ -125,13 +128,14 @@ function SignInLink() {
   );
 }
 
-function UserMenu() {
+function UserMenu({ status }: { status?: ReactNode }) {
   const { access, session, signOut } = useAuth();
   const id = useId();
   const menu = useRef<HTMLDivElement>(null);
   const name = access?.person?.full_name ?? session?.user.email ?? '';
   return (
     <div className="hh-user">
+      {status}
       <button type="button" className="hh-user__button" popoverTarget={id} aria-label={`Account: ${name}`} title={name}>
         <Avatar name={name} initials={access?.person?.initials} tone="amber" />
       </button>
