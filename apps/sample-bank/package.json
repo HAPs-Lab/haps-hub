@@ -1,6 +1,6 @@
 {
   "name": "sample-bank",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "HAPs Hub Sample Bank app: samples and blanks of every campaign, parcels, freezers and what happened to each sample.",
   "license": "UNLICENSED",
@@ -15,7 +15,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "core": "^0.9.0",
+    "core": "^0.10.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   }
