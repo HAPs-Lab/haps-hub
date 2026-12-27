@@ -1,5 +1,16 @@
 # people
 
+## 0.3.0
+
+### Minor Changes
+
+- [#26](https://github.com/HAPs-Lab/haps-hub/pull/26) [`a6f90b1`](https://github.com/HAPs-Lab/haps-hub/commit/a6f90b1d5086031f233f814cfe2de17abbc689f1) Thanks [@GAPS-Network](https://github.com/GAPS-Network)! - Everyone in the lab can look people up; phone numbers, emails, notes and logins are for editors and the admin, except the phone and email of site contacts. A person's page shows their sites, projects, standards and curves, as buttons to those apps. Roles can be set for all apps in one click, and Logins shows what kind of person each one is.
+
+### Patch Changes
+
+- Updated dependencies [[`a6f90b1`](https://github.com/HAPs-Lab/haps-hub/commit/a6f90b1d5086031f233f814cfe2de17abbc689f1)]:
+  - core@0.9.0
+
 ## 0.2.6
 
 ### Patch Changes

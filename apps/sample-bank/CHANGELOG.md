@@ -1,5 +1,13 @@
 # sample-bank
 
+## 0.1.1
+
+### Patch Changes
+
+- [#26](https://github.com/HAPs-Lab/haps-hub/pull/26) [`a6f90b1`](https://github.com/HAPs-Lab/haps-hub/commit/a6f90b1d5086031f233f814cfe2de17abbc689f1) Thanks [@GAPS-Network](https://github.com/GAPS-Network)! - Private details of people are only asked for, and only given to, those who may see them. Buttons to other apps look the same everywhere.
+- Updated dependencies [[`a6f90b1`](https://github.com/HAPs-Lab/haps-hub/commit/a6f90b1d5086031f233f814cfe2de17abbc689f1)]:
+  - core@0.9.0
+
 ## 0.1.0
 
 ### Minor Changes

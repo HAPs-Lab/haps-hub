@@ -1,5 +1,16 @@
 # hub
 
+## 0.3.0
+
+### Minor Changes
+
+- [#26](https://github.com/HAPs-Lab/haps-hub/pull/26) [`a6f90b1`](https://github.com/HAPs-Lab/haps-hub/commit/a6f90b1d5086031f233f814cfe2de17abbc689f1) Thanks [@GAPS-Network](https://github.com/GAPS-Network)! - My account: correct your own phone, contact email and organisation.
+
+### Patch Changes
+
+- Updated dependencies [[`a6f90b1`](https://github.com/HAPs-Lab/haps-hub/commit/a6f90b1d5086031f233f814cfe2de17abbc689f1)]:
+  - core@0.9.0
+
 ## 0.2.6
 
 ### Patch Changes
