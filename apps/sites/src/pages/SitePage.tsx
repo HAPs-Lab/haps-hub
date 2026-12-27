@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { useAuth } from 'core/auth';
-import { canEdit, canView, type Person, type Site, type SiteContact } from 'core/data';
+import { canEdit, fetchPeopleWithDetails, type PersonWithDetails, type Site, type SiteContact } from 'core/data';
 import {
   Avatar,
   BackLink,
@@ -12,9 +12,9 @@ import {
   IconBadge,
   IconButton,
   Notice,
+  OpenIn,
   PendingBar,
   PendingChip,
-  recordUrl,
   Skeleton,
   useConfirm,
   type Tone,
@@ -36,7 +36,7 @@ import {
   UserPlus,
   type LucideIcon,
 } from 'core/ui/icons';
-import { deleteSite, fetchContacts, fetchPeople } from '../data';
+import { deleteSite, fetchContacts } from '../data';
 import { typeLook, useLoad, useSites } from '../hooks';
 import { formatPosition, labelOf, listFor, siteError } from '../logic';
 import { WorldMap } from '../map/WorldMap';
@@ -108,6 +108,7 @@ export function SitePage({
         <h1>{site.name}</h1>
         <div className="hh-row">
           {access?.is_admin && <IconButton icon={Trash2} label="Delete" tone="red" onClick={() => void onDelete(site)} />}
+          <OpenIn small={false} app="sample-bank" page="site_samples" id={site.id} label="Samples" />
           {canEdit(access, 'sites') && (
             <ButtonLink kind="primary" icon={Pencil} href={`#/site/${site.id}/edit`}>
               Edit
@@ -215,7 +216,7 @@ const byCurrent = (a: SiteContact, b: SiteContact) => Number(!!a.ended_on) - Num
 function Contacts({ site, openContact }: { site: Site; openContact?: string }) {
   const { access } = useAuth();
   const load = useCallback(async () => {
-    const [contacts, people] = await Promise.all([fetchContacts(site.id), fetchPeople()]);
+    const [contacts, people] = await Promise.all([fetchContacts(site.id), fetchPeopleWithDetails()]);
     return { contacts: contacts.sort(byCurrent), people };
   }, [site.id]);
   const { data, error, reload } = useLoad(load);
@@ -257,6 +258,7 @@ function Contacts({ site, openContact }: { site: Site; openContact?: string }) {
       />
       <EditContactDialog
         contact={open ?? null}
+        person={open && personOf(open)}
         name={(open && personOf(open)?.full_name) ?? 'Contact'}
         onClose={() => setOpenId(null)}
         onSaved={() => {
@@ -268,11 +270,10 @@ function Contacts({ site, openContact }: { site: Site; openContact?: string }) {
   );
 }
 
-function ContactRow({ contact, person, onOpen }: { contact: SiteContact; person?: Person; onOpen: () => void }) {
+function ContactRow({ contact, person, onOpen }: { contact: SiteContact; person?: PersonWithDetails; onOpen: () => void }) {
   const { access } = useAuth();
   const name = person?.full_name ?? 'Unknown person';
   const past = !!contact.ended_on;
-  const page = canView(access, 'people') && person ? recordUrl('people', person.id) : undefined;
   const dates = [contact.started_on && `from ${contact.started_on}`, contact.ended_on && `until ${contact.ended_on}`];
   const meta = [person?.affiliation, person?.phone, ...dates].filter(Boolean).join(' · ');
   return (
@@ -280,8 +281,8 @@ function ContactRow({ contact, person, onOpen }: { contact: SiteContact; person?
       <Avatar name={name} initials={person?.initials} tone="green" quiet={past} />
       <div className="hh-head__text">
         <div className="hh-row">
-          {page ? <a href={page}>{name}</a> : name}
-          <PendingChip pending={contact.needs_review} />
+          {name}
+          <PendingChip pending={contact.needs_review || !!person?.needs_review} />
           {past && <Chip>Past</Chip>}
         </div>
         {meta && <p className="hh-meta">{meta}</p>}
@@ -307,6 +308,7 @@ function ContactRow({ contact, person, onOpen }: { contact: SiteContact; person?
             <Mail aria-hidden="true" />
           </a>
         )}
+        {person && <OpenIn iconOnly app="people" page="people" id={person.id} label={`Open ${name} in People`} />}
         <IconButton icon={canEdit(access, 'sites') ? Pencil : History} label={`Details of ${name}`} onClick={onOpen} />
       </div>
     </li>

@@ -2,7 +2,7 @@
 
 The HAPs Hub Sampling Sites app, served at `https://haps-lab.github.io/haps-hub/sites/`.
 
-- **Who uses it:** Sites viewers (see, search, export), contributors (add and edit, waiting
+- **Who uses it:** lab members, students and Sites viewers (see, search, export), contributors (add and edit, waiting
   for approval), editors (add, edit, approve and deny) and the Hub admin (also import and delete).
 - **Screens:**
   - **One tab per project** (`#/p/<code>`): cards or a map, search, filters by type, region and
@@ -13,12 +13,13 @@ The HAPs Hub Sampling Sites app, served at `https://haps-lab.github.io/haps-hub/
   - **Projects** (`#/projects`, `#/project/<id>`): networks and projects; add and edit.
   - **Import** (`#/import`, admin): sites from an Excel file, with a preview.
 - **Tables it owns:** `sites`, `site_contacts`, `projects` (history is in `audit_log` under app `sites`).
-- **Tables it reads:** `people`, `vocab` (lists `region`, `site_type`, `site_status`), `audit_log`.
+- **Tables and functions it reads:** `people`, `people_details()`, `vocab` (lists `region`, `site_type`, `site_status`), `audit_log`.
 - **Rules kept by the database** (not by these screens): the site code is always project code +
   region + number (`GAPS_AF04`), or a typed code for projects without regions; codes are unique;
   region, type and status must be in the lists; the time zone must exist; a project with sites
   keeps its code; contributors' changes are pending; only the admin deletes. Sites contributors
-  may add people of the kind "Site contact", and no others.
+  may add people of the kind "Site contact" and correct their name, organisation, phone and email, and no others.
+  That waits for a People editor; what Sites editors do with contacts does not.
 
 ## How it works
 

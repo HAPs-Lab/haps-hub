@@ -8,6 +8,7 @@ export * from './history';
 export * from './years';
 export * from './errors';
 export * from './save';
+export * from './people';
 export * from './time';
 export * from './paging';
 export * from './linked';

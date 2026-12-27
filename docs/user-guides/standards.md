@@ -4,7 +4,7 @@
 
 The lab's register of chemical standards: what is in each one, how it was made and which vials are left.
 
-You need a Standards role to open it. **Viewers** see, search and export. **Contributors** also
+Lab members and students can open it; others need a Standards role. **Viewers** see, search and export. **Contributors** also
 add and edit; their changes are marked as pending until an editor approves them. **Editors** add
 and edit without approval, and approve or deny (see [Review](hub.md#for-editors-review)).
 

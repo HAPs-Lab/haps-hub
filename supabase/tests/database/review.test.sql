@@ -12,13 +12,13 @@ insert into auth.users (id, email, raw_user_meta_data, aud, role) values
   ('00000000-0000-4000-b000-000000000003', 'viewer@example.org',  '{"full_name":"People Viewer"}',      'authenticated', 'authenticated'),
   ('00000000-0000-4000-b000-000000000004', 'editor@example.org',  '{"full_name":"Sites Editor"}',       'authenticated', 'authenticated'),
   ('00000000-0000-4000-b000-000000000005', 'peoed@example.org',   '{"full_name":"People Editor"}',      'authenticated', 'authenticated'),
-  ('00000000-0000-4000-b000-000000000006', 'peoco@example.org',   '{"full_name":"People Contributor"}', 'authenticated', 'authenticated');
+  ('00000000-0000-4000-b000-000000000006', 'peoco@example.org',   '{"full_name":"Second Sites Contributor"}', 'authenticated', 'authenticated');
 insert into public.hub_admin (person_id) select id from public.people where email = 'admin@example.org';
 insert into public.app_roles (person_id, app, role)
   select p.id, r.app, r.role from public.people p
   join (values ('student@example.org', 'sites',  'contributor'), ('viewer@example.org', 'people', 'viewer'),
                ('editor@example.org',  'sites',  'editor'),      ('peoed@example.org',  'people', 'editor'),
-               ('peoco@example.org',   'people', 'contributor')) as r (email, app, role) on r.email = p.email;
+               ('peoco@example.org',   'sites',  'contributor')) as r (email, app, role) on r.email = p.email;
 select throws_ok(
   $$insert into public.app_roles (person_id, app, role) select id, 'sites', 'boss' from public.people where email = 'viewer@example.org'$$,
   '23514', null, 'only the known roles exist');
@@ -45,10 +45,12 @@ select is((select count(*)::int from public.projects where needs_review), 25, 'a
 select throws_ok($$select public.approve_changes(public.zz_ids('BATCH-%'))$$, '42501', null, 'a contributor cannot approve');
 select throws_ok($$select public.deny_changes(public.zz_ids('BATCH-%'))$$, '42501', null, '... or deny');
 
+select set_config('test.batch', array_to_string(public.zz_ids('BATCH-%'), ','), true);
+
 select public.zz_as(3);
-select throws_ok($$select public.approve_changes(array(select generate_series(1, 200)::bigint))$$, '42501', null, 'a viewer of another app cannot approve');
+select throws_ok($$select public.approve_changes(string_to_array(current_setting('test.batch'), ',')::bigint[])$$, '42501', null, 'a viewer of another app cannot approve');
 select public.zz_as(5);
-select throws_ok($$select public.approve_changes(array(select generate_series(1, 200)::bigint))$$, '42501', null, 'an editor of another app cannot approve');
+select throws_ok($$select public.approve_changes(string_to_array(current_setting('test.batch'), ',')::bigint[])$$, '42501', null, 'an editor of another app cannot approve');
 
 select public.zz_as(4);
 select is(public.approve_changes(public.zz_ids('BATCH-1%')), 11, 'the editor approves a selection (1, 10 to 19)');
@@ -58,7 +60,7 @@ select is((select count(*)::int from public.projects where code = 'BATCH-2'), 0,
 select is(public.approve_changes(public.zz_ids('BATCH-%')), 13, 'the rest are approved together');
 select is((select count(*)::int from public.projects where needs_review), 0, 'nothing is pending');
 select is((select reviewed_by from public.audit_log where new_values ->> 'code' = 'BATCH-1'),
-  (select id from public.people where email = 'editor@example.org'), 'the history says who approved');
+  (select id from public.people where full_name = 'Sites Editor'), 'the history says who approved');
 
 -- Editors' own work needs no review.
 select lives_ok($$insert into public.projects (code, name) values ('ED', 'By an editor')$$, 'an editor adds a record');
@@ -105,13 +107,14 @@ delete from public.projects where code = 'GONE';
 select is((select review_status from public.audit_log where action = 'insert' and new_values ->> 'code' = 'GONE'), 'rolled_back', 'a deleted record leaves nothing pending');
 
 -- ---------------------------------------------------------------------------
--- People: contributors too, but reviews never give extra rights.
+-- People: site contacts added by Sites contributors wait too, and reviews never give
+-- extra rights.
 -- ---------------------------------------------------------------------------
 select public.zz_as(6);
-select lives_ok($$insert into public.people (full_name, kind) values ('New Operator', 'site_contact')$$, 'a contributor adds a person');
+select lives_ok($$insert into public.people (full_name, kind) values ('New Operator', 'site_contact')$$, 'a Sites contributor adds a site contact');
 select ok((select needs_review from public.people where full_name = 'New Operator'), '... pending');
-select throws_ok($$update public.people set phone = '1' where email = 'admin@example.org'$$, '42501', null, 'a contributor cannot change the admin');
-select lives_ok($$insert into public.people (full_name, kind) values ('Wrong Entry', 'visitor')$$, 'a contributor adds another');
+select throws_ok($$insert into public.people (full_name, kind) values ('Not Mine', 'visitor')$$, '42501', null, '... but nobody else');
+select lives_ok($$insert into public.people (full_name, kind) values ('Wrong Entry', 'site_contact')$$, 'a contributor adds another');
 
 select public.zz_as(5);
 select is(public.approve_changes(public.zz_ids('New Operator')), 1, 'a People editor approves');
@@ -130,18 +133,18 @@ select throws_ok($$select public.rollback_record(-1)$$, '42501', null, 'an unkno
 
 -- Restoring an old version of a person keeps their login.
 select public.zz_as(1);
-update public.people set user_id = null where email = 'viewer@example.org';
-update public.people set full_name = 'Old Spelling' where email = 'viewer@example.org';
+update public.people set user_id = null where full_name = 'People Viewer';
+update public.people set full_name = 'Old Spelling' where full_name = 'People Viewer';
 update public.people set full_name = 'New Spelling', user_id = '00000000-0000-4000-b000-000000000003'
-  where email = 'viewer@example.org';
+  where full_name = 'Old Spelling';
 select public.zz_as(5);
 select lives_ok(
   $$select public.rollback_record(
       (select max(id) from public.audit_log where table_name = 'people' and new_values ->> 'full_name' = 'Old Spelling'), 'after')$$,
   'an editor restores an old version of a person');
-select is((select full_name from public.people where email = 'viewer@example.org'), 'Old Spelling', '... the name is restored');
-select is((select user_id from public.people where email = 'viewer@example.org'),
-  '00000000-0000-4000-b000-000000000003'::uuid, '... and the login stays linked');
+select is((select count(*)::int from public.people where full_name = 'Old Spelling'), 1, '... the name is restored');
+select ok((select d.has_login from public.people_details() d join public.people p using (id) where p.full_name = 'Old Spelling'),
+  '... and the login stays linked');
 
 -- ---------------------------------------------------------------------------
 -- The admin row and list codes.
@@ -163,10 +166,10 @@ select lives_ok(
   'its label can change and it can be retired');
 
 -- ---------------------------------------------------------------------------
--- Who reads the history (same rules as before).
+-- Who reads the history. That of people, roles and the admin role: see people_details.test.sql.
 -- ---------------------------------------------------------------------------
 select public.zz_as(3);
-select ok((select count(*) from public.audit_log where app = 'people') > 0, 'a People viewer reads the People history');
+select ok((select count(*) from public.audit_log where app = 'people') > 0, 'a People viewer reads the history of the lists');
 select is((select count(*)::int from public.audit_log where app is distinct from 'people'), 0, '... and no other app''s');
 reset role;
 delete from public.app_roles;

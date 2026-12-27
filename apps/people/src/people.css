@@ -49,6 +49,46 @@
   min-height: var(--control);
 }
 
+.pp-roles__all {
+  padding-bottom: var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+}
+
+.pp-line {
+  display: block;
+}
+
+/* In other apps: what it is on the left, buttons next to it; below it on phones. */
+.pp-elsewhere {
+  margin: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.pp-elsewhere > div {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr);
+  gap: var(--space-1) var(--gap);
+  align-items: baseline;
+}
+
+.pp-elsewhere dt {
+  color: var(--color-text-muted);
+}
+
+.pp-elsewhere dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+@media (max-width: 30rem) {
+  .pp-elsewhere > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 /* On phones the options are icons only, so the chosen one is named under the app. */
 .pp-role {
   display: none;
@@ -126,6 +166,14 @@
   margin: 0;
   padding: 0;
   min-width: 0;
+}
+
+.pp-kinds:disabled .hh-pick:not(:has(:checked)) {
+  opacity: 0.45;
+}
+
+.pp-kinds:disabled .hh-pick {
+  cursor: not-allowed;
 }
 
 .pp-kinds legend {

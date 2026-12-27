@@ -3,7 +3,7 @@ import { AppBadge, appLook, Avatar, Chip, Empty, List, ListItem, Notice, Pick, R
 import { Crown } from 'core/ui/icons';
 import { fetchApps, fetchRoles } from '../data';
 import { kindLook, useLoad, usePeople } from '../hooks';
-import { byName, roleApps } from '../logic';
+import { byName, effectiveRole, roleApps } from '../logic';
 
 /** The more somebody can do, the fuller the icon. */
 const BADGE = { viewer: 'outline', contributor: 'soft', editor: 'full' } as const;
@@ -26,9 +26,13 @@ export function AccessPage() {
       .map((person) => ({
         person,
         isAdmin: person.id === adminId,
-        roles: data.roles.filter((r) => r.person_id === person.id),
+        roles: data.apps.flatMap((a) => {
+          const role = effectiveRole(person.kind, data.roles.find((r) => r.person_id === person.id && r.app === a.key)?.role);
+          return role === 'none' ? [] : [{ app: a.key, role }];
+        }),
+        given: data.roles.some((r) => r.person_id === person.id),
       }))
-      .filter((r) => r.person.user_id || r.roles.length > 0)
+      .filter((r) => r.person.has_login || r.given)
       .filter((r) => !app || r.isAdmin || r.roles.some((x) => x.app === app))
       .sort((a, b) => byName(a.person, b.person));
   }, [people.data, data, app]);
@@ -69,7 +73,7 @@ export function AccessPage() {
                 href={`#/person/${person.id}`}
                 lead={<Avatar name={person.full_name} initials={person.initials} tone={kindLook(person.kind).tone} />}
                 title={person.full_name}
-                meta={!person.user_id ? 'No login yet' : roles.length === 0 && !isAdmin ? 'No apps yet' : undefined}
+                meta={!person.has_login ? 'No login yet' : roles.length === 0 && !isAdmin ? 'No apps yet' : undefined}
                 trail={
                   isAdmin ? (
                     <Chip icon={Crown} tone="amber">

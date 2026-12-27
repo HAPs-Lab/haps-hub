@@ -9,7 +9,7 @@ export function appUrl(key: string, path = key): string {
 
 export const HUB_HREF = appUrl('hub');
 
-/** The page of a record in its app, for tables that have one. */
+/** Pages other apps link to, by table; and a few that show something else about a record. */
 const RECORD_PAGES: Record<string, (id: string) => string> = {
   people: (id) => `${appUrl('people')}#/person/${id}`,
   sites: (id) => `${appUrl('sites')}#/site/${id}`,
@@ -21,6 +21,8 @@ const RECORD_PAGES: Record<string, (id: string) => string> = {
   calibration_curves: (id) => `${appUrl('standards')}#/curve/${id}`,
   samples: (id) => `${appUrl('sample-bank')}#/sample/${id}`,
   sample_events: (id) => `${appUrl('sample-bank')}#/event/${id}`,
+  /** The samples of a site. */
+  site_samples: (id) => `${appUrl('sample-bank')}#/site/${id}`,
   projects: (id) => `${appUrl('sites')}#/project/${id}`,
 };
 

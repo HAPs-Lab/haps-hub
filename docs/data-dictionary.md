@@ -19,7 +19,7 @@ Row-level security: **on**. Policies: `app_roles_select` (select), `app_roles_wr
 | `id` | uuid | yes |  | Internal key. |
 | `person_id` | uuid | yes | people.id | The person. |
 | `app` | text | yes | apps.key | The app key. |
-| `role` | text | yes |  | viewer, contributor or editor. |
+| `role` | text | yes |  | viewer, contributor or editor; in the app people only viewer or editor. |
 | `created_at` | timestamp with time zone | yes |  | Set by the database. |
 | `created_by` | uuid |  | people.id | Set by the database. |
 | `updated_at` | timestamp with time zone | yes |  | Set by the database. |

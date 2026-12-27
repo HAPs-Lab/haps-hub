@@ -9,7 +9,8 @@ account or forgot your password, ask the Hub admin.
 
 ## Your apps
 
-Each tile is an app you can open. The smaller ones under **Coming soon** are not built
+Each tile is an app you can open. Lab members and students can look at all of them; the admin gives you more in the
+apps where you add or change things. The smaller ones under **Coming soon** are not built
 yet. A tile with an arrow, like GAPS Globe, opens in a new tab.
 
 The mark at the top left always brings you back here.
@@ -20,7 +21,13 @@ Click the circle with your initials, at the top right:
 
 - **My account** shows your apps and whether you can view or edit them. **Change
   password** is there too (at least 12 characters); do it if you were given a temporary one.
+  Under **My details**, **Edit** corrects your phone, contact email and organisation. It counts at once.
 - **Sign out** signs you out on this device only.
+
+## Going from app to app
+
+Small coloured buttons open something in another app: a person in People (orange), a site in Sampling Sites (green),
+a standard (pink) or the samples of a site (blue). You only see buttons to apps you can open.
 
 ## Pending changes and history
 

@@ -2,6 +2,19 @@
 
 One entry per migration, newest first. Each names the apps it affects.
 
+## 20261227180000_people_details
+
+- **Affects:** people, sites (contacts), hub (My account), sample-bank (contacts).
+- New `people_details()`: phone, email, notes and whether someone has a login, for those who may see them. New
+  `update_my_details()`: one's own phone, email and organisation, without approval.
+- People has viewers and editors only; contributors there become viewers.
+- Only the admin changes the kind or Active of someone with a login. Until now a People contributor could take away or give
+  back somebody's access.
+- Sites editors add and correct site contacts without approval, Sites contributors with approval.
+- The history of people, roles and the admin role is for People editors and the admin, and so are other people's roles.
+- A new login that matches nobody starts as a visitor instead of a lab member.
+- The released apps keep working. Tests: `supabase/tests/database/people_details.test.sql`.
+
 ## 20261227150000_sample_bank_tile_live
 
 - **Affects:** hub (the Sample Bank tile), sample-bank.

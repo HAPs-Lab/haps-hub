@@ -23,6 +23,8 @@ export async function updateRecord<T extends { id: string; updated_at: string }>
   table: string,
   loaded: T,
   draft: Partial<T>,
+  /** Columns to give back, for tables where not every column can be read. */
+  columns = '*',
 ): Promise<T> {
   const patch = changedFields(loaded, draft);
   if (Object.keys(patch).length === 0) return loaded;
@@ -31,12 +33,12 @@ export async function updateRecord<T extends { id: string; updated_at: string }>
     .update(patch as Record<string, unknown>)
     .eq('id', loaded.id)
     .eq('updated_at', loaded.updated_at)
-    .select();
+    .select(columns);
   if (!result.error && result.data?.length === 0) {
     const { data: now } = await supabase.from(table).select('updated_at').eq('id', loaded.id).maybeSingle();
     if (now && now.updated_at !== loaded.updated_at) {
       throw new Error('Someone else changed this record while you were editing. Reload the page to see their changes, then make yours again.');
     }
   }
-  return firstSaved(result as { data: T[] | null; error: unknown });
+  return firstSaved(result as unknown as { data: T[] | null; error: unknown });
 }

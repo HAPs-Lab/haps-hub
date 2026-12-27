@@ -5,7 +5,7 @@
 Every sample and blank of the networks: what was sent, what came back, in which freezer it is and what
 happened to it. The app starts with the 2026 samples; older ones come later.
 
-You need a Sample Bank role to open it. **Viewers** see, search and export. **Contributors** and
+Lab members and students can open it; others need a Sample Bank role. **Viewers** see, search and export. **Contributors** and
 **editors** also work with the samples; see [Approval](#approval).
 
 ## The three views

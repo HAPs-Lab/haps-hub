@@ -7,6 +7,7 @@ export { AuditLogItem, ChangeList, HistoryPanel, Log, LogItem, ReviewStatusChip 
 export { List, ListItem } from './List';
 export { appUrl, HUB_HREF, recordUrl } from './links';
 export { appLook, ROLE_LOOKS, type Look, type Tone } from './looks';
+export { OpenIn } from './OpenIn';
 export { Dialog, Disclosure } from './Overlays';
 export { Popover } from './Popover';
 export { SidePanel } from './SidePanel';

@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { useAuth } from 'core/auth';
-import { canEdit, type Person, type SampleEventKind, type SampleRow } from 'core/data';
+import { canEdit, type PersonWithDetails, type SampleEventKind, type SampleRow } from 'core/data';
 import { useLoad } from 'core/ui';
 import { lastPlace, staffOf, type Bank, type Scope } from './bank';
 import { fetchLists } from './data';
@@ -42,7 +42,7 @@ export function useBankState(): { bank: Bank | null; error: string | null } {
     const { projects, sites, contacts, people, vocab } = lists;
     const siteById = new Map(sites.map((s) => [s.id, s]));
     const personById = new Map(people.map((p) => [p.id, p]));
-    const contactsBySite = new Map<string, Person[]>();
+    const contactsBySite = new Map<string, PersonWithDetails[]>();
     for (const c of contacts) {
       const person = personById.get(c.person_id);
       if (!c.ended_on && person) contactsBySite.set(c.site_id, [...(contactsBySite.get(c.site_id) ?? []), person]);

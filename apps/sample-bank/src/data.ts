@@ -4,10 +4,10 @@
  */
 import {
   fetchAll,
+  fetchPeopleWithDetails,
   firstSaved,
   supabase,
   updateRecord,
-  type Person,
   type Project,
   type Sample,
   type SampleEvent,
@@ -30,7 +30,7 @@ export async function fetchLists() {
     supabase.from('projects').select('*').order('start_year').order('code').then((r) => check(r) as Project[]),
     fetchAll<Site>((from, to) => supabase.from('sites').select('*').order('site_code').order('id').range(from, to)),
     fetchAll<SiteContact>((from, to) => supabase.from('site_contacts').select('*').order('id').range(from, to)),
-    fetchAll<Person>((from, to) => supabase.from('people').select('*').order('full_name').order('id').range(from, to)),
+    fetchPeopleWithDetails(),
     supabase
       .from('vocab')
       .select('*')

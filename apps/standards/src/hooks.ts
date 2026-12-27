@@ -1,8 +1,8 @@
 import { useCallback, useMemo } from 'react';
-import { isStandardSource, vialCode, type CalibrationCurve, type Chemical, type Person, type Standard, type VocabEntry } from 'core/data';
+import { fetchPeople, isStandardSource, vialCode, type CalibrationCurve, type Chemical, type Person, type Standard, type VocabEntry } from 'core/data';
 import { useLoad, type Tone } from 'core/ui';
 import { byNewestCurve } from './curve';
-import { fetchChemicals, fetchCurves, fetchLists, fetchPeople, fetchStandards } from './data';
+import { fetchChemicals, fetchCurves, fetchLists, fetchStandards } from './data';
 import { STANDARD_RULES, type Searchable } from './logic';
 import { allContents, type Contents } from './recipe';
 

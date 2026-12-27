@@ -35,14 +35,14 @@ select is((select count(*)::int from public.people), 6, 'no duplicate person was
 insert into public.hub_admin (person_id)
   select id from public.people where email = 'admin@example.org';
 insert into public.app_roles (person_id, app, role)
-  select id, 'people', 'editor' from public.people where email = 'peoed@example.org';
+  select id, 'people', 'editor' from public.people where full_name = 'People Editor';
 insert into public.app_roles (person_id, app, role)
   select id, 'sites', 'viewer' from public.people where email = 'sitevw@example.org';
 insert into public.app_roles (person_id, app, role)
   select id, 'sites', 'contributor' from public.people where email = 'siteed@example.org';
 
 select throws_ok(
-  $$insert into public.hub_admin (person_id) select id from public.people where email = 'peoed@example.org'$$,
+  $$insert into public.hub_admin (person_id) select id from public.people where full_name = 'People Editor'$$,
   '23505', null, 'there can only be one admin row');
 select throws_ok(
   $$update public.hub_admin set person_id = (select id from public.people where full_name = 'Site Operator' and false)$$,
@@ -89,13 +89,13 @@ select ok(public.my_access() -> 'person' <> 'null'::jsonb, 'no role: my_access k
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-a000-000000000003","role":"authenticated"}', true);
 
 select is((select count(*)::int from public.projects), 2, 'viewer sees GAPS and GAPS-MC');
-select is((select count(*)::int from public.people), 6, 'viewer sees everyone (contacts are visible to all with access)');
+select is((select count(*)::int from public.people), 6, 'viewer sees the names of everyone');
 select lives_ok($$update public.projects set name = 'Changed by viewer' where code = 'GAPS'$$, 'viewer update runs');
 select isnt((select name from public.projects where code = 'GAPS'), 'Changed by viewer', '... but changes nothing');
 select throws_ok($$insert into public.projects (code, name) values ('VIEW', 'x')$$, '42501', null, 'viewer cannot add projects');
 select throws_ok($$insert into public.vocab (list, code, label) values ('region', 'XX', 'x')$$, '42501', null, 'viewer cannot edit lists');
 select throws_ok(
-  $$insert into public.app_roles (person_id, app, role) select id, 'sites', 'editor' from public.people where email = 'sitevw@example.org'$$,
+  $$insert into public.app_roles (person_id, app, role) select id, 'sites', 'editor' from public.people where full_name = 'Sites Viewer'$$,
   '42501', null, 'viewer cannot give themself a role');
 select ok((select count(*) from public.audit_log where app = 'sites') > 0, 'sites viewer reads sites history');
 select is((select count(*)::int from public.audit_log where app = 'people'), 0, 'sites viewer cannot read people history');
@@ -112,7 +112,7 @@ select lives_ok(
   'people editor adds a person');
 select is(
   (select created_by from public.people where initials = 'NS'),
-  (select id from public.people where email = 'peoed@example.org'),
+  (select id from public.people where full_name = 'People Editor'),
   'created_by is set by the database, not by the browser');
 select throws_ok($$insert into public.people (full_name, kind) values ('Bad kind', 'alien')$$,
   '23514', null, 'a value outside the person_kind list is refused');
@@ -120,19 +120,19 @@ select throws_ok(
   $$insert into public.people (full_name, user_id) values ('Hijack', '00000000-0000-4000-a000-000000000004')$$,
   '42501', null, 'editor cannot link a login');
 select throws_ok(
-  $$update public.people set user_id = '00000000-0000-4000-a000-000000000002' where email = 'norole@example.org'$$,
+  $$update public.people set user_id = '00000000-0000-4000-a000-000000000002' where full_name = 'norole'$$,
   '42501', null, 'editor cannot move a login');
 select throws_ok(
   $$update public.people set active = false where id = (select person_id from public.hub_admin)$$,
   '42501', null, 'editor cannot change the admin''s record');
 select lives_ok(
-  $$update public.hub_admin set person_id = (select id from public.people where email = 'peoed@example.org')$$,
+  $$update public.hub_admin set person_id = (select id from public.people where full_name = 'People Editor')$$,
   'editor attempt to become admin runs');
 select is(
-  (select p.email from public.hub_admin h join public.people p on p.id = h.person_id), 'admin@example.org',
+  (select p.full_name from public.hub_admin h join public.people p on p.id = h.person_id), 'Test Admin',
   '... but the admin is unchanged');
 select throws_ok(
-  $$insert into public.app_roles (person_id, app, role) select id, 'sites', 'editor' from public.people where email = 'peoed@example.org'$$,
+  $$insert into public.app_roles (person_id, app, role) select id, 'sites', 'editor' from public.people where full_name = 'People Editor'$$,
   '42501', null, 'editor cannot give roles');
 select throws_ok(
   $$insert into public.audit_log (table_name, record_id, action) values ('people', gen_random_uuid(), 'insert')$$,

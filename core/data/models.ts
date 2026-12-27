@@ -16,17 +16,24 @@ export interface StandardColumns {
   updated_by: string | null;
 }
 
+/** What every member may know about a person. */
 export interface Person extends StandardColumns {
-  user_id: string | null;
   full_name: string;
   initials: string | null;
-  email: string | null;
   kind: string;
   affiliation: string | null;
-  phone: string | null;
   active: boolean;
-  notes: string | null;
   needs_review: boolean;
+}
+
+/** From people_details(), only for those who may see them. */
+export interface PersonDetails {
+  id: string;
+  email: string | null;
+  phone: string | null;
+  /** Only for People editors and the admin, like has_login. */
+  notes: string | null;
+  has_login: boolean | null;
 }
 
 export interface HubApp extends StandardColumns {
@@ -136,7 +143,7 @@ export interface AuditEntry {
 
 /** What the signed-in person may do, as returned by the my_access() function. */
 export interface Access {
-  person: Pick<Person, 'id' | 'full_name' | 'initials' | 'email'> | null;
+  person: (Pick<Person, 'id' | 'full_name' | 'initials' | 'affiliation'> & Pick<PersonDetails, 'email' | 'phone'>) | null;
   is_admin: boolean;
   roles: { app: string; role: AppRole }[];
 }

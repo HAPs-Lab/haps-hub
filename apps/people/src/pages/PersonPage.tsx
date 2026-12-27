@@ -1,10 +1,11 @@
 import { useCallback, useState, type ReactNode } from 'react';
 import { useAuth } from 'core/auth';
-import { canEdit, type AppRole, type Person } from 'core/data';
+import { canEdit, canReview, isLabKind, dayText, type AppRole, type PersonWithDetails } from 'core/data';
 import {
   AppBadge,
   Avatar,
   BackLink,
+  HUB_HREF,
   Button,
   ButtonLink,
   Chip,
@@ -15,6 +16,7 @@ import {
   Log,
   LogItem,
   Notice,
+  OpenIn,
   PendingBar,
   ROLE_LOOKS,
   Segmented,
@@ -26,10 +28,12 @@ import {
 } from 'core/ui';
 import {
   Building2,
+  ChevronDown,
   Crown,
   History,
   KeyRound,
   Link2,
+  LayoutGrid,
   Link2Off,
   Lock,
   Mail,
@@ -41,9 +45,9 @@ import {
   Trash2,
   type LucideIcon,
 } from 'core/ui/icons';
-import { deletePerson, fetchApps, fetchLogins, fetchRoleHistory, fetchRoles, setPersonLogin, setRole } from '../data';
+import { deletePerson, fetchApps, fetchElsewhere, fetchLogins, fetchRoleHistory, fetchRoles, setPersonLogin, setRole } from '../data';
 import { kindLook, useLoad, usePeople, usePersonKinds } from '../hooks';
-import { peopleError, roleApps } from '../logic';
+import { effectiveRole, peopleError, roleApps, rolesFor, storedRole } from '../logic';
 import { goTo } from '../nav';
 
 export function PersonPage({ personId }: { personId: string }) {
@@ -66,10 +70,12 @@ export function PersonPage({ personId }: { personId: string }) {
 
   const isAdmin = !!access?.is_admin;
   const isAdminRecord = person.id === data.adminId;
+  const isEditor = canReview(access, 'people');
+  const isMe = person.id === access?.person?.id;
   const mayEdit = canEdit(access, 'people') && (!isAdminRecord || isAdmin);
   const look = kindLook(person.kind);
 
-  async function onDelete(p: Person) {
+  async function onDelete(p: PersonWithDetails) {
     const ok = await confirm({
       title: `Delete ${p.full_name}?`,
       text: 'Only for entries made by mistake. If they have left, edit them and switch Active off instead.',
@@ -98,6 +104,11 @@ export function PersonPage({ personId }: { personId: string }) {
           {mayEdit && (
             <ButtonLink kind="primary" icon={Pencil} href={`#/person/${person.id}/edit`}>
               Edit
+            </ButtonLink>
+          )}
+          {isMe && !mayEdit && (
+            <ButtonLink icon={Pencil} href={`${HUB_HREF}#/account`}>
+              My details
             </ButtonLink>
           )}
         </div>
@@ -147,17 +158,21 @@ export function PersonPage({ personId }: { personId: string }) {
         </ul>
       </section>
 
-      <RolesSection person={person} isAdminRecord={isAdminRecord} />
+      <ElsewhereSection personId={person.id} />
+
+      {isEditor && <RolesSection person={person} isAdminRecord={isAdminRecord} />}
 
       {isAdmin && <LoginSection person={person} isAdminRecord={isAdminRecord} onChange={reload} />}
 
-      <Disclosure title="History" icon={History} tone="stone">
-        <div className="hh-stack">
-          {/* Remounted after a save, so it always includes the latest change. */}
-          <HistoryPanel key={person.updated_at} app="people" table="people" recordId={person.id} onRestored={reload} />
-          <RoleHistory personId={person.id} />
-        </div>
-      </Disclosure>
+      {isEditor && (
+        <Disclosure title="History" icon={History} tone="stone">
+          <div className="hh-stack">
+            {/* Remounted after a save, so it always includes the latest change. */}
+            <HistoryPanel key={person.updated_at} app="people" table="people" recordId={person.id} onRestored={reload} />
+            <RoleHistory personId={person.id} />
+          </div>
+        </Disclosure>
+      )}
       {confirmDialog}
     </div>
   );
@@ -183,13 +198,70 @@ function Fact({
   return <li>{href ? <a href={href}>{body}</a> : body}</li>;
 }
 
-const ROLE_OPTIONS: SegmentOption<AppRole | 'none'>[] = [
-  { value: 'none', label: 'None', icon: MinusCircle, tone: 'stone' },
-  ...(['viewer', 'contributor', 'editor'] as const).map((value) => ({ value, ...ROLE_LOOKS[value] })),
-];
+const FIRST_SHOWN = 6;
+
+/** What this person has to do with in other apps, as buttons that open it there. */
+function ElsewhereSection({ personId }: { personId: string }) {
+  const { access } = useAuth();
+  const load = useCallback(() => fetchElsewhere(personId, access), [personId, access]);
+  const { data, error } = useLoad(load);
+  if (error) return <Notice kind="error">{error}</Notice>;
+  if (!data) return null;
+  const groups = [
+    {
+      title: 'Contact of',
+      app: 'sites',
+      page: 'sites',
+      items: data.sites.map((s) => ({ id: s.id, label: s.until ? `${s.code}, until ${s.until.slice(0, 4)}` : s.code })),
+    },
+    { title: 'Leads', app: 'sites', page: 'projects', items: data.projects.map((p) => ({ id: p.id, label: p.code })) },
+    { title: 'Standards made', app: 'standards', page: 'standards', items: data.standards.map((s) => ({ id: s.id, label: s.code })) },
+    { title: 'Curves made', app: 'standards', page: 'calibration_curves', items: data.curves.map((c) => ({ id: c.id, label: c.prepared_on ? `${c.name}, ${dayText(c.prepared_on)}` : c.name })) },
+  ].filter((g) => g.items.length > 0);
+  if (!groups.length) return null;
+  return (
+    <section className="hh-card hh-stack">
+      <h2>In other apps</h2>
+      <dl className="pp-elsewhere">
+        {groups.map((g) => (
+          <ElsewhereGroup key={g.title} {...g} />
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+function ElsewhereGroup({ title, app, page, items }: { title: string; app: string; page: string; items: { id: string; label: string }[] }) {
+  const [all, setAll] = useState(false);
+  const shown = all ? items : items.slice(0, FIRST_SHOWN);
+  return (
+    <div>
+      <dt>{title}</dt>
+      <dd>
+        {shown.map((i) => (
+          <OpenIn key={i.id} app={app} page={page} id={i.id} label={i.label} />
+        ))}
+        {shown.length < items.length && (
+          <Button small icon={ChevronDown} onClick={() => setAll(true)}>
+            All {items.length}
+          </Button>
+        )}
+      </dd>
+    </div>
+  );
+}
+
+const ROLE_OPTIONS: Record<AppRole | 'none', SegmentOption<AppRole | 'none'>> = {
+  none: { value: 'none', label: 'None', icon: MinusCircle, tone: 'stone' },
+  viewer: { value: 'viewer', ...ROLE_LOOKS.viewer },
+  contributor: { value: 'contributor', ...ROLE_LOOKS.contributor },
+  editor: { value: 'editor', ...ROLE_LOOKS.editor },
+};
+
+const ALL_APPS = 'all';
 
 /** The person's role in each app; the admin changes them here. */
-function RolesSection({ person, isAdminRecord }: { person: Person; isAdminRecord: boolean }) {
+function RolesSection({ person, isAdminRecord }: { person: PersonWithDetails; isAdminRecord: boolean }) {
   const { access, refreshAccess } = useAuth();
   const isAdmin = !!access?.is_admin;
   const load = useCallback(async () => {
@@ -200,11 +272,11 @@ function RolesSection({ person, isAdminRecord }: { person: Person; isAdminRecord
   const [saving, setSaving] = useState<string | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
 
-  async function change(app: string, role: AppRole | 'none') {
-    setSaving(app);
+  async function change(row: string, apps: string[], role: AppRole | 'none') {
+    setSaving(row);
     setSaveError(null);
     try {
-      await setRole(person.id, app, role);
+      await setRole(person.id, apps, storedRole(person.kind, role));
       reload();
       if (person.id === access?.person?.id) await refreshAccess();
     } catch (e) {
@@ -214,7 +286,10 @@ function RolesSection({ person, isAdminRecord }: { person: Person; isAdminRecord
     }
   }
 
-  const roleOf = (app: string) => data?.roles.find((r) => r.app === app)?.role ?? 'none';
+  const roleOf = (app: string) => effectiveRole(person.kind, data?.roles.find((r) => r.app === app)?.role);
+  // People is left out: its editors see everyone's private details, so that is a choice of its own.
+  const others = (data?.apps ?? []).map((a) => a.key).filter((key) => key !== 'people');
+  const sameRole = others.every((key) => roleOf(key) === roleOf(others[0]!)) ? roleOf(others[0] ?? '') : null;
   const shownApps = isAdmin ? data?.apps : data?.apps.filter((a) => roleOf(a.key) !== 'none');
 
   return (
@@ -225,12 +300,32 @@ function RolesSection({ person, isAdminRecord }: { person: Person; isAdminRecord
       ) : !person.active ? (
         <Notice>Marked as left, so these roles have no effect.</Notice>
       ) : (
-        !person.user_id && <Notice>No login yet: these roles start working once there is one.</Notice>
+        !person.has_login && <Notice>No login yet: these roles start working once there is one.</Notice>
       )}
       {(saveError ?? error) && <Notice kind="error">{saveError ?? error}</Notice>}
       {!data && !error && <Skeleton rows={3} />}
+      {isAdmin && data && isLabKind(person.kind) && (
+        <p className="hh-small hh-muted">Lab members and students see every app. Give more only where they add, edit or approve.</p>
+      )}
       {shownApps?.length === 0 && <p className="hh-muted">No apps.</p>}
       <ul className="pp-roles">
+        {isAdmin && data && (
+          <li className="pp-roles__all">
+            <IconBadge icon={LayoutGrid} tone="teal" look="soft" />
+            <span className="hh-grow">
+              All apps
+              <span className="hh-meta pp-line">Except People</span>
+            </span>
+            <Segmented
+              label="Role in all apps except People"
+              compact
+              value={sameRole ?? ''}
+              disabled={saving !== null}
+              options={rolesFor(person.kind, ALL_APPS).map((r) => ROLE_OPTIONS[r])}
+              onChange={(r) => r && void change(ALL_APPS, others, r)}
+            />
+          </li>
+        )}
         {shownApps?.map((app) => {
           const role = roleOf(app.key);
           return (
@@ -245,9 +340,9 @@ function RolesSection({ person, isAdminRecord }: { person: Person; isAdminRecord
                   label={`Role in ${app.name}`}
                   compact
                   value={role}
-                  disabled={saving === app.key}
-                  options={ROLE_OPTIONS}
-                  onChange={(r) => void change(app.key, r)}
+                  disabled={saving !== null}
+                  options={rolesFor(person.kind, app.key).map((r) => ROLE_OPTIONS[r])}
+                  onChange={(r) => void change(app.key, [app.key], r)}
                 />
               ) : (
                 role !== 'none' && (
@@ -270,7 +365,7 @@ function LoginSection({
   isAdminRecord,
   onChange,
 }: {
-  person: Person;
+  person: PersonWithDetails;
   isAdminRecord: boolean;
   onChange: () => void;
 }) {
@@ -280,7 +375,7 @@ function LoginSection({
   const [saveError, setSaveError] = useState<string | null>(null);
   const [confirmDialog, confirm] = useConfirm();
 
-  const mine = logins?.find((l) => l.user_id === person.user_id);
+  const mine = logins?.find((l) => l.person_id === person.id);
   const free = (logins ?? []).filter((l) => !l.person_id);
 
   async function save(userId: string | null) {
@@ -313,7 +408,7 @@ function LoginSection({
       <h2>Login</h2>
       {(saveError ?? error) && <Notice kind="error">{saveError ?? error}</Notice>}
       {!logins && !error && <Skeleton rows={1} />}
-      {logins && person.user_id && (
+      {logins && person.has_login && (
         <div className="hh-head">
           <IconBadge icon={KeyRound} tone="green" look="soft" />
           <div className="hh-head__text">
@@ -339,7 +434,7 @@ function LoginSection({
           )}
         </div>
       )}
-      {logins && !person.user_id && (
+      {logins && !person.has_login && (
         <>
           <p className="hh-small hh-muted">
             Create one in Supabase with this person&rsquo;s email and it links by itself (

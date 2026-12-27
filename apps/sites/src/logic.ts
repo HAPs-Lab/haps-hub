@@ -93,10 +93,12 @@ export const SITE_RULES: ErrorRules = {
   '23505': (where) => {
     if (where.includes('sites_site_code_key')) return 'Another site already has this code.';
     if (where.includes('code_gmp')) return 'Another site already has this GMP code.';
+    if (where.includes('people_email')) return 'Another person already has this email.';
     if (where.includes('site_contacts')) return 'This person is already a contact of this site.';
     if (where.includes('projects')) return 'Another project already has this code.';
     return undefined;
   },
+  '23514': (where) => (where.includes('people_email_check') ? 'That email does not look right.' : undefined),
   '23503': () => 'Other records point to this one, so it cannot be deleted. Change its status instead.',
 };
 

@@ -1,6 +1,6 @@
 import { useCallback, useState, type FormEvent } from 'react';
 import { useAuth } from 'core/auth';
-import type { Person } from 'core/data';
+import type { Person, PersonWithDetails } from 'core/data';
 import {
   Avatar,
   Button,
@@ -18,7 +18,7 @@ import {
 } from 'core/ui';
 import { ArrowUpRight, Crown, History, KeyRound, Link2 } from 'core/ui/icons';
 import { fetchAdminHistory, fetchLogins, handOverAdmin, setPersonLogin, type LoginRow } from '../data';
-import { kindLook, useLoad, usePeople } from '../hooks';
+import { kindLook, useLoad, usePeople, usePersonKinds } from '../hooks';
 import { byName, peopleError } from '../logic';
 import { goTo } from '../nav';
 
@@ -28,6 +28,7 @@ const RUNBOOKS = 'https://github.com/HAPs-Lab/haps-hub/blob/main/docs/runbooks';
 export function AdminPage() {
   const people = usePeople();
   const logins = useLoad(fetchLogins);
+  const kinds = usePersonKinds();
   const [linking, setLinking] = useState<LoginRow | null>(null);
   const [handingOver, setHandingOver] = useState(false);
 
@@ -66,7 +67,8 @@ export function AdminPage() {
                 )
               }
               title={person?.full_name ?? l.email}
-              meta={person ? l.email : 'Not linked to anyone'}
+              // The kind decides what they see, so it can be checked for everybody here.
+              meta={person ? `${kinds.label(person.kind)} · ${l.email}` : 'Not linked to anyone'}
               trail={
                 person ? (
                   <span className="hh-meta">{l.last_sign_in_at ? <When date={l.last_sign_in_at} /> : 'Never here'}</span>
@@ -111,7 +113,7 @@ export function AdminPage() {
         {linking && (
           <LinkLogin
             login={linking}
-            candidates={everyone.filter((p) => !p.user_id && p.active).sort(byName)}
+            candidates={everyone.filter((p) => !p.has_login && p.active).sort(byName)}
             onDone={() => {
               setLinking(null);
               reloadAll();
@@ -123,7 +125,7 @@ export function AdminPage() {
   );
 }
 
-function LinkLogin({ login, candidates, onDone }: { login: LoginRow; candidates: Person[]; onDone: () => void }) {
+function LinkLogin({ login, candidates, onDone }: { login: LoginRow; candidates: PersonWithDetails[]; onDone: () => void }) {
   const [pick, setPick] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -166,9 +168,9 @@ function LinkLogin({ login, candidates, onDone }: { login: LoginRow; candidates:
   );
 }
 
-function HandOver({ adminRowId, adminId, people }: { adminRowId: string; adminId: string | null; people: Person[] }) {
+function HandOver({ adminRowId, adminId, people }: { adminRowId: string; adminId: string | null; people: PersonWithDetails[] }) {
   const { refreshAccess } = useAuth();
-  const candidates = people.filter((p) => p.active && p.user_id && p.id !== adminId).sort(byName);
+  const candidates = people.filter((p) => p.active && p.has_login && p.id !== adminId).sort(byName);
   const [pick, setPick] = useState('');
   const [confirmName, setConfirmName] = useState('');
   const [busy, setBusy] = useState(false);

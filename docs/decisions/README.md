@@ -25,3 +25,4 @@ rather than deleting them.
 | [0017](0017-calibration-curves.md) | Calibration curves are recorded vial by vial; calculating fills in the same form |
 | [0018](0018-quick-data-entry.md) | Quicker data entry: lines, one entry sets what follows, exact search first |
 | [0019](0019-sample-bank.md) | Status and freezer follow from events; routine lab work needs no approval |
+| [0020](0020-levels-of-access.md) | Lab members and students see every app; private details of people stay with editors and the admin |

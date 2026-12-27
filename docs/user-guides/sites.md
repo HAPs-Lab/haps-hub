@@ -4,7 +4,7 @@
 
 Every sampling site of the networks and projects, with where it is and who looks after it.
 
-You need a Sampling Sites role to open it. **Viewers** see, search and export.
+Lab members and students can open it; others need a Sampling Sites role. **Viewers** see, search and export.
 **Contributors** also add and edit; their changes are marked as pending until an editor
 approves them. **Editors** add and edit without approval, and approve or deny (see
 [Review](hub.md#for-editors-review)).
@@ -25,7 +25,7 @@ The arrow next to **Add** saves the sites on screen as a file for Excel.
 ## A site's page
 
 Codes, country, type, altitude, the local time there now, a small map, contacts and
-**History**. **Street map** opens the place on OpenStreetMap, in a new tab.
+**History**. **Street map** opens the place on OpenStreetMap, in a new tab. **Samples** opens the site in the Sample Bank.
 
 ## Adding or editing a site
 
@@ -42,9 +42,10 @@ Click **Add** in the project's tab, or **Edit** on the site's page.
 
 Click **Add** under **Contacts** and type a name. Choose the person if they are found, or
 **New person** to add them with their phone and email. New people are also added to the
-People app; correct their details there.
+People app.
 
-The pencil opens a contact. When someone stops, enter the last day under **Until**: they
+The pencil opens a contact, to correct their name, organisation, phone or email. What contributors add or correct
+waits for a People editor. The orange button next to it opens the person in People. When someone stops, enter the last day under **Until**: they
 stay on the list as a past contact.
 
 ## Projects

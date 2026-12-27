@@ -2,7 +2,7 @@
 
 The HAPs Hub GAPS Calendar app, served at `https://haps-lab.github.io/haps-hub/calendar/`.
 
-- **Who uses it:** Calendar viewers (see, export), contributors and editors (change), editors
+- **Who uses it:** lab members, students and Calendar viewers (see, export), contributors and editors (change), editors
   (approve and deny) and the Hub admin (also import).
 - **Screens:** one page (`#/`) with every year. `#/entry/<id>` and `#/note/<id>` are the same page
   with that quarter or comment open; the Review page links to them. **Import** (`#/import`, admin)

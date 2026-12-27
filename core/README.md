@@ -7,10 +7,10 @@ Shared code for every HAPs Hub app. Apps import it directly from source.
 | `core/app` | `mountApp(<MyApp />)`: starts an app with the shared styles and sign-in. |
 | `core/vite/app` | `hapsApp(pkg, { port, envDir })`: the whole `vite.config.ts` of an app, with the content security policy. |
 | `core/auth` | `RequireAccess` (sign-in gate per app), `useAuth`. |
-| `core/ui` | `AppShell` (header, tabs, footer), `List` and `ListItem`, `Button`, `IconButton`, `BackLink`, `Segmented`, `Switch`, `Dialog`, `useConfirm`, `useLeaveGuard` (asks before a half-filled form is left), `Disclosure`, `Log`, `HistoryPanel`, `PendingBar` and `PendingChip` (approval), `useReview`, `Pick`, `Checkbox`, `Avatar`, `AppBadge`, `Chip`, `Notice`, `Empty`, `Skeleton`, `When`, `useLoad`, `DateField` (a day, picked in a calendar), `Popover` (small window next to a button), `SidePanel` (details beside the page), `ToastProvider` and `useToast` (what was just done, with Undo; put the provider above `AppShell`). |
+| `core/ui` | `AppShell` (header, tabs, footer), `List` and `ListItem`, `Button`, `IconButton`, `BackLink`, `Segmented`, `Switch`, `Dialog`, `useConfirm`, `useLeaveGuard` (asks before a half-filled form is left), `Disclosure`, `Log`, `HistoryPanel`, `PendingBar` and `PendingChip` (approval), `useReview`, `Pick`, `Checkbox`, `Avatar`, `AppBadge`, `Chip`, `Notice`, `Empty`, `Skeleton`, `When`, `useLoad`, `DateField` (a day, picked in a calendar), `OpenIn` (small button to a record in another app; hidden from people who cannot open it), `Popover` (small window next to a button), `SidePanel` (details beside the page), `ToastProvider` and `useToast` (what was just done, with Undo; put the provider above `AppShell`). |
 | `core/import` | `ImportPage`: choose an Excel file, preview, confirm. The app gives the columns it knows, a function that checks the rows, and one that saves them. For the admin only. |
 | `core/ui/icons` | The icons in use. Add new ones here. |
-| `core/data` | The Supabase client, row types, role checks, history and review, `updateRecord` (saves only what changed, never over someone else's edit), `friendlyError`, `fetchAll` (every row, past the 1,000 the database returns at a time), days without time zones (`today`, `addDays`, `daysBetween`, `dayText`), `fetchLinkedNames` (names instead of internal keys in histories; add new linking columns in `data/linked.ts`), `downloadCsv`. |
+| `core/data` | The Supabase client, row types, role checks, history and review, `updateRecord` (saves only what changed, never over someone else's edit), `friendlyError`, `fetchAll` (every row, past the 1,000 the database returns at a time), days without time zones (`today`, `addDays`, `daysBetween`, `dayText`), `fetchLinkedNames` (names instead of internal keys in histories; add new linking columns in `data/linked.ts`), `downloadCsv`, `fetchPeople` (names) and `fetchPeopleWithDetails` (also phone and email, of those whose details the person may see). |
 | `core/design` | Fonts, colours (`tokens.css`) and base styles (`base.css`). Loaded by `mountApp`. |
 
 ## Making a new app look right
@@ -30,4 +30,5 @@ Rules:
 
 - Use the CSS variables (`--color-text`, `--tone`...) and the `hh-` classes; do not hard-code colours.
 - Role checks in screens only hide buttons. The database enforces the real rules (row-level security).
+- Never `select('*')` from `people`: the database refuses it. Use `PERSON_COLUMNS` or the functions above.
 - The data dictionary is in `docs/data-dictionary.md`, generated from the database.

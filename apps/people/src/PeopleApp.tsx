@@ -1,4 +1,5 @@
 import { RequireAccess, useAuth } from 'core/auth';
+import { canReview } from 'core/data';
 import { AppShell, Notice, useHashRoute, type NavItem } from 'core/ui';
 import { KeyRound, ShieldCheck, Tags, Users } from 'core/ui/icons';
 import { PeopleListPage } from './pages/PeopleListPage';
@@ -20,12 +21,13 @@ function SignedInPeople() {
   const route = useHashRoute();
   const { access } = useAuth();
   const isAdmin = !!access?.is_admin;
+  const isEditor = canReview(access, 'people');
 
   const section = route.split('/')[1] ?? '';
   const nav: NavItem[] = [
     { href: '#/', label: 'People', icon: Users, current: ['', 'person', 'new'].includes(section) },
-    { href: '#/access', label: 'Access', icon: ShieldCheck, current: section === 'access' },
   ];
+  if (isEditor) nav.push({ href: '#/access', label: 'Access', icon: ShieldCheck, current: section === 'access' });
   if (isAdmin) {
     nav.push({ href: '#/lists', label: 'Lists', icon: Tags, current: section === 'lists' });
     nav.push({ href: '#/admin', label: 'Logins', icon: KeyRound, current: section === 'admin' });
@@ -33,12 +35,12 @@ function SignedInPeople() {
 
   return (
     <AppShell app="people" appName="People" nav={nav}>
-      <Page route={route} isAdmin={isAdmin} />
+      <Page route={route} isAdmin={isAdmin} isEditor={isEditor} />
     </AppShell>
   );
 }
 
-function Page({ route, isAdmin }: { route: string; isAdmin: boolean }) {
+function Page({ route, isAdmin, isEditor }: { route: string; isAdmin: boolean; isEditor: boolean }) {
   const person = route.match(/^\/person\/([0-9a-f-]{36})(\/edit)?$/);
   if (person) {
     return person[2] ? <PersonFormPage personId={person[1]!} /> : <PersonPage personId={person[1]!} />;
@@ -49,7 +51,7 @@ function Page({ route, isAdmin }: { route: string; isAdmin: boolean }) {
     case '/new':
       return <PersonFormPage />;
     case '/access':
-      return <AccessPage />;
+      return isEditor ? <AccessPage /> : <Notice>Only People editors and the HAPs Hub admin can see this page.</Notice>;
     case '/lists':
       return isAdmin ? <ListsPage /> : <AdminOnly />;
     case '/admin':
