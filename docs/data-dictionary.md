@@ -70,6 +70,62 @@ Row-level security: **on**. Policies: `audit_log_select` (select).
 | `reviewed_at` | timestamp with time zone |  |  | When it was reviewed. |
 | `review_note` | text |  |  | Optional note from the reviewer. |
 
+### batch_entries
+
+The boxes of the batch sheet: what was done to one sample in one step, or that a step was not used. Written with save_entries(). Contributors' changes to what others recorded are marked as pending. Owner app: extraction.
+
+Row-level security: **on**. Policies: `batch_entries_insert` (insert), `batch_entries_select` (select), `batch_entries_update` (update).
+
+| Column | Type | Required | Links to | Meaning |
+| --- | --- | --- | --- | --- |
+| `id` | uuid | yes |  | Internal key. |
+| `batch_id` | uuid | yes | extraction_batches.id | The batch. |
+| `item_id` | uuid |  | batch_items.id | The sample in the batch; empty for a step that was not used at all. |
+| `step_id` | text | yes |  | Id of the step, in the steps of the batch. |
+| `result` | text |  |  | done, not_done or problem; not_used for a whole step. Empty when it was taken back. |
+| `volume_ul` | numeric |  |  | Volume of the standard that was added, in microlitres. |
+| `standard_id` | uuid |  | standards.id | Standard that was added. |
+| `vial` | integer |  |  | Vial of that standard: 1 is a, 2 is b. |
+| `method` | text |  |  | Number of the ASE method. |
+| `comment` | text |  |  | What happened. |
+| `done_on` | date |  |  | Day it was done. |
+| `person_id` | uuid |  | people.id | Who did it; the person who records it unless said otherwise. |
+| `not_kept` | jsonb |  |  | Another value that somebody entered for this box without a connection, and that was not kept. |
+| `needs_review` | boolean | yes |  | True while a contributor's change waits for approval. Kept by the database. |
+| `created_at` | timestamp with time zone | yes |  | Set by the database. |
+| `created_by` | uuid |  | people.id | Set by the database. |
+| `updated_at` | timestamp with time zone | yes |  | Set by the database. |
+| `updated_by` | uuid |  | people.id | Set by the database. |
+
+### batch_items
+
+Samples and lab blanks of each batch. Changed with start_batch(), change_batch_samples() and delete_batch(). Owner app: extraction.
+
+Row-level security: **on**. Policies: `batch_items_select` (select).
+
+| Column | Type | Required | Links to | Meaning |
+| --- | --- | --- | --- | --- |
+| `id` | uuid | yes |  | Internal key. |
+| `batch_id` | uuid | yes | extraction_batches.id | The batch. |
+| `position` | integer | yes |  | Number of the sample in the batch, as written on cells and tubes. It never changes. |
+| `sample_id` | uuid | yes | samples.id | The sample or lab blank. It can be in one batch only. |
+| `created_at` | timestamp with time zone | yes |  | Set by the database. |
+| `created_by` | uuid |  | people.id | Set by the database. |
+| `updated_at` | timestamp with time zone | yes |  | Set by the database. |
+| `updated_by` | uuid |  | people.id | Set by the database. |
+
+### batch_samples
+
+The samples and lab blanks of every batch, with what they are called.
+
+A view: it stores nothing, can only be read, and the row-level security of its tables applies.
+
+| Column | Type | Required | Links to | Meaning |
+| --- | --- | --- | --- | --- |
+| `id` | uuid |  |  | Key of the item in batch_items. |
+| `short_code` | text |  |  | Site, without the network; empty for lab blanks. |
+| `site_name` | text |  |  | Name of the site; empty for lab blanks. |
+
 ### calendar_entries
 
 Deployments of each network by year and quarter, planned and past. Typed by hand; not linked to the Sample Bank. Contributors' changes to past years are marked as pending. Owner app: calendar.
@@ -153,6 +209,32 @@ Row-level security: **on**. Policies: `chemicals_delete` (delete), `chemicals_in
 | `updated_at` | timestamp with time zone | yes |  | Set by the database. |
 | `updated_by` | uuid |  | people.id | Set by the database. |
 
+### extraction_batches
+
+Samples extracted together: one network, sampler and year. Added with start_batch(). Contributors' changes to a finished batch are marked as pending. Owner app: extraction.
+
+Row-level security: **on**. Policies: `extraction_batches_select` (select), `extraction_batches_update` (update).
+
+| Column | Type | Required | Links to | Meaning |
+| --- | --- | --- | --- | --- |
+| `id` | uuid | yes |  | Internal key. |
+| `project_id` | uuid | yes | projects.id | Network or project of the samples. |
+| `sampler` | text | yes |  | Vocabulary list sampler_media; the same as the procedure's. |
+| `year` | integer | yes |  | Year the samples are from. |
+| `started_on` | date | yes |  | First day of the extraction. The lab blanks are named after it, and the samples are extracted since then. |
+| `finished_on` | date |  |  | Last day; empty while the batch is open. |
+| `letter` | text |  |  | B, C... when several batches of the same samples start on one day; empty for the first. |
+| `batch_code` | text | yes |  | Code of the batch (GAPS_SIP_2022_20231205-20231208). Always built by the database; the last day is added when the batch is finished. |
+| `procedure_id` | uuid | yes | procedures.id | Procedure it started with. |
+| `parts` | text[] | yes |  | Copy of the parts of the procedure at the start. |
+| `steps` | jsonb | yes |  | Copy of the steps of the procedure at the start, plus steps added to this batch. Same shape as procedures.steps. |
+| `notes` | text |  |  | Comment about the whole batch. |
+| `needs_review` | boolean | yes |  | True while a contributor's change waits for approval. Kept by the database. |
+| `created_at` | timestamp with time zone | yes |  | Set by the database. |
+| `created_by` | uuid |  | people.id | Set by the database. |
+| `updated_at` | timestamp with time zone | yes |  | Set by the database. |
+| `updated_by` | uuid |  | people.id | Set by the database. |
+
 ### hub_admin
 
 The single Hub-wide admin (one row). Handing over = the admin changes person_id. Owner app: people.
@@ -168,6 +250,19 @@ Row-level security: **on**. Policies: `hub_admin_select` (select), `hub_admin_up
 | `created_by` | uuid |  | people.id | Set by the database. |
 | `updated_at` | timestamp with time zone | yes |  | Set by the database. |
 | `updated_by` | uuid |  | people.id | Set by the database. |
+
+### last_vials
+
+For each standard step, by its name in small letters: the vial used last, in any batch.
+
+A view: it stores nothing, can only be read, and the row-level security of its tables applies.
+
+| Column | Type | Required | Links to | Meaning |
+| --- | --- | --- | --- | --- |
+| `step_name` | text |  |  | Name of the step in small letters. |
+| `standard_id` | uuid |  |  | Standard used last. |
+| `vial` | integer |  |  | Its vial: 1 is a. |
+| `done_on` | date |  |  | Day it was used. |
 
 ### people
 
@@ -192,6 +287,27 @@ Row-level security: **on**. Policies: `people_delete` (delete), `people_insert` 
 | `updated_at` | timestamp with time zone | yes |  | When the record was last changed (set by the database). |
 | `updated_by` | uuid |  | people.id | Who last changed the record (set by the database). |
 | `needs_review` | boolean | yes |  | True while a contributor's change waits for approval. Kept by the database. |
+
+### procedures
+
+Ways of extracting samples, with their steps by day. Changing one never changes the batches that already started. Contributors' changes are marked as pending. Owner app: extraction.
+
+Row-level security: **on**. Policies: `procedures_delete` (delete), `procedures_insert` (insert), `procedures_select` (select), `procedures_update` (update).
+
+| Column | Type | Required | Links to | Meaning |
+| --- | --- | --- | --- | --- |
+| `id` | uuid | yes |  | Internal key; batches link to it. |
+| `code` | text | yes |  | Code of the written procedure, with its version as in the document. |
+| `title` | text | yes |  | Short name: what it is for. |
+| `sampler` | text | yes |  | Vocabulary list sampler_media: the sampler it is for. |
+| `parts` | text[] | yes |  | Names of the parts a sample is divided into, in order (Fraction 1, Fraction 2). Empty when it stays whole. |
+| `steps` | jsonb | yes |  | List of steps in order: id, day, part (0 = whole sample, 1 = first of parts), kind (check, standard, ase), confirm (whether the operator ticks it), name, how (instructions); for a standard also volume_ul, role (list standard_role) and some (only for some samples); for an ASE run also method and sequence. |
+| `active` | boolean | yes |  | Inactive procedures stay on old batches but cannot be picked for new ones. |
+| `needs_review` | boolean | yes |  | True while a contributor's change waits for approval. Kept by the database. |
+| `created_at` | timestamp with time zone | yes |  | Set by the database. |
+| `created_by` | uuid |  | people.id | Set by the database. |
+| `updated_at` | timestamp with time zone | yes |  | Set by the database. |
+| `updated_by` | uuid |  | people.id | Set by the database. |
 
 ### projects
 
@@ -239,6 +355,7 @@ Row-level security: **on**. Policies: `sample_events_delete` (delete), `sample_e
 | `created_by` | uuid |  | people.id | Set by the database. |
 | `updated_at` | timestamp with time zone | yes |  | Set by the database. |
 | `updated_by` | uuid |  | people.id | Set by the database. |
+| `batch_id` | uuid |  | extraction_batches.id | Only for extracted: the extraction batch that recorded it. |
 
 ### sample_status
 

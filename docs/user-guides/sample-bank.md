@@ -84,8 +84,9 @@ A field blank belongs to the quarter it was taken in. If that is not known, use 
 sample gets the letter B, the first one keeps its code without a letter. Its details then offer **Add the A**.
 **Correct the code** is there too, for a sample entered under the wrong quarter, year, sampler or kind.
 
-**Lab blanks** come from the Extraction Tracker, once it exists. Until then, and whenever it is
-needed, samples can be marked as **Extracted** by hand.
+**Lab blanks** come from the [Extraction Tracker](extraction.md). Starting a batch there also marks its samples as
+**Extracted**; to change that, take the sample out of the batch. Whenever it is needed, samples can still be marked as
+**Extracted** by hand.
 
 ## Correcting something
 

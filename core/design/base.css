@@ -237,6 +237,8 @@ kbd,
   grid-column: 3;
   justify-self: end;
   display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .hh-user__button {
@@ -1600,6 +1602,7 @@ kbd,
   z-index: 30;
   top: 4.75rem;
   left: 50%;
+  width: max-content;
   translate: -50% 0;
 }
 

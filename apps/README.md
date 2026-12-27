@@ -6,4 +6,4 @@ One folder per app, each its own package with its own version and changelog
 and `base: '/haps-hub/<name>/'` in its vite.config.ts.
 
 Built: [people](people/), [sites](sites/), [calendar](calendar/), [standards](standards/),
-[sample-bank](sample-bank/). Planned, in build order: extraction, air-volume, publications.
+[sample-bank](sample-bank/), [extraction](extraction/). Planned, in build order: air-volume, publications.
