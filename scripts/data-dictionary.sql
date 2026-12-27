@@ -1,4 +1,4 @@
--- Returns one JSON document describing every table, column, policy and list in
+-- Returns one JSON document describing every table, view, column, policy and list in
 -- the public schema. Used by scripts/gen-data-dictionary.mjs.
 select json_build_object(
   'tables', (
@@ -6,6 +6,7 @@ select json_build_object(
       'name', c.relname,
       'comment', obj_description(c.oid, 'pg_class'),
       'rls', c.relrowsecurity,
+      'view', c.relkind = 'v',
       'columns', (
         select json_agg(json_build_object(
           'name', a.attname,
@@ -21,7 +22,9 @@ select json_build_object(
             limit 1)
         ) order by a.attnum)
         from pg_attribute a
-        where a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped),
+        where a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
+          -- A view lists only what it adds to its table.
+          and (c.relkind = 'r' or col_description(c.oid, a.attnum) is not null)),
       'policies', (
         select json_agg(json_build_object('name', p.polname, 'command',
           case p.polcmd when 'r' then 'select' when 'a' then 'insert' when 'w' then 'update'
@@ -30,7 +33,7 @@ select json_build_object(
     ) order by c.relname)
     from pg_class c
     join pg_namespace n on n.oid = c.relnamespace
-    where n.nspname = 'public' and c.relkind = 'r'),
+    where n.nspname = 'public' and c.relkind in ('r', 'v')),
   'lists', (
     select json_agg(json_build_object(
       'list', v.list, 'project', pr.code, 'code', v.code, 'label', v.label,

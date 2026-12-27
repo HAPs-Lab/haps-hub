@@ -1,5 +1,5 @@
 /** While developing, every app has its own local server (see README.md). */
-const DEV_PORTS: Record<string, number> = { hub: 5173, people: 5174, sites: 5175, calendar: 5176, standards: 5177 };
+const DEV_PORTS: Record<string, number> = { hub: 5173, people: 5174, sites: 5175, calendar: 5176, standards: 5177, 'sample-bank': 5178 };
 
 /** Where an app lives: its own server while developing, /haps-hub/<path>/ on the site. */
 export function appUrl(key: string, path = key): string {
@@ -19,6 +19,8 @@ const RECORD_PAGES: Record<string, (id: string) => string> = {
   standards: (id) => `${appUrl('standards')}#/standard/${id}`,
   chemicals: (id) => `${appUrl('standards')}#/chemical/${id}`,
   calibration_curves: (id) => `${appUrl('standards')}#/curve/${id}`,
+  samples: (id) => `${appUrl('sample-bank')}#/sample/${id}`,
+  sample_events: (id) => `${appUrl('sample-bank')}#/event/${id}`,
   projects: (id) => `${appUrl('sites')}#/project/${id}`,
 };
 

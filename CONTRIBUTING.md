@@ -36,6 +36,7 @@
   column (they feed the data dictionary). If contributors write to it: a `needs_review`
   column, the `private.guard_review('<app>')` trigger, and insert and update policies for
   `has_app_role('<app>', 'contributor')`.
+- Every view: `with (security_invoker = true)`, explicit grants, comments on what it adds.
 - Every function in `public`: `revoke all on function ... from public, anon`, then grant
   execute to `authenticated` only if the apps call it.
 - Add tests to `supabase/tests/database/` and an entry to `supabase/CHANGELOG.md`

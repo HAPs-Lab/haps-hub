@@ -131,6 +131,7 @@ export function Segmented<T extends string>({
   onChange,
   disabled,
   compact,
+  tinted,
 }: {
   /** What is being chosen; read aloud, not shown. */
   label: string;
@@ -140,10 +141,12 @@ export function Segmented<T extends string>({
   disabled?: boolean;
   /** Only the icons on narrow screens. Show the chosen one in words nearby. */
   compact?: boolean;
+  /** Every option shows its colour, not only the chosen one: when the colour says what it is. */
+  tinted?: boolean;
 }) {
   const name = useId();
   return (
-    <div className={`hh-seg${compact ? ' hh-seg--compact' : ''}`} role="radiogroup" aria-label={label}>
+    <div className={`hh-seg${compact ? ' hh-seg--compact' : ''}${tinted ? ' hh-seg--tinted' : ''}`} role="radiogroup" aria-label={label}>
       {options.map((o) => (
         <label key={o.value} className="hh-seg__option" data-tone={o.tone} title={compact ? o.label : undefined}>
           <input

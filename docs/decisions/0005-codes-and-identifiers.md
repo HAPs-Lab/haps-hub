@@ -24,6 +24,8 @@ a PUF for metals is `PUFmetal` (`GAPS_AF04_Q1_2021_PUFmetal`).
 If a new sample would get a code that exists (for example an annual and a quarterly
 sample of the same sampler, site and quarter), the app warns, shows the existing sample
 and offers the next replicate letter. The database never accepts two equal codes.
+A sample without a letter counts as A: it keeps its code when a B is added, and people can
+add the A by hand ([0019](0019-sample-bank.md)).
 
-Sample and blank codes are built by the apps, never typed. Kinds of standards:
+Sample and blank codes are built by the database, never typed. Kinds of standards:
 mix or dilution. The specific vial used is recorded per sample in each batch.
