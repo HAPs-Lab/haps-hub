@@ -20,7 +20,7 @@ sign-in screen (and, once built, the public Air Volume Calculator).
 | Sampling Sites | [`apps/sites/`](apps/sites/) | Live |
 | GAPS Calendar | [`apps/calendar/`](apps/calendar/) | Live |
 | Standards | [`apps/standards/`](apps/standards/) | Live |
-| Sample Bank | [`apps/sample-bank/`](apps/sample-bank/) | Built; on the Hub after its first release |
+| Sample Bank | [`apps/sample-bank/`](apps/sample-bank/) | Live |
 | Extraction Tracker | `apps/extraction/` | Planned |
 | Air Volume Calculator | `apps/air-volume/` | Planned (public, no sign-in) |
 | Publication Library | `apps/publications/` | Planned |
