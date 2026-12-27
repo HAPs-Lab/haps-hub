@@ -13,7 +13,9 @@ select is((select status from public.apps where key = 'calendar'), 'live', 'the 
 select is((select path from public.apps where key = 'calendar'), 'calendar', 'the GAPS Calendar tile opens /haps-hub/calendar/');
 select is((select status from public.apps where key = 'standards'), 'live', 'the Standards tile is live');
 select is((select path from public.apps where key = 'standards'), 'standards', 'the Standards tile opens /haps-hub/standards/');
-select is((select status from public.apps where key = 'sample-bank'), 'planned', 'apps not released yet still show Coming soon');
+select is((select status from public.apps where key = 'sample-bank'), 'live', 'the Sample Bank tile is live');
+select is((select path from public.apps where key = 'sample-bank'), 'sample-bank', 'the Sample Bank tile opens /haps-hub/sample-bank/');
+select is((select status from public.apps where key = 'extraction'), 'planned', 'apps not released yet still show Coming soon');
 
 select * from finish();
 rollback;

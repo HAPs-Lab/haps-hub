@@ -2,6 +2,12 @@
 
 One entry per migration, newest first. Each names the apps it affects.
 
+## 20261227150000_sample_bank_tile_live
+
+- **Affects:** hub (the Sample Bank tile), sample-bank.
+- The Sample Bank tile on the Hub is switched to live: sample-bank@0.1.0 is released and deployed.
+  Tests: `supabase/tests/database/apps.test.sql`.
+
 ## 20261226150000_sample_bank_app
 
 - **Affects:** sample-bank (first version), sites (the code of a site with samples cannot change), hub (Review
