@@ -30,6 +30,7 @@ export type Tone =
   | 'cyan'
   | 'red'
   | 'ink'
+  | 'brown'
   | 'stone';
 
 export interface Look {

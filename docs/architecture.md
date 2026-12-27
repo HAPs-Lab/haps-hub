@@ -51,9 +51,10 @@ Added by the apps:
 | `standards` | Standards | Stock solutions, mixes and dilutions, one per preparation, with their vials and recipe. Concentrations are computed, not stored ([decision 0016](decisions/0016-standards-recipes-and-vials.md)). |
 | `calibration_curves` | Standards | Calibration curves, one per preparation, with what went into each vial ([decision 0017](decisions/0017-calibration-curves.md)). |
 | `chemicals` | Standards | Every chemical the lab works with; shared by later apps. |
+| `samples` | Sample Bank | Samples, field blanks and lab blanks, with their code and the dates on their label. |
+| `sample_events` | Sample Bank | What happened to each sample. The view `sample_status` works out its status and freezer from them ([decision 0019](decisions/0019-sample-bank.md)). |
 
-Later apps add their own tables (samples,
-batches, calculator parameters, publications) following the same rules.
+Later apps add their own tables (batches, calculator parameters, publications) following the same rules.
 
 ## Rules every table follows
 
@@ -67,13 +68,16 @@ batches, calculator parameters, publications) following the same rules.
 6. Tables that contributors write to have a `needs_review` column and the
    `private.guard_review('<app>')` trigger, which keeps the marker equal to "something in this
    record's history is pending".
+7. Values that follow from others are not stored but worked out in views. Views use
+   `security_invoker`, so the row-level security of their tables applies, and are granted like tables.
 
 ## Roles and review
 
 - **Viewer:** sees and searches an app's records and exports them.
 - **Contributor:** also adds and edits. Every change saves and shows at once, marked as pending.
   In the GAPS Calendar this holds only for years that are over; planning is free
-  ([decision 0015](decisions/0015-calendar-on-one-page.md)).
+  ([decision 0015](decisions/0015-calendar-on-one-page.md)). In the Sample Bank routine work is free: only
+  new samples and changes to recorded values wait ([decision 0019](decisions/0019-sample-bank.md)).
 - **Editor:** adds and edits without review; approves (`approve_changes`), denies
   (`deny_changes`) and restores old versions (`rollback_record`) in that app.
 - **Admin (one, Hub-wide):** everything in every app, plus lists, roles, logins and deleting.

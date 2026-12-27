@@ -1,6 +1,8 @@
 export { supabase, supabaseConfigError } from './supabase';
 export * from './models';
 export * from './standards';
+export * from './samples';
+export * from './days';
 export * from './access';
 export * from './history';
 export * from './years';

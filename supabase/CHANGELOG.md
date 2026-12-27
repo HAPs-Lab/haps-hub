@@ -2,6 +2,26 @@
 
 One entry per migration, newest first. Each names the apps it affects.
 
+## 20261226150000_sample_bank_app
+
+- **Affects:** sample-bank (first version), sites (the code of a site with samples cannot change), hub (Review
+  page shows the new records).
+- New `samples`: samples, field blanks and lab blanks, with a code built by the database and the dates of their
+  label. No letter and the letter A count as the same, so both cannot exist side by side.
+- New `sample_events`: what happened to each sample. Taking one back sets `removed`.
+- New view `sample_status`: every sample with its status, freezer and arrival, worked out from its events. It runs
+  with the rights of the person asking.
+- **Approval in the Sample Bank:** routine work never waits; contributors' new samples and changes to recorded
+  values do. `needs_approval()` now also gets the record as it was before, and `guard_review()` and
+  `audit_change()` pass it on; every other table works as before.
+- Members read, Sample Bank contributors add and edit, the admin deletes. People can also remove samples they
+  just added, for a day and while nobody else has recorded anything about them.
+- New `save_parcel()`, `change_answer()` (received instead of not received, or the other way round) and
+  `take_back()`: several changes in one go or not at all, with the rights of the person calling them.
+- Lists: new `storage_place` and `not_received_reason`.
+- No samples are added by the migration. The released apps keep working. Tests:
+  `supabase/tests/database/sample_bank.test.sql`.
+
 ## 20261224190000_calibration_curves
 
 - **Affects:** standards (new Curves tab), hub (Review page shows the new records).

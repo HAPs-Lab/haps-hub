@@ -9,6 +9,7 @@ const LINKS: Record<string, { table: string; name: string }> = {
   site_id: { table: 'sites', name: 'site_code' },
   project_id: { table: 'projects', name: 'code' },
   prepared_by: { table: 'people', name: 'full_name' },
+  sample_id: { table: 'samples', name: 'sample_code' },
   // These two are inside recipes and curves.
   chemical_id: { table: 'chemicals', name: 'name' },
   standard_id: { table: 'standards', name: 'code' },

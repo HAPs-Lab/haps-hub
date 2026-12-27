@@ -1,0 +1,22 @@
+{
+  "name": "sample-bank",
+  "version": "0.0.0",
+  "private": true,
+  "description": "HAPs Hub Sample Bank app: samples and blanks of every campaign, parcels, freezers and what happened to each sample.",
+  "license": "UNLICENSED",
+  "type": "module",
+  "haps": {
+    "path": "sample-bank"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "core": "^0.7.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

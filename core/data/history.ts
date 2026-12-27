@@ -2,10 +2,11 @@ import { fetchAll } from './paging';
 import type { LinkedNames } from './linked';
 import { supabase } from './supabase';
 import type { AuditEntry } from './models';
+import { SAMPLE_EVENT_LABELS, type SampleEventKind } from './samples';
 import { isRecipePart, readableValues, recipePartLabel } from './standards';
 
 /** Columns maintained by the database itself; hidden from change lists. */
-const BOOKKEEPING = new Set(['updated_at', 'updated_by', 'created_at', 'created_by', 'needs_review']);
+const BOOKKEEPING = new Set(['updated_at', 'updated_by', 'created_at', 'created_by', 'needs_review', 'seq']);
 
 export interface FieldChange {
   column: string;
@@ -49,6 +50,14 @@ const FIELD_LABELS: Record<string, string> = {
   standard_role: 'use',
   prepared_by: 'made by',
   prepared_on: 'made on',
+  happened_on: 'day',
+  place: 'freezer',
+  replicate: 'letter',
+  sample_code: 'code',
+  deployed_on: 'deployed',
+  deployed_time: 'time deployed',
+  retrieved_on: 'retrieved',
+  retrieved_time: 'time retrieved',
 };
 
 export function fieldLabel(column: string, names: LinkedNames = {}): string {
@@ -71,6 +80,9 @@ export function changedFieldNames(entries: Pick<AuditEntry, 'old_values' | 'new_
 export function recordName(values: Record<string, unknown> | null, names: LinkedNames = {}): string {
   const v = values ?? {};
   if (v.site_code) return `${String(v.site_code)} ${String(v.name ?? '')}`.trim();
+  if (v.sample_code) return String(v.sample_code);
+  // An event of a sample: "GAPS_AF91_Q2_2026_PUF, received".
+  if (v.sample_id) return [names[String(v.sample_id)] ?? 'Sample', SAMPLE_EVENT_LABELS[v.event as SampleEventKind]?.toLowerCase()].filter(Boolean).join(', ');
   // A curve has no code: its day tells it apart from others with the same name.
   if ('levels' in v) return [v.name, v.prepared_on && `(${String(v.prepared_on)})`].filter(Boolean).join(' ');
   if ('recipe' in v) return `${String(v.code)} ${String(v.name ?? '')}`.trim();

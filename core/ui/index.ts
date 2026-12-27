@@ -1,12 +1,17 @@
 export { AppShell, type NavItem } from './AppShell';
 export { AppBadge, Avatar, Chip, HubMark, IconBadge } from './Badges';
 export { BackLink, Button, ButtonLink, Checkbox, IconButton, Pick, Segmented, Switch, type SegmentOption } from './Controls';
+export { DateField, type DayValue, type QuickDay } from './DateField';
 export { Empty, Loading, Notice, PendingChip, Skeleton } from './Feedback';
 export { AuditLogItem, ChangeList, HistoryPanel, Log, LogItem, ReviewStatusChip } from './HistoryPanel';
 export { List, ListItem } from './List';
 export { appUrl, HUB_HREF, recordUrl } from './links';
 export { appLook, ROLE_LOOKS, type Look, type Tone } from './looks';
 export { Dialog, Disclosure } from './Overlays';
+export { Popover } from './Popover';
+export { SidePanel } from './SidePanel';
+export { ToastProvider } from './ToastProvider';
+export { useToast, type ToastMessage } from './toast';
 export { When } from './When';
 export { PendingBar } from './PendingBar';
 export { useReview } from './useReview';
