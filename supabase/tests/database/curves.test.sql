@@ -111,7 +111,7 @@ select throws_ok($$select public.zz_add('x', jsonb_build_array(public.zz_level('
 update public.calibration_curves set name = 'Changed';
 select is((select count(*)::int from public.calibration_curves where name = 'Changed'), 0, '... or change');
 select public.zz_as(5);
-select throws_ok($$select public.zz_add('x', jsonb_build_array(public.zz_level('Q2', 10)))$$, '42501', null, 'nor can people of other apps');
+select throws_ok($$select public.zz_add('x', jsonb_build_array(public.zz_level('Q2', 10)))$$, '23503', null, 'people of other apps do not even see its standards');
 select public.zz_as(6);
 select is((select count(*)::int from public.calibration_curves), 0, 'a login without roles sees nothing');
 select public.zz_as(1);

@@ -133,8 +133,8 @@ select throws_ok($$insert into public.standards (code, name) values ('Q1', 'x')$
 update public.standards set name = 'Changed';
 select is((select count(*)::int from public.standards where name = 'Changed'), 0, '... or change');
 select public.zz_as(5);
-select ok((select count(*) from public.chemicals) > 0, 'people of other apps can read the chemicals');
-select throws_ok($$insert into public.chemicals (name) values ('Example Z')$$, '42501', null, '... but not add any');
+select is((select count(*)::int from public.chemicals), 0, 'people of other apps cannot read the chemicals');
+select throws_ok($$insert into public.chemicals (name) values ('Example Z')$$, '42501', null, '... or add any');
 select public.zz_as(6);
 select is((select count(*)::int from public.standards) + (select count(*)::int from public.chemicals), 0, 'a login without roles sees nothing');
 

@@ -104,7 +104,7 @@ select lives_ok($$insert into public.sites (project_id, region, number, name, co
   'a Sites contributor adds a site');
 select ok((select needs_review from public.sites where name = 'Example'), '... still pending as always');
 select throws_ok($$select public.zz_add(2030, 1, 'PUF')$$, '42501', null, 'other apps'' contributors cannot add to the calendar');
-select ok((select count(*) from public.calendar_entries) > 0, '... but can read it');
+select is((select count(*)::int from public.calendar_entries), 0, '... or read it, unless they are lab members or students');
 
 -- ---------------------------------------------------------------------------
 -- Everyone else, and the import.

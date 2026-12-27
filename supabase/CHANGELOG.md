@@ -2,6 +2,17 @@
 
 One entry per migration, newest first. Each names the apps it affects.
 
+## 20261227190000_access_levels
+
+- **Affects:** every app (who sees it). Merge only after the releases that follow 20261227180000 are deployed: older
+  versions ask for all columns of `people`, which is refused from here on.
+- Lab members and students with a login are viewers of every app without a role; `my_access()` lists these roles too, so
+  the released apps open for them.
+- Each app's data is readable only with access to that app; until now a role in any app was enough. Names, projects,
+  lists and who the admin is stay shared by all members. The Sample Bank also reads sites and their contacts.
+- Email, phone, notes and login can no longer be read from `people`, only through `people_details()`.
+- Tests: `supabase/tests/database/access_levels.test.sql`.
+
 ## 20261227180000_people_details
 
 - **Affects:** people, sites (contacts), hub (My account), sample-bank (contacts).
