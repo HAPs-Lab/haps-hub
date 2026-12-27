@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useMemo, useRef } from 'react';
-import { SAMPLE_EVENT_LABELS, shortDay, today, type Person, type Project, type Sample, type SampleEventKind, type SampleRow, type Site, type VocabEntry } from 'core/data';
+import { SAMPLE_EVENT_LABELS, shortDay, today, type Person, type PersonWithDetails, type Project, type Sample, type SampleEventKind, type SampleRow, type Site, type VocabEntry } from 'core/data';
 import { useLoad, useToast } from 'core/ui';
 import { addEvents, changeAnswer, fetchEvents, isAnswer, takeBack, updateEvent, updateSample, type Answer, type EventDraft, type SampleChange, type Undo } from './data';
 import { BANK_RULES, bankError, plural } from './logic';
@@ -24,7 +24,7 @@ export interface Bank {
   me: string | null;
   mayEdit: boolean;
   site: (id: string | null) => Site | undefined;
-  contactsOf: (siteId: string) => Person[];
+  contactsOf: (siteId: string) => PersonWithDetails[];
   regionsOf: (projectId: string) => VocabEntry[];
   siteTypeName: (site: Site) => string;
   personName: (id: string | null) => string;

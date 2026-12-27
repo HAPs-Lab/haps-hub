@@ -1,6 +1,6 @@
 import { useCallback, useState, type FormEvent, type ReactNode } from 'react';
 import { useAuth } from 'core/auth';
-import { canEdit, type Person, type Project } from 'core/data';
+import { canEdit, fetchPeople, type Person, type Project } from 'core/data';
 import {
   Button,
   ButtonLink,
@@ -19,7 +19,7 @@ import {
   Switch,
 } from 'core/ui';
 import { FolderKanban, Globe2, History, MapPin, Plus, Tags } from 'core/ui/icons';
-import { copyLists, createProject, fetchPeople, updateProject, type ProjectDraft } from '../data';
+import { copyLists, createProject, updateProject, type ProjectDraft } from '../data';
 import { useLoad, useSites } from '../hooks';
 import { listFor, siteError } from '../logic';
 import { goTo } from '../nav';

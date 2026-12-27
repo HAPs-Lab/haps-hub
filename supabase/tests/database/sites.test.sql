@@ -83,8 +83,9 @@ select lives_ok($$insert into public.people (full_name, kind, phone) values ('Ne
   'a Sites contributor adds a site contact to People');
 select ok((select needs_review from public.people where full_name = 'New Contact'), '... pending too');
 select throws_ok($$insert into public.people (full_name, kind) values ('Not Mine', 'lab_member')$$, '42501', null, '... but no other kind of person');
-update public.people set phone = '0' where full_name = 'New Contact';
-select is((select phone from public.people where full_name = 'New Contact'), '+1 555 0100', '... and cannot change people');
+select lives_ok($$update public.people set phone = '+1 555 0199' where full_name = 'New Contact'$$, '... and corrects their phone');
+update public.people set full_name = 'Hacked' where kind <> 'site_contact';
+select is((select count(*)::int from public.people where full_name = 'Hacked'), 0, '... but nobody else''s record');
 select lives_ok($$insert into public.site_contacts (site_id, person_id, started_on)
   select s.id, p.id, '2026-01-01' from public.sites s, public.people p where s.name = 'New Site' and p.full_name = 'New Contact'$$,
   'a contributor links the contact to the site');

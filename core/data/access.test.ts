@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { canEdit, canView, hasAnyAccess, roleIn } from './access';
 import type { Access } from './models';
 
-const person = { id: 'p1', full_name: 'Test Person', initials: 'TP', email: null };
+const person = { id: 'p1', full_name: 'Test Person', initials: 'TP', affiliation: null, email: null, phone: null };
 
 describe('role checks', () => {
   it('gives nothing to someone not set up', () => {

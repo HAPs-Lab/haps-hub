@@ -2,7 +2,7 @@
  * Every database call of the Standards app. Row-level security in the database decides
  * what each person may read or change; these functions only ask.
  */
-import { fetchAll, firstSaved, supabase, updateRecord, type CalibrationCurve, type Chemical, type Person, type Standard, type VocabEntry } from 'core/data';
+import { fetchAll, firstSaved, supabase, updateRecord, type CalibrationCurve, type Chemical, type Standard, type VocabEntry } from 'core/data';
 
 type Kept = 'id' | 'needs_review' | 'created_at' | 'created_by' | 'updated_at' | 'updated_by';
 /** Fields of a standard that people fill in. The code counts only without a number. */
@@ -20,10 +20,6 @@ export async function fetchChemicals(): Promise<Chemical[]> {
 
 export async function fetchCurves(): Promise<CalibrationCurve[]> {
   return fetchAll<CalibrationCurve>((from, to) => supabase.from('calibration_curves').select('*').order('id').range(from, to));
-}
-
-export async function fetchPeople(): Promise<Person[]> {
-  return fetchAll<Person>((from, to) => supabase.from('people').select('*').order('full_name').order('id').range(from, to));
 }
 
 /** Solvents and uses, in the order of the lists. */

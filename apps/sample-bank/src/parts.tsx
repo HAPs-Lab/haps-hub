@@ -1,8 +1,7 @@
 /** Small pieces shared by the screens of the Sample Bank. */
 import { useState, type ReactNode } from 'react';
-import { useAuth } from 'core/auth';
-import { canView, type SampleRow, type Site } from 'core/data';
-import { appLook, Avatar, ButtonLink, Chip, IconBadge, IconButton, Popover, Segmented, recordUrl } from 'core/ui';
+import { type SampleRow, type Site } from 'core/data';
+import { Avatar, Chip, IconBadge, IconButton, OpenIn, Popover, Segmented } from 'core/ui';
 import { Check, ChevronLeft, ChevronRight, Clock, Mail, MapPin, Phone, Refrigerator, UserRound } from 'core/ui/icons';
 import { useBank } from './bank';
 import { formatPosition, shortName } from './logic';
@@ -130,26 +129,15 @@ function InfoButton({ icon, label, children }: { icon: typeof MapPin; label: str
   );
 }
 
-/** A button to a record in another app; nothing for people who cannot open that app. */
-function OpenIn({ app, name, table, id }: { app: string; name: string; table: string; id: string }) {
-  const { access } = useAuth();
-  const { icon, tone } = appLook(app);
-  const url = recordUrl(table, id);
-  if (!url || !canView(access, app)) return null;
-  return (
-    <div className="hh-row">
-      <ButtonLink small kind="soft" tone={tone} icon={icon} href={url}>
-        Open in {name}
-      </ButtonLink>
-    </div>
-  );
-}
-
 /** Who looks after a site, and where it is: two icons that open a small window. */
 export function SiteInfo({ site }: { site: Site }) {
   const { contactsOf, siteTypeName } = useBank();
   const contacts = contactsOf(site.id);
-  const more = <OpenIn app="sites" name="Sampling Sites" table="sites" id={site.id} />;
+  const more = (
+    <div className="hh-row">
+      <OpenIn app="sites" page="sites" id={site.id} label="Open in Sampling Sites" />
+    </div>
+  );
   const facts: [string, string][] = [
     ...(site.latitude !== null && site.longitude !== null ? [['Coordinates', formatPosition(site.latitude, site.longitude)] as [string, string]] : []),
     ...(site.altitude_m !== null ? [['Altitude', `${site.altitude_m.toLocaleString('en')} m`] as [string, string]] : []),
@@ -206,7 +194,9 @@ function Contacts({ code, contacts }: { code: string; contacts: { id: string; fu
         </a>
       )}
       {!p.phone && !p.email && <p className="hh-meta">No phone or email entered.</p>}
-      <OpenIn app="people" name="People" table="people" id={p.id} />
+      <div className="hh-row">
+        <OpenIn app="people" page="people" id={p.id} label="Open in People" />
+      </div>
     </div>
   ));
 }

@@ -30,7 +30,7 @@ select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-b000-0000000
 
 select throws_ok('select * from public.admin_logins()', '42501', null, 'people editor cannot list logins');
 select throws_ok(
-  $$update public.people set full_name = 'Renamed' where email = 'admin@example.org'$$,
+  $$update public.people set full_name = 'Renamed' where full_name = 'Test Admin'$$,
   '42501', null, 'people editor cannot change the admin''s record');
 select lives_ok(
   $$insert into public.people (full_name, initials, kind) values ('Field Operator', 'FO', 'site_contact')$$,
@@ -46,23 +46,23 @@ select ok(not (select active from public.people where initials = 'FO'), '... and
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-b000-000000000001","role":"authenticated"}', true);
 
 select lives_ok(
-  $$update public.people set full_name = 'Admin Full Name', initials = 'AF' where email = 'admin@example.org'$$,
+  $$update public.people set full_name = 'Admin Full Name', initials = 'AF' where full_name = 'Test Admin'$$,
   'admin fixes their own name and initials');
 select is(public.my_access() -> 'person' ->> 'initials', 'AF', 'my_access shows the new initials');
 select throws_ok(
-  $$update public.people set active = false where email = 'admin@example.org'$$,
+  $$update public.people set active = false where initials = 'AF'$$,
   '42501', null, 'admin cannot mark themself as left');
 select throws_ok(
-  $$update public.people set user_id = null where email = 'admin@example.org'$$,
+  $$update public.people set user_id = null where initials = 'AF'$$,
   '42501', null, 'admin cannot unlink their own login');
 select throws_ok(
-  $$delete from public.people where email = 'admin@example.org'$$,
+  $$delete from public.people where initials = 'AF'$$,
   '23503', null, 'the admin''s record cannot be deleted');
 select is(public.my_access() ->> 'is_admin', 'true', 'admin is still admin');
 
 -- Initials stay unique.
 select throws_ok(
-  $$update public.people set initials = 'AF' where email = 'peoed@example.org'$$,
+  $$update public.people set initials = 'AF' where full_name = 'People Editor'$$,
   '23505', null, 'initials already used are refused');
 
 -- Logins.
@@ -73,7 +73,7 @@ select is(
 
 -- Unlink a login from one person and link it to another.
 select lives_ok(
-  $$update public.people set user_id = null where email = 'spare@example.org'$$,
+  $$update public.people set user_id = null where full_name = 'Spare Login'$$,
   'admin unlinks a login');
 select ok(
   (select person_id is null from public.admin_logins() where email = 'spare@example.org'),
@@ -89,7 +89,7 @@ select is(
 select lives_ok($$insert into public.people (full_name, kind) values ('Typo Person', 'visitor')$$, 'admin adds a mistaken entry');
 select lives_ok($$delete from public.people where full_name = 'Typo Person'$$, 'admin deletes the mistaken entry');
 select throws_ok(
-  $$delete from public.people where email = 'peoed@example.org'$$,
+  $$delete from public.people where full_name = 'People Editor'$$,
   '23503', null, 'a person who created records cannot be deleted');
 
 -- Hand over the admin role.
@@ -97,7 +97,7 @@ select throws_ok(
   $$update public.hub_admin set person_id = (select id from public.people where full_name = 'Field Operator')$$,
   '23514', null, 'the admin role cannot go to a person marked as left');
 select lives_ok(
-  $$update public.hub_admin set person_id = (select id from public.people where email = 'peoed@example.org')$$,
+  $$update public.hub_admin set person_id = (select id from public.people where full_name = 'People Editor')$$,
   'admin hands over the role');
 select is(public.my_access() ->> 'is_admin', 'false', 'the former admin is no longer admin');
 select throws_ok('select * from public.admin_logins()', '42501', null, 'the former admin cannot list logins');
@@ -106,10 +106,10 @@ select throws_ok('select * from public.admin_logins()', '42501', null, 'the form
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-b000-000000000002","role":"authenticated"}', true);
 select is(public.my_access() ->> 'is_admin', 'true', 'the new admin is admin');
 select lives_ok(
-  $$update public.people set active = false where email = 'admin@example.org'$$,
+  $$update public.people set active = false where initials = 'AF'$$,
   'the new admin marks the former admin as left');
 select throws_ok(
-  $$update public.people set active = false where email = 'peoed@example.org'$$,
+  $$update public.people set active = false where full_name = 'People Editor'$$,
   '42501', null, 'the new admin cannot mark themself as left either');
 
 select * from finish();

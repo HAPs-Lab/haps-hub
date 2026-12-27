@@ -1,7 +1,8 @@
 import { useCallback, useMemo } from 'react';
+import { fetchPeopleWithDetails } from 'core/data';
 import { useLoad as useCoreLoad, type Look } from 'core/ui';
 import { GraduationCap, Handshake, MapPin, Microscope, Plane, UserRound } from 'core/ui/icons';
-import { fetchHubAdmin, fetchPeople, fetchVocab } from './data';
+import { fetchHubAdmin, fetchVocab } from './data';
 import { PEOPLE_RULES } from './logic';
 
 /** Loads data for a screen, with this app's wording for errors. */
@@ -40,7 +41,7 @@ export function usePersonKinds() {
 /** Everyone, plus which of them is the Hub admin. */
 export function usePeople() {
   const load = useCallback(async () => {
-    const [people, admin] = await Promise.all([fetchPeople(), fetchHubAdmin()]);
+    const [people, admin] = await Promise.all([fetchPeopleWithDetails(), fetchHubAdmin()]);
     return { people, adminId: admin?.person_id ?? null, adminRowId: admin?.id ?? null };
   }, []);
   return useLoad(load);

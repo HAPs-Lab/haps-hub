@@ -5,7 +5,7 @@
 What each network deploys in every quarter: past years, this year and plans. It is filled in by
 hand and is not connected to the Sample Bank.
 
-You need a GAPS Calendar role to open it. **Viewers** see and export. **Contributors** and
+Lab members and students can open it; others need a GAPS Calendar role. **Viewers** see and export. **Contributors** and
 **editors** also change it; see [Approval](#approval).
 
 ## Reading it

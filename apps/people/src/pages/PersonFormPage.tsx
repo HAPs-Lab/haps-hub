@@ -1,9 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { useAuth } from 'core/auth';
-import { canEdit, canReview, type Person } from 'core/data';
+import { canEdit, createPerson, updatePerson, type PersonWithDetails } from 'core/data';
 import { Avatar, Button, ButtonLink, Notice, Skeleton, Switch } from 'core/ui';
 import { Check, X } from 'core/ui/icons';
-import { createPerson, updatePerson, type PersonDraft } from '../data';
+import type { PersonDraft } from '../data';
 import { kindLook, usePeople, usePersonKinds } from '../hooks';
 import { normalizeInitials, peopleError, suggestInitials, validatePerson } from '../logic';
 import { goTo } from '../nav';
@@ -14,7 +14,7 @@ export function PersonFormPage({ personId }: { personId?: string }) {
   const { data, error } = usePeople();
 
   if (!canEdit(access, 'people')) {
-    return <Notice>You can see people but not change them. Ask the Hub admin for the contributor role.</Notice>;
+    return <Notice>You can see people but not change them. Ask the Hub admin for the editor role. Your own phone, email and organisation are in My account.</Notice>;
   }
   if (error && !data) return <Notice kind="error">{error}</Notice>;
   if (!data) return <Skeleton rows={3} />;
@@ -40,8 +40,8 @@ function PersonForm({
   others,
   isAdminRecord,
 }: {
-  person?: Person;
-  others: Person[];
+  person?: PersonWithDetails;
+  others: PersonWithDetails[];
   isAdminRecord: boolean;
 }) {
   const { access, refreshAccess } = useAuth();
@@ -56,6 +56,9 @@ function PersonForm({
   const [notes, setNotes] = useState(person?.notes ?? '');
   const [problems, setProblems] = useState<string[]>([]);
   const [busy, setBusy] = useState(false);
+
+  // The kind decides which apps someone sees, and leaving closes them all.
+  const adminOnly = !!person?.has_login && !access?.is_admin;
 
   const suggestion = suggestInitials(fullName);
   const suggestionTaken = others.some((p) => p.id !== person?.id && p.initials === suggestion);
@@ -111,9 +114,6 @@ function PersonForm({
           </Button>
         </div>
       </div>
-      {!canReview(access, 'people') && (
-        <Notice>Your changes show at once, marked as pending until an editor approves them.</Notice>
-      )}
 
       {kinds.error && <Notice kind="error">{kinds.error}</Notice>}
       {problems.length > 0 && (
@@ -124,7 +124,7 @@ function PersonForm({
         </Notice>
       )}
       <section className="hh-card pp-grid">
-        <fieldset className="pp-kinds pp-grid__wide">
+        <fieldset className="pp-kinds pp-grid__wide" disabled={adminOnly}>
           <legend className="hh-label">Kind</legend>
           <div className="hh-row">
             {kindOptions.map((k) => {
@@ -144,6 +144,9 @@ function PersonForm({
               );
             })}
           </div>
+          <span className="hh-field__hint">
+            {adminOnly ? 'Has a login, so only the admin can change this.' : 'Lab members and students with a login see every app.'}
+          </span>
         </fieldset>
 
         <div className="hh-field">
@@ -188,7 +191,7 @@ function PersonForm({
             onChange={(e) => setEmail(e.target.value)}
           />
           <span id="pf-email-hint" className="hh-field__hint">
-            {person?.user_id ? 'Does not change the email they sign in with.' : 'A login with this email links by itself.'}
+            {person?.has_login ? 'Does not change the email they sign in with.' : 'A login with this email links by itself.'}
           </span>
         </div>
 
@@ -203,7 +206,7 @@ function PersonForm({
             onChange={(e) => setPhone(e.target.value)}
           />
           <span id="pf-phone-hint" className="hh-field__hint">
-            Everyone with access to the Hub can see it.
+            Shown to editors. For site contacts, also to everyone who sees sites or samples.
           </span>
         </div>
 
@@ -214,7 +217,10 @@ function PersonForm({
 
         <div className="hh-field pp-grid__wide">
           <label htmlFor="pf-notes">Notes</label>
-          <textarea id="pf-notes" rows={2} value={notes} onChange={(e) => setNotes(e.target.value)} />
+          <textarea id="pf-notes" rows={2} aria-describedby="pf-notes-hint" value={notes} onChange={(e) => setNotes(e.target.value)} />
+          <span id="pf-notes-hint" className="hh-field__hint">
+            Only for editors and the admin.
+          </span>
         </div>
 
         {person && (
@@ -224,10 +230,12 @@ function PersonForm({
               hint={
                 isAdminRecord
                   ? 'Hand over the admin role first to mark the admin as left.'
-                  : 'Off when they have left: they keep their history and lose access.'
+                  : adminOnly
+                    ? 'Has a login, so only the admin can change this.'
+                    : 'Off when they have left: they keep their history and lose access.'
               }
               checked={active}
-              disabled={isAdminRecord}
+              disabled={isAdminRecord || adminOnly}
               onChange={setActive}
             />
           </div>

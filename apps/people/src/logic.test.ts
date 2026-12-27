@@ -1,10 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { HubApp } from 'core/data';
 import {
+  effectiveRole,
   matchesSearch,
   normalizeInitials,
   peopleError,
   roleApps,
+  rolesFor,
+  storedRole,
   suggestInitials,
   validatePerson,
 } from './logic';
@@ -95,6 +98,27 @@ describe('roleApps', () => {
       app('old', { status: 'retired' }),
     ];
     expect(roleApps(apps).map((a) => a.key)).toEqual(['people', 'sites']);
+  });
+});
+
+describe('roles by kind of person', () => {
+  it('makes lab members and students viewers of every app', () => {
+    expect(effectiveRole('lab_member', undefined)).toBe('viewer');
+    expect(effectiveRole('student', 'contributor')).toBe('contributor');
+    expect(effectiveRole('visitor', undefined)).toBe('none');
+    expect(effectiveRole('partner', 'viewer')).toBe('viewer');
+  });
+
+  it('offers no "None" to the lab, and no contributors in People', () => {
+    expect(rolesFor('student', 'sites')).toEqual(['viewer', 'contributor', 'editor']);
+    expect(rolesFor('visitor', 'sites')).toEqual(['none', 'viewer', 'contributor', 'editor']);
+    expect(rolesFor('lab_member', 'people')).toEqual(['viewer', 'editor']);
+  });
+
+  it('stores no role for what the lab sees anyway', () => {
+    expect(storedRole('student', 'viewer')).toBe('none');
+    expect(storedRole('student', 'editor')).toBe('editor');
+    expect(storedRole('visitor', 'viewer')).toBe('viewer');
   });
 });
 

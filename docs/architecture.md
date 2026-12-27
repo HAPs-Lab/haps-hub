@@ -34,7 +34,7 @@ See [data-dictionary.md](data-dictionary.md) for every column.
 | --- | --- |
 | `people` | Everyone, with or without a login (operators who never sign in still exist). |
 | `apps` | The Hub's apps: tiles and role targets. |
-| `app_roles` | Viewer, contributor or editor per person per app. |
+| `app_roles` | Viewer, contributor or editor per person per app. Lab members and students see every app without a row. |
 | `hub_admin` | The single Hub-wide admin (one row). |
 | `projects` | Networks and projects (GAPS, GAPS-MC; later others). |
 | `vocab` | Every controlled list, shared or per project. |
@@ -71,8 +71,15 @@ Later apps add their own tables (batches, calculator parameters, publications) f
 7. Values that follow from others are not stored but worked out in views. Views use
    `security_invoker`, so the row-level security of their tables applies, and are granted like tables.
 
+8. Data of an app is readable with `private.has_app_role('<app>')`. Only what every app needs (names of people,
+   projects, lists) uses `private.is_member()`.
+9. Sensitive columns are left out of the grants and given by a function that checks who asks. So far:
+   `people` and `people_details()`.
+
 ## Roles and review
 
+- **Lab members and students** with a login are viewers of every app, without a role
+  ([decision 0020](decisions/0020-levels-of-access.md)). Everyone else needs a role per app.
 - **Viewer:** sees and searches an app's records and exports them.
 - **Contributor:** also adds and edits. Every change saves and shows at once, marked as pending.
   In the GAPS Calendar this holds only for years that are over; planning is free

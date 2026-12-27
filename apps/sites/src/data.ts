@@ -3,11 +3,13 @@
  * decides what each person may read or change; these functions only ask.
  */
 import {
+  createPerson,
   fetchAll,
   firstSaved,
   supabase,
   updateRecord,
-  type Person,
+  type PersonFields,
+  type PersonWithDetails,
   type Project,
   type Site,
   type SiteContact,
@@ -80,12 +82,6 @@ export async function deleteSite(id: string): Promise<void> {
   firstSaved(await supabase.from('sites').delete().eq('id', id).select('id'));
 }
 
-export async function fetchPeople(): Promise<Person[]> {
-  return fetchAll<Person>((from, to) =>
-    supabase.from('people').select('*').order('full_name').order('id').range(from, to),
-  );
-}
-
 export async function fetchContacts(siteId: string): Promise<SiteContact[]> {
   return check(await supabase.from('site_contacts').select('*').eq('site_id', siteId).order('created_at')) as SiteContact[];
 }
@@ -96,9 +92,9 @@ export async function fetchContact(id: string): Promise<SiteContact | null> {
 
 /** Adds a person of the kind "Site contact"; anyone who may add sites may do this. */
 export async function createContactPerson(
-  person: Pick<Person, 'full_name' | 'affiliation' | 'phone' | 'email'>,
-): Promise<Person> {
-  return firstSaved(await supabase.from('people').insert({ ...person, kind: 'site_contact' }).select()) as Person;
+  person: Pick<PersonFields, 'full_name' | 'affiliation' | 'phone' | 'email'>,
+): Promise<PersonWithDetails> {
+  return createPerson({ ...person, kind: 'site_contact' });
 }
 
 export async function createContact(siteId: string, personId: string, draft: ContactDraft): Promise<void> {

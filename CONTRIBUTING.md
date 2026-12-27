@@ -35,7 +35,8 @@
   nothing by default), standard columns, history trigger, comments on the table and each
   column (they feed the data dictionary). If contributors write to it: a `needs_review`
   column, the `private.guard_review('<app>')` trigger, and insert and update policies for
-  `has_app_role('<app>', 'contributor')`.
+  `has_app_role('<app>', 'contributor')`. The select policy uses `has_app_role('<app>')`, so that only people
+  who can open the app read its data.
 - Every view: `with (security_invoker = true)`, explicit grants, comments on what it adds.
 - Every function in `public`: `revoke all on function ... from public, anon`, then grant
   execute to `authenticated` only if the apps call it.

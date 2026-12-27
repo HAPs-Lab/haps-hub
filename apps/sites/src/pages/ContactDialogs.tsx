@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { useAuth } from 'core/auth';
-import { canEdit, type Person, type SiteContact } from 'core/data';
+import { canEdit, updatePerson, type PersonWithDetails, type SiteContact } from 'core/data';
 import { Avatar, Button, Dialog, Disclosure, HistoryPanel, Notice, PendingBar, useConfirm } from 'core/ui';
 import { History, Trash2, UserPlus, UserRound } from 'core/ui/icons';
 import { createContact, createContactPerson, deleteContact, updateContact } from '../data';
@@ -18,7 +18,7 @@ export function AddContactDialog({
 }: {
   open: boolean;
   siteId: string;
-  people: Person[];
+  people: PersonWithDetails[];
   /** People who already are contacts now. */
   current: string[];
   onClose: () => void;
@@ -38,12 +38,12 @@ function AddContact({
   onSaved,
 }: {
   siteId: string;
-  people: Person[];
+  people: PersonWithDetails[];
   current: string[];
   onSaved: () => void;
 }) {
   const [name, setName] = useState('');
-  const [person, setPerson] = useState<Person | null>(null);
+  const [person, setPerson] = useState<PersonWithDetails | null>(null);
   const [isNew, setIsNew] = useState(false);
   const [affiliation, setAffiliation] = useState('');
   const [phone, setPhone] = useState('');
@@ -60,7 +60,7 @@ function AddContact({
           .sort((a, b) => Number(b.kind === 'site_contact') - Number(a.kind === 'site_contact'))
       : [];
 
-  function choose(p: Person | null) {
+  function choose(p: PersonWithDetails | null) {
     setPerson(p);
     setIsNew(false);
     if (p) setName(p.full_name);
@@ -155,28 +155,47 @@ function AddContact({
   );
 }
 
-/** Dates, notes, approval and history of one contact. */
+/** Dates, notes, approval and history of one contact, and the details of the person. */
 export function EditContactDialog({
   contact,
+  person,
   name,
   onClose,
   onSaved,
 }: {
   contact: SiteContact | null;
+  person?: PersonWithDetails;
   name: string;
   onClose: () => void;
   onSaved: () => void;
 }) {
   return (
     <Dialog open={!!contact} onClose={onClose} title={name} icon={UserRound}>
-      {contact && <EditContact key={contact.updated_at} contact={contact} name={name} onSaved={onSaved} />}
+      {contact && <EditContact key={`${contact.updated_at}|${person?.updated_at}`} contact={contact} person={person} name={name} onSaved={onSaved} />}
     </Dialog>
   );
 }
 
-function EditContact({ contact, name, onSaved }: { contact: SiteContact; name: string; onSaved: () => void }) {
+function EditContact({
+  contact,
+  person,
+  name,
+  onSaved,
+}: {
+  contact: SiteContact;
+  person?: PersonWithDetails;
+  name: string;
+  onSaved: () => void;
+}) {
   const { access } = useAuth();
   const mayEdit = canEdit(access, 'sites');
+  // Only people who are here as site contacts; colleagues are changed in People.
+  const [who, setWho] = useState(person);
+  const mayCorrect = mayEdit && who?.kind === 'site_contact';
+  const [fullName, setFullName] = useState(person?.full_name ?? '');
+  const [affiliation, setAffiliation] = useState(person?.affiliation ?? '');
+  const [phone, setPhone] = useState(person?.phone ?? '');
+  const [email, setEmail] = useState(person?.email ?? '');
   const [startedOn, setStartedOn] = useState(contact.started_on ?? '');
   const [endedOn, setEndedOn] = useState(contact.ended_on ?? '');
   const [notes, setNotes] = useState(contact.notes ?? '');
@@ -199,9 +218,22 @@ function EditContact({ contact, name, onSaved }: { contact: SiteContact; name: s
   function onSubmit(e: FormEvent) {
     e.preventDefault();
     if (startedOn && endedOn && endedOn < startedOn) return setError('The last day is before the first one.');
-    void run(() =>
-      updateContact(contact, { started_on: startedOn || null, ended_on: endedOn || null, notes: notes.trim() || null }),
-    );
+    if (mayCorrect && !fullName.trim()) return setError('Enter a name.');
+    void run(async () => {
+      if (mayCorrect) {
+        const details = { phone: phone.trim() || null, email: email.trim() || null };
+        // Kept, so that trying again after a problem below starts from what is saved.
+        setWho(
+          await updatePerson(who, {
+            full_name: fullName.trim(),
+            affiliation: affiliation.trim() || null,
+            // The phone of a past contact is not shown, so it is not changed either.
+            ...(who.known ? details : {}),
+          }),
+        );
+      }
+      await updateContact(contact, { started_on: startedOn || null, ended_on: endedOn || null, notes: notes.trim() || null });
+    });
   }
 
   async function onDelete() {
@@ -220,6 +252,30 @@ function EditContact({ contact, name, onSaved }: { contact: SiteContact; name: s
         <PendingBar app="sites" table="site_contacts" recordId={contact.id} name={name} onDone={onSaved} />
       )}
       <form className="hh-stack" onSubmit={onSubmit} noValidate>
+        {mayCorrect && (
+          <>
+            <div className="hh-field">
+              <label htmlFor="ec-name">Name</label>
+              <input id="ec-name" autoComplete="off" value={fullName} onChange={(e) => setFullName(e.target.value)} />
+            </div>
+            <div className="hh-field">
+              <label htmlFor="ec-affiliation">Organisation</label>
+              <input id="ec-affiliation" autoComplete="off" value={affiliation} onChange={(e) => setAffiliation(e.target.value)} />
+            </div>
+            {who.known && (
+              <div className="st-dates">
+                <div className="hh-field">
+                  <label htmlFor="ec-phone">Phone</label>
+                  <input id="ec-phone" type="tel" autoComplete="off" value={phone} onChange={(e) => setPhone(e.target.value)} />
+                </div>
+                <div className="hh-field">
+                  <label htmlFor="ec-email">Email</label>
+                  <input id="ec-email" type="email" autoComplete="off" value={email} onChange={(e) => setEmail(e.target.value)} />
+                </div>
+              </div>
+            )}
+          </>
+        )}
         <div className="st-dates">
           <div className="hh-field">
             <label htmlFor="ec-from">From</label>

@@ -1,7 +1,7 @@
 /**
  * Pure helpers of the People app (no Supabase calls), covered by logic.test.ts.
  */
-import { friendlyError, type ErrorRules, type HubApp, type Person } from 'core/data';
+import { friendlyError, isLabKind, type AppRole, type ErrorRules, type HubApp, type PersonWithDetails } from 'core/data';
 
 /** Initials: 1 to 4 capital letters, unique across people (same rule as the database). */
 export const INITIALS_PATTERN = /^[A-Z]{1,4}$/;
@@ -36,7 +36,7 @@ export function normalizeInitials(input: string): string {
 }
 
 /** True when every word of the search appears in the person's name, initials, email, organisation or phone. */
-export function matchesSearch(person: Pick<Person, 'full_name' | 'initials' | 'email' | 'affiliation' | 'phone'>, query: string): boolean {
+export function matchesSearch(person: Pick<PersonWithDetails, 'full_name' | 'initials' | 'email' | 'affiliation' | 'phone'>, query: string): boolean {
   const words = stripAccents(query).toLowerCase().split(/\s+/).filter(Boolean);
   if (words.length === 0) return true;
   const haystack = stripAccents(
@@ -46,7 +46,7 @@ export function matchesSearch(person: Pick<Person, 'full_name' | 'initials' | 'e
 }
 
 /** Sort people by name, ignoring accents and case. */
-export function byName(a: Pick<Person, 'full_name'>, b: Pick<Person, 'full_name'>): number {
+export function byName(a: { full_name: string }, b: { full_name: string }): number {
   return a.full_name.localeCompare(b.full_name, undefined, { sensitivity: 'base' });
 }
 
@@ -61,10 +61,30 @@ export function roleApps(apps: HubApp[]): HubApp[] {
     .sort((a, b) => a.sort_order - b.sort_order);
 }
 
+/** What a person can do in an app: their role there, or viewer for the lab, who see every app. */
+export function effectiveRole(kind: string, given: AppRole | undefined): AppRole | 'none' {
+  return given ?? (isLabKind(kind) ? 'viewer' : 'none');
+}
+
+/** Roles to choose from. The lab sees every app anyway, and People has no contributors. */
+export function rolesFor(kind: string, app: string): (AppRole | 'none')[] {
+  return [
+    ...(isLabKind(kind) ? [] : (['none'] as const)),
+    'viewer',
+    ...(app === 'people' ? [] : (['contributor'] as const)),
+    'editor',
+  ];
+}
+
+/** What to store for a choice: for the lab, viewer means no role of their own. */
+export function storedRole(kind: string, choice: AppRole | 'none'): AppRole | 'none' {
+  return isLabKind(kind) && choice === 'viewer' ? 'none' : choice;
+}
+
 /** Problems with a person form found before saving (the database checks again). */
 export function validatePerson(
   draft: { id?: string; full_name: string; initials: string; email: string },
-  others: Pick<Person, 'id' | 'full_name' | 'initials' | 'email'>[],
+  others: Pick<PersonWithDetails, 'id' | 'full_name' | 'initials' | 'email'>[],
 ): string[] {
   const problems: string[] = [];
   if (!draft.full_name.trim()) problems.push('Enter a name.');

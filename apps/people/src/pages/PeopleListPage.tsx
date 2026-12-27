@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useAuth } from 'core/auth';
-import { canEdit } from 'core/data';
+import { canEdit, canReview } from 'core/data';
 import { Avatar, ButtonLink, Chip, Empty, IconButton, List, ListItem, Notice, PendingChip, Pick, Segmented, Skeleton } from 'core/ui';
 import { Crown, Search, SlidersHorizontal, UserPlus } from 'core/ui/icons';
 import { kindLook, usePeople, usePersonKinds } from '../hooks';
@@ -26,7 +26,7 @@ export function PeopleListPage() {
         .filter((p) => matchesSearch(p, query))
         .filter((p) => !kind || p.kind === kind)
         .filter((p) => (status === 'all' ? true : status === 'active' ? p.active : !p.active))
-        .filter((p) => (login === 'any' ? true : login === 'with' ? !!p.user_id : !p.user_id))
+        .filter((p) => (login === 'any' ? true : login === 'with' ? p.has_login : !p.has_login))
         .sort(byName),
     [people, query, kind, status, login],
   );
@@ -78,16 +78,18 @@ export function PeopleListPage() {
                 { value: 'all', label: 'All' },
               ]}
             />
-            <Segmented
-              label="Login"
-              value={login}
-              onChange={setLogin}
-              options={[
-                { value: 'any', label: 'Any' },
-                { value: 'with', label: 'Has login' },
-                { value: 'without', label: 'No login' },
-              ]}
-            />
+            {canReview(access, 'people') && (
+              <Segmented
+                label="Login"
+                value={login}
+                onChange={setLogin}
+                options={[
+                  { value: 'any', label: 'Any' },
+                  { value: 'with', label: 'Has login' },
+                  { value: 'without', label: 'No login' },
+                ]}
+              />
+            )}
           </div>
         )}
         {usedKinds.length > 1 && (

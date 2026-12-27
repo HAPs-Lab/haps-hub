@@ -2,7 +2,7 @@
 
 The HAPs Hub Standards app, served at `https://haps-lab.github.io/haps-hub/standards/`.
 
-- **Who uses it:** Standards viewers (see, search, export), contributors (add and edit, waiting for
+- **Who uses it:** lab members, students and Standards viewers (see, search, export), contributors (add and edit, waiting for
   approval), editors (add, edit, approve and deny) and the Hub admin (also delete).
 - **Screens:**
   - **Standards** (`#/`): cards with their concentration, search (code, name, chemical, CAS number),

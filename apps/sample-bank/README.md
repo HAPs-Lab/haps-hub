@@ -2,7 +2,7 @@
 
 The HAPs Hub Sample Bank app, served at `https://haps-lab.github.io/haps-hub/sample-bank/`.
 
-- **Who uses it:** Sample Bank viewers (see, search, export), contributors (routine work freely; new samples and
+- **Who uses it:** lab members, students and Sample Bank viewers (see, search, export), contributors (routine work freely; new samples and
   changes to recorded values wait for approval), editors (everything, approve and deny) and the Hub admin (also delete).
 - **Screens:**
   - **Shipments** (`#/`): the sites of a year with their samples, counts by status, choosing many.
@@ -12,7 +12,7 @@ The HAPs Hub Sample Bank app, served at `https://haps-lab.github.io/haps-hub/sam
   - **Add samples** (`#/add`): a year of a sampler, or a single sample.
   - **Sample** (`#/sample/<id>`, `#/event/<id>`): one sample, for links from the Review page.
 - **Tables it owns:** `samples`, `sample_events`, and the view `sample_status` (history is in `audit_log` under app `sample-bank`).
-- **Tables it reads:** `projects`, `sites`, `site_contacts`, `people`, `vocab` (lists `sampler_media`, `storage_place`,
+- **Tables it reads:** `projects`, `sites`, `site_contacts`, `people` (and `people_details()`), `vocab` (lists `sampler_media`, `storage_place`,
   `not_received_reason`, `region`, `site_type`), `audit_log`.
 - **Rules kept by the database** (not by these screens): codes are built from the site, quarter, year, sampler and letter,
   and are unique; status and freezer follow from the events; what waits for approval; a parcel is saved whole or not

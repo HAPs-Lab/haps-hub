@@ -8,11 +8,16 @@ import {
   firstSaved,
   supabase,
   updateRecord,
+  canView,
+  type Access,
   type AppRole,
   type AuditEntry,
   type HubApp,
-  type Person,
+  type CalibrationCurve,
+  type PersonFields,
   type Project,
+  type Site,
+  type Standard,
   type VocabEntry,
 } from 'core/data';
 
@@ -38,29 +43,11 @@ export interface HubAdminRow {
 }
 
 /** Fields a person form can change. */
-export type PersonDraft = Pick<
-  Person,
-  'full_name' | 'initials' | 'email' | 'kind' | 'affiliation' | 'phone' | 'active' | 'notes'
->;
+export type PersonDraft = PersonFields;
 
 function check<T>(result: { data: T | null; error: unknown }): T {
   if (result.error) throw result.error;
   return result.data as T;
-}
-
-export async function fetchPeople(): Promise<Person[]> {
-  return fetchAll<Person>((from, to) =>
-    supabase.from('people').select('*').order('full_name').order('id').range(from, to),
-  );
-}
-
-export async function createPerson(draft: PersonDraft): Promise<Person> {
-  return firstSaved(await supabase.from('people').insert(draft).select()) as Person;
-}
-
-/** `loaded` is the record the form started from: only real changes are saved, never over someone else's. */
-export async function updatePerson(loaded: Person, draft: PersonDraft): Promise<Person> {
-  return updateRecord('people', loaded, draft);
 }
 
 /** Admin only: for entries made by mistake. The database refuses if other records point to the person. */
@@ -83,16 +70,16 @@ export async function fetchRoles(personId?: string): Promise<RoleRow[]> {
   return check(await q) as RoleRow[];
 }
 
-/** Admin only: set one person's role in one app; 'none' removes it. */
-export async function setRole(personId: string, app: string, role: AppRole | 'none'): Promise<void> {
+/** Admin only: set one person's role in these apps, all or none of them; 'none' removes it. */
+export async function setRole(personId: string, apps: string[], role: AppRole | 'none'): Promise<void> {
   if (role === 'none') {
-    check(await supabase.from('app_roles').delete().eq('person_id', personId).eq('app', app));
+    check(await supabase.from('app_roles').delete().eq('person_id', personId).in('app', apps));
     return;
   }
   firstSaved(
     await supabase
       .from('app_roles')
-      .upsert({ person_id: personId, app, role }, { onConflict: 'person_id,app' })
+      .upsert(apps.map((app) => ({ person_id: personId, app, role })), { onConflict: 'person_id,app' })
       .select('id'),
   );
 }
@@ -162,4 +149,48 @@ export async function fetchAdminHistory(adminRowId: string): Promise<AuditEntry[
       .order('changed_at', { ascending: false })
       .order('id', { ascending: false }),
   ) as AuditEntry[];
+}
+
+/** What a person has to do with in other apps, of those the signed-in person can open. */
+export interface Elsewhere {
+  sites: { id: string; code: string; until: string | null }[];
+  projects: Pick<Project, 'id' | 'code'>[];
+  standards: Pick<Standard, 'id' | 'code'>[];
+  curves: Pick<CalibrationCurve, 'id' | 'name' | 'prepared_on'>[];
+}
+
+export async function fetchElsewhere(personId: string, access: Access | null): Promise<Elsewhere> {
+  const seesSites = canView(access, 'sites');
+  const seesStandards = canView(access, 'standards');
+  async function contactOf(): Promise<Elsewhere['sites']> {
+    const contacts = check(await supabase.from('site_contacts').select('site_id, ended_on').eq('person_id', personId)) as {
+      site_id: string;
+      ended_on: string | null;
+    }[];
+    if (!contacts.length) return [];
+    const ids = [...new Set(contacts.map((c) => c.site_id))];
+    const sites = check(await supabase.from('sites').select('id, site_code').in('id', ids).order('site_code')) as Pick<Site, 'id' | 'site_code'>[];
+    return sites.map((s) => {
+      const times = contacts.filter((c) => c.site_id === s.id).map((c) => c.ended_on);
+      // Someone who came back is a contact now.
+      return { id: s.id, code: s.site_code, until: times.includes(null) ? null : times.sort().at(-1)! };
+    });
+  }
+  const [sites, projects, standards, curves] = await Promise.all([
+    seesSites ? contactOf() : [],
+    seesSites
+      ? supabase.from('projects').select('id, code').eq('lead_person_id', personId).order('code').then((r) => check(r) as Elsewhere['projects'])
+      : [],
+    seesStandards
+      ? fetchAll<Elsewhere['standards'][number]>((from, to) =>
+          supabase.from('standards').select('id, code').eq('prepared_by', personId).order('number', { ascending: false }).order('id').range(from, to),
+        )
+      : [],
+    seesStandards
+      ? fetchAll<Elsewhere['curves'][number]>((from, to) =>
+          supabase.from('calibration_curves').select('id, name, prepared_on').eq('prepared_by', personId).order('prepared_on', { ascending: false }).order('id').range(from, to),
+        )
+      : [],
+  ]);
+  return { sites, projects, standards, curves };
 }
