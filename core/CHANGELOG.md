@@ -1,5 +1,11 @@
 # core
 
+## 0.10.0
+
+### Minor Changes
+
+- [#29](https://github.com/HAPs-Lab/haps-hub/pull/29) [`e8a9ac5`](https://github.com/HAPs-Lab/haps-hub/commit/e8a9ac52c37741a4863d342b60a109f3aa17a112) Thanks [@GAPS-Network](https://github.com/GAPS-Network)! - Histories and the Review page know procedures, extraction batches and their entries. For apps that need it: opening without a connection, a place for a status next to the account, and new icons. Messages at the top use the full width of a phone.
+
 ## 0.9.0
 
 ### Minor Changes
