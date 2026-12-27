@@ -21,7 +21,7 @@ sign-in screen (and, once built, the public Air Volume Calculator).
 | GAPS Calendar | [`apps/calendar/`](apps/calendar/) | Live |
 | Standards | [`apps/standards/`](apps/standards/) | Live |
 | Sample Bank | [`apps/sample-bank/`](apps/sample-bank/) | Live |
-| Extraction Tracker | [`apps/extraction/`](apps/extraction/) | Built; on the Hub after its first release |
+| Extraction Tracker | [`apps/extraction/`](apps/extraction/) | Live |
 | Air Volume Calculator | `apps/air-volume/` | Planned (public, no sign-in) |
 | Publication Library | `apps/publications/` | Planned |
 | GAPS Globe | [separate repo](https://github.com/HAPs-Lab/gaps-globe) | Linked |

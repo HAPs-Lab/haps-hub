@@ -2,6 +2,12 @@
 
 One entry per migration, newest first. Each names the apps it affects.
 
+## 20261228110000_extraction_tile_live
+
+- **Affects:** hub (the Extraction Tracker tile), extraction.
+- The Extraction Tracker tile on the Hub is switched to live: extraction@0.1.0 is released and deployed.
+  Tests: `supabase/tests/database/apps.test.sql`.
+
 ## 20261228100000_extraction_app
 
 - **Affects:** extraction (first version), sample-bank (samples in a batch become extracted; lab blanks come from batches),
