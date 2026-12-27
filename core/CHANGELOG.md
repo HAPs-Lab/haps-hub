@@ -1,5 +1,11 @@
 # core
 
+## 0.8.0
+
+### Minor Changes
+
+- [#23](https://github.com/HAPs-Lab/haps-hub/pull/23) [`9476ba2`](https://github.com/HAPs-Lab/haps-hub/commit/9476ba2df6456883d2b881cd6fdafe2dc728aeb5) Thanks [@GAPS-Network](https://github.com/GAPS-Network)! - Histories and the Review page know samples and what happened to them. For every app: a calendar to pick days, small windows next to a button, a panel with details beside the page, and messages with Undo.
+
 ## 0.7.0
 
 ### Minor Changes
