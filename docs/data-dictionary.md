@@ -10,7 +10,7 @@ from `supabase/migrations` and fails if it is out of date.
 
 ### app_roles
 
-Role of a person in one app: viewer (see, search, export), contributor (also add and edit; changes wait for approval) or editor (add and edit without review, and approve or deny). Only the admin gives roles. Owner app: people.
+Role of a person in one app: viewer (see, search, export), contributor (also add and edit; changes wait for approval) or editor (add and edit without review, and approve or deny). Lab members and students are viewers everywhere without a row here. Only the admin gives roles. Owner app: people.
 
 Row-level security: **on**. Policies: `app_roles_select` (select), `app_roles_write` (all).
 
@@ -178,15 +178,15 @@ Row-level security: **on**. Policies: `people_delete` (delete), `people_insert` 
 | Column | Type | Required | Links to | Meaning |
 | --- | --- | --- | --- | --- |
 | `id` | uuid | yes |  | Internal key; never shown or typed. |
-| `user_id` | uuid |  | users.id | The login (Supabase auth user) of this person; empty for people who never sign in, such as site operators. Only the admin can change it. |
+| `user_id` | uuid |  | users.id | The login (Supabase auth user) of this person; empty for people who never sign in, such as site operators. Only the admin can change it. Cannot be read from the table. |
 | `full_name` | text | yes |  | Name as it should appear in lists. |
 | `initials` | text |  |  | Unique initials, 1 to 4 capital letters (e.g. RP); the same initials start this person's standard codes. |
-| `email` | text |  |  | Contact email; a new login with the same email is linked to this person automatically. |
-| `kind` | text | yes |  | Vocabulary list person_kind (lab member, student, visitor, site contact, partner). |
+| `email` | text |  |  | Contact email; a new login with the same email is linked to this person automatically. Read through people_details(). |
+| `kind` | text | yes |  | Vocabulary list person_kind (lab member, student, visitor, site contact, partner). Lab members and students with a login see every app. |
 | `affiliation` | text |  |  | Institution or organisation. |
-| `phone` | text |  |  | Contact telephone, visible to everyone with access. |
+| `phone` | text |  |  | Contact telephone. Read through people_details(). |
 | `active` | boolean | yes |  | False when the person has left; inactive people cannot sign in to the data. |
-| `notes` | text |  |  | Free notes. |
+| `notes` | text |  |  | Free notes, for People editors and the admin. Read through people_details(). |
 | `created_at` | timestamp with time zone | yes |  | When the record was created (set by the database). |
 | `created_by` | uuid |  | people.id | Who created the record (set by the database). |
 | `updated_at` | timestamp with time zone | yes |  | When the record was last changed (set by the database). |
