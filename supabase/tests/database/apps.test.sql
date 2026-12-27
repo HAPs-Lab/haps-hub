@@ -15,7 +15,9 @@ select is((select status from public.apps where key = 'standards'), 'live', 'the
 select is((select path from public.apps where key = 'standards'), 'standards', 'the Standards tile opens /haps-hub/standards/');
 select is((select status from public.apps where key = 'sample-bank'), 'live', 'the Sample Bank tile is live');
 select is((select path from public.apps where key = 'sample-bank'), 'sample-bank', 'the Sample Bank tile opens /haps-hub/sample-bank/');
-select is((select status from public.apps where key = 'extraction'), 'planned', 'apps not released yet still show Coming soon');
+select is((select status from public.apps where key = 'extraction'), 'live', 'the Extraction Tracker tile is live');
+select is((select path from public.apps where key = 'extraction'), 'extraction', 'the Extraction Tracker tile opens /haps-hub/extraction/');
+select is((select status from public.apps where key = 'air-volume'), 'planned', 'apps not released yet still show Coming soon');
 
 select * from finish();
 rollback;
